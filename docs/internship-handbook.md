@@ -93,7 +93,7 @@ flowchart TD
   J --> K["Script creates the EISS account,<br/>adds it to internship@ and sends the welcome"]
   K --> L["Placement: cohort start to cohort end"]
   L --> M["Exit checklist 7 days before the end"]
-  M --> N["Day after the end: removed from internship@<br/>and suspended"]
+  M --> N["15 days after the end: removed from internship@<br/>and suspended"]
   N --> O["30 days later: Ready to delete"]
   O --> P["Arthur deletes the account<br/>and transfers its Drive to admin@"]
   L -.-> Q["Application deleted<br/>3 months after the placement ends"]
@@ -140,7 +140,7 @@ flowchart TB
   end
   subgraph Acc["Volunteer EISS account"]
     direction LR
-    B1["Cohort end date"] -->|"next day"| B2["Removed from internship@<br/>and suspended"] -->|"30 days"| B3["Ready to delete"] -->|"by hand"| B4["Deleted, Drive to admin@"]
+    B1["End date"] -->|"14 days active, then next day"| B2["Removed from internship@<br/>and suspended"] -->|"30 days"| B3["Ready to delete"] -->|"by hand"| B4["Deleted, Drive to admin@"]
   end
   subgraph App["Volunteer applications"]
     direction LR

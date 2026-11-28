@@ -408,7 +408,9 @@ EISSeuropa/netsec.github.io#2236).
 - **When.** Seven days after `joined`, so a newcomer has time to add a
   photo. A volunteer whose `roleEndDate` is a cohort's `end` in
   `src/_data/cohorts.json` waits for that cohort's `start`, so a whole
-  cohort is welcomed together on its first Thursday.
+  cohort is welcomed together on its first Thursday. Since #2300 a
+  volunteer's `roleEndDate` can come from the lifecycle sheet, and a date
+  that differs from the cohort's end is not matched to a cohort (#2305).
 - **The text.** On LinkedIn, "Welcome to EISS", the number of people, and
   one line per person (name, title for leadership roles, position and
   institution, country) under a heading per group: each cohort, the

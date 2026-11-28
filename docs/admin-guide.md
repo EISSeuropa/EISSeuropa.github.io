@@ -446,7 +446,11 @@ How a member leaves depends on which kind they are.
 
 - **A volunteer, time-based.** The Form's *Volunteer cohort* question
   writes the cohort's end date from `src/_data/cohorts.json` into
-  `board.json` as `roleEndDate`.
+  `board.json` as `roleEndDate`. When the person has an Active row with
+  an End date in the "EISS people lifecycle" sheet, the weekly bios sync
+  writes that date instead (#2300). An extension or an early exit is
+  typed once, in the sheet, and reaches the card at the next Monday
+  sync.
   [`src/_data/boardSorted.js`](../src/_data/boardSorted.js) applies a
   7-day grace at build time, then moves the entry into the folded
   *EISS community* section automatically. No operator
@@ -454,7 +458,10 @@ How a member leaves depends on which kind they are.
 - **A board member or leadership departure, by hand.** Their terms are
   open-ended, so expiry is a deliberate edit. Open
   `src/_data/board.json`, find the entry, and set its `roleEndDate` to
-  the departure date. After the grace window it moves into the *EISS
+  the departure date. If the person has an Active row with an End date
+  in the lifecycle sheet, type the date there instead: the weekly bios
+  sync replaces a hand-set `roleEndDate` with the sheet's date (#2300).
+  After the grace window it moves into the *EISS
   community* section at the foot of `/board`. Don't delete the entry:
   the record of who served stays on the page. Open a small PR, review,
   squash-merge.
