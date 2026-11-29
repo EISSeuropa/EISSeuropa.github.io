@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Tests for the `joined` date, the `socialConsent` flag and the staff-only
 functional responsibility that
-scripts/sync-board.py writes into board.json (#2219). No network: rows are
+scripts/sync-board.py writes into board.json (#2219), the link checks (#2287)
+and the end dates taken from the lifecycle sheet (#2300). No network: rows are
 built by hand and no photo is downloaded.
 
 Run: python3 scripts/test-sync-board.py (needs `requests`, which
@@ -189,6 +190,66 @@ def test_the_pr_body_lists_links_to_check():
                                 ["- **Hugo Example**, website: `https://www.hugo` does not exist"])
     assert "### Links to check (1)" in body and "Hugo Example" in body
     assert "Links to check" not in sb.compose_rich_body(_board(), _board(), [], [])
+
+
+# End dates from the lifecycle sheet (#2300). The status web app is replaced by stubs.
+COHORT = "Winter 2027 (4 January to 26 February 2027)"
+
+
+def _status(*active) -> dict:
+    return {"checks": [{"name": "Weekly backups"},
+                       {"name": "Volunteer accounts", "people": {"pending": [], "upcoming": [], "active": list(active)}}]}
+
+
+def test_the_status_address_is_read_from_system_health():
+    assert sb.workspace_status_url().startswith("https://script.google.com/macros/s/")
+
+
+def test_the_sheet_date_wins_over_a_cohort():
+    entry = sb.build_from_row(_row(**{COLS["cohort"]: COHORT}), COLS, ROLE, None)
+    assert entry["roleEndDate"] == "2027-02-26"
+    ends = sb.sheet_end_dates(lambda url: _status({"name": "Ada Example", "end": "2027-03-12"}))
+    assert sb.apply_sheet_end_dates([entry], ends) == [("Ada Example", "2027-02-26", "2027-03-12")]
+    assert entry["roleEndDate"] == "2027-03-12"
+
+
+def test_a_name_matches_as_the_sync_matches_people():
+    ends = sb.sheet_end_dates(lambda url: _status({"name": "Ada B. Example", "end": "2026-12-11"}))
+    entry = {"name": "Dr Ada Example"}
+    assert sb.apply_sheet_end_dates([entry], ends) == [("Dr Ada Example", "", "2026-12-11")]
+
+
+def test_the_same_date_is_not_listed():
+    entry = {"name": "Ada Example", "roleEndDate": "2026-12-11"}
+    ends = sb.sheet_end_dates(lambda url: _status({"name": "Ada Example", "end": "2026-12-11"}))
+    assert sb.apply_sheet_end_dates([entry], ends) == []
+
+
+def test_an_unreachable_app_changes_nothing():
+    def down(url):
+        raise OSError("timed out")
+    entry = sb.build_from_row(_row(**{COLS["cohort"]: COHORT}), COLS, ROLE, None)
+    assert sb.sheet_end_dates(down) == {}
+    assert sb.sheet_end_dates(lambda url: {"checks": [{"name": "Volunteer accounts"}]}) == {}
+    assert sb.sheet_end_dates(lambda url: "<html>Sign in</html>") == {}
+    assert sb.apply_sheet_end_dates([entry], {}) == [] and entry["roleEndDate"] == "2027-02-26"
+
+
+def test_a_name_with_no_card_is_ignored():
+    entry = {"name": "Ada Example", "roleEndDate": "2027-02-26"}
+    ends = sb.sheet_end_dates(lambda url: _status({"name": "Zed Other", "end": "2026-12-11"}))
+    assert sb.apply_sheet_end_dates([entry], ends) == [] and entry["roleEndDate"] == "2027-02-26"
+
+
+def test_a_malformed_date_is_ignored():
+    ends = sb.sheet_end_dates(lambda url: _status({"name": "Ada Example", "end": "11 December"}, {"name": 3, "end": "2026-12-11"}))
+    assert ends == {}
+
+
+def test_the_pr_body_lists_end_dates_from_the_sheet():
+    body = sb.compose_rich_body(_board(), _board(), [], [], [("Hugo Example", "2026-12-01", "2026-12-11")])
+    assert "### End dates from the lifecycle sheet (1)" in body and "2026-12-11 (was 2026-12-01)" in body
+    assert "lifecycle sheet" not in sb.compose_rich_body(_board(), _board(), [], [], [])
 
 
 def _standalone() -> int:

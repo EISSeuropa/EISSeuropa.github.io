@@ -83,6 +83,10 @@ DEFAULT_ROLE = {"label": "Board Member", "kind": "board", "tier": 100}
 # same; only the file bytes change).
 PHOTOS_CHANGED: list[str] = []
 
+# (name, date before, sheet date) for each card whose end date this run took
+# from the lifecycle sheet (#2300). Listed in the PR body.
+SHEET_END_DATES: list[tuple[str, str, str]] = []
+
 # ──────────────────────────── helpers ────────────────────────────
 
 
@@ -338,6 +342,66 @@ def _cohort_end(label: str) -> str:
             return c["end"]
     print(f"  ⚠ unknown cohort {label!r}, keeping the previous end date.")
     return ""
+
+
+# ──────────── end dates from the lifecycle sheet (#2300) ────────────
+# The "EISS people lifecycle" sheet's End date ends the account, so it is the
+# authoritative end date. workspace-ops' status web app publishes it, under
+# "Volunteer accounts" → people.active, for the people who already have a card
+# here, as { name, end } with the name as board.json writes it.
+SYSTEM_HEALTH = ROOT / "src" / "_data" / "systemHealth.js"
+ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def workspace_status_url() -> str:
+    """WORKSPACE_STATUS from systemHealth.js, so the address lives in one place."""
+    m = re.search(r'const WORKSPACE_STATUS = "([^"]+)"', SYSTEM_HEALTH.read_text(encoding="utf-8"))
+    return m.group(1) if m else ""
+
+
+def sheet_end_dates(fetch=None) -> dict[str, str]:
+    """identity_key → End date for each Active person in the lifecycle sheet
+    with a card. Empty when the status web app cannot be read or has no list,
+    so the sync then keeps its cohort and form answers."""
+    url = workspace_status_url()
+    if not url:
+        print("  ⚠ WORKSPACE_STATUS not found, end dates not taken from the lifecycle sheet.", file=sys.stderr)
+        return {}
+    try:
+        if fetch is None:
+            r = requests.get(url, timeout=60)
+            r.raise_for_status()
+            data = r.json()
+        else:
+            data = fetch(url)
+        check = next(c for c in data.get("checks", []) if c.get("name") == "Volunteer accounts")
+        active = (check.get("people") or {}).get("active")
+    except Exception as e:  # noqa: BLE001 the sync must never fail on this
+        print(f"  ⚠ status web app not read ({e}), end dates not taken from the lifecycle sheet.", file=sys.stderr)
+        return {}
+    if not isinstance(active, list):
+        print("  ⚠ status web app has no end dates yet, none taken from the lifecycle sheet.", file=sys.stderr)
+        return {}
+    out: dict[str, str] = {}
+    for p in active:
+        name, end = (p or {}).get("name"), (p or {}).get("end")
+        ik = identity_key(name) if isinstance(name, str) else ""
+        if ik and isinstance(end, str) and ISO_DATE.match(end):
+            out[ik] = end
+    return out
+
+
+def apply_sheet_end_dates(entries: list[dict], ends: dict[str, str]) -> list[tuple[str, str, str]]:
+    """Set roleEndDate from the lifecycle sheet, ahead of the cohort and the
+    form's old end-date answer. Returns (name, date before, sheet date) for
+    every entry the sheet changed, for the PR body."""
+    taken = []
+    for e in entries:
+        end = ends.get(identity_key(e.get("name", "")))
+        if end and e.get("roleEndDate") != end:
+            taken.append((e["name"], e.get("roleEndDate", ""), end))
+            e["roleEndDate"] = end
+    return taken
 
 
 def _normalize_date(raw: str) -> str:
@@ -702,6 +766,7 @@ def build_from_row(row: dict, cols: dict, role_info: dict, prior: dict | None) -
     # 7-day grace then moves the entry to the folded "Past board
     # members and interns" footer.
     # Volunteers pick a cohort (#1986). Older responses carry the date itself.
+    # main() then lets the lifecycle sheet's End date win (#2300).
     cohort = _cell(row, cols, "cohort")
     role_end_raw = _cell(row, cols, "roleEndDate")
     role_end = _cohort_end(cohort) if cohort else ""
@@ -1031,12 +1096,14 @@ def describe_field_changes(old: dict, new: dict) -> list[str]:
 def compose_rich_body(
     prior_raw: dict, new_data: dict, photos_changed: list[str],
     links_to_check: list[str] | None = None,
+    sheet_end_dates_taken: list[tuple[str, str, str]] | None = None,
 ) -> str:
     """Build a Markdown-rich auto-PR body. Sections cover:
       - New members (name · country · _affiliation_)
       - Updated members (name: comma-separated field labels)
       - Removed members (name)
       - Headshot files updated (paths)
+      - End dates from the lifecycle sheet (from apply_sheet_end_dates(), #2300)
       - Links to check (from link_problems(), #2287)
 
     Excludes the run-log section — that's appended by the workflow
@@ -1121,6 +1188,15 @@ def compose_rich_body(
             lines.append(f"- `{p}`")
         lines.append("")
 
+    if sheet_end_dates_taken:
+        lines.append(f"### End dates from the lifecycle sheet ({len(sheet_end_dates_taken)})")
+        lines.append("")
+        lines.append("Taken from the End date in the EISS people lifecycle sheet, ahead of the cohort or the form's answer.")
+        lines.append("")
+        for n, before, end in sheet_end_dates_taken:
+            lines.append(f"- **{n}**: {end} (was {before or 'none'})")
+        lines.append("")
+
     if links_to_check:
         lines.append(f"### Links to check ({len(links_to_check)})")
         lines.append("")
@@ -1142,7 +1218,7 @@ def emit_pr_body_file(prior_raw: dict, new_data: dict, photos_changed: list[str]
     problems = link_problems(prior_raw, new_data)
     for line in problems:
         print(f"  ⚠ link to check: {line[2:]}", file=sys.stderr)
-    body = compose_rich_body(prior_raw, new_data, photos_changed, problems)
+    body = compose_rich_body(prior_raw, new_data, photos_changed, problems, SHEET_END_DATES)
     Path(path).write_text(body, encoding="utf-8")
 
 
@@ -1253,6 +1329,11 @@ def main() -> None:
         e.pop("_sort", None)
 
     apply_url_overrides(members + support, config.get("url_overrides", {}))
+
+    # The lifecycle sheet's End date wins over the cohort (#2300).
+    SHEET_END_DATES[:] = apply_sheet_end_dates(members + support, sheet_end_dates())
+    for n, before, end in SHEET_END_DATES:
+        print(f"  · {n}: end date {end} from the lifecycle sheet (was {before or 'none'})")
 
     warn_on_duplicates(members + support, roles_map)
 
