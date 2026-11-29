@@ -289,6 +289,15 @@ date* (#1986). Its description reads:
 
 The sync looks the answer up in `cohorts.json` and writes the
 cohort's `end` to `board.json` as `roleEndDate` (ISO `YYYY-MM-DD`).
+
+When the person has an Active row in the EISS people lifecycle sheet
+with an End date, that date wins over the cohort and the old answer
+(#2300). The sync reads it from the status web app (`WORKSPACE_STATUS`
+in `src/_data/systemHealth.js`), which lists only people who already
+have a card, and names each date it took in the PR body under "End
+dates from the lifecycle sheet". An extension or an early exit is then
+typed once, in the sheet, and reaches the card at the next weekly sync.
+If the app cannot be read, the sync keeps the cohort's date.
 The label is built the same way on both sides, so a cohort renamed in
 `cohorts.json` only matches once the script has refreshed the choices.
 Responses from before the change keep their *Internship end date*
