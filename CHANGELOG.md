@@ -123,8 +123,8 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ### Changed
 
+- Google Chat is retired: the internal dashboard drops the Team chat tile and the Chat onboarding steps, and the privacy notice no longer says joiners' names and tasks appear in Chat (EN, FR, DE).
 - Privacy notice: the volunteer exit form carries the volunteer's name and asks what they did, which EISS keeps for its archive and reference letters. The notice also gives the 14 days a volunteer's account stays active after the end date (EN, FR, DE).
-- Internal dashboard: volunteers have their own Team chat step with no Tasks tab, and their leaving step asks for the exit form in place of reassigning Chat tasks (EN, FR, DE).
 - A card on the People page takes its end date from the EISS people lifecycle sheet, the date that ends the person's EISS account, ahead of the volunteer cohort (#2300). An extension or an early exit is typed once, in the sheet, and the card moves to EISS community on the new date after the next weekly sync. The sync lists each date it took in its pull request.
 - The `/2026` page links to the recording of the closing session and the best paper prize award on YouTube, with a thumbnail served from the site. The same link is on the NetSec site (EISSeuropa/netsec.github.io#2281). The French and German wording is a machine translation.
 - The internal dashboard's Volunteers counts sit in two labelled groups, applications and the current cohort, side by side on a wide screen.

@@ -32,7 +32,7 @@ gives internship@ (`internshipEmail`) for questions only.
 No new placement starts between 1 May and the Annual Conference
 (Belgrade, 10 and 11 June 2027).
 
-Volunteers get no Google Chat tasks and no set checkpoint meetings. In
+Volunteers have no set checkpoint meetings. In
 the first week they agree a track and one output with their supervisor.
 Before they leave, they update their Volunteer handbook role section,
 set the roster handover columns to Yes, ask to join the alumni group and
@@ -160,16 +160,14 @@ it. That is the whole of the expectation.
 2. **Send us your GitHub account name.** We add you to the repository
    with it. If you have never used GitHub, say so. We set it up with
    you on a call, and it is not a prerequisite for anything.
-3. **Put the three meetings in your calendar.** Onboarding in week
-   one, a review in week four, and an exit review in week eight with a
-   short feedback survey. We send the invitations.
+3. **Agree a track and one output.** In your first week, with your
+   supervisor. Before you leave, the exit form asks what you did.
 4. **Have a look around the corpus.** [The Anthology](https://eiss-europa.com/anthology.html)
    is what most of the work here touches. Ten minutes clicking through
    it will make the task list mean something.
 5. **Bookmark the apps dashboard.** [internal.eiss-europa.com](https://internal.eiss-europa.com)
    lists the apps EISS uses, such as Indico, Drive and Meet. Choose
-   "Volunteer" to narrow the list. Your tasks are in your project room
-   in Google Chat. Each app asks for its own sign-in.
+   "Volunteer" to narrow the list. Each app asks for its own sign-in.
 
 ## Claiming a task
 

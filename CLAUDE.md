@@ -33,9 +33,9 @@ publishes data another repository uses.
   status web app read by the dashboard. A rename on one side breaks the
   other without failing its own CI.
 - A change to a website, its code or an automation is a GitHub issue
-  with a milestone. Team work with an owner and a date is a task in the
-  Tasks tab of the project's Google Chat space. Never both. Volunteers
-  pick up `help wanted` issues.
+  with a milestone. Team work with an owner and a date goes by email, or
+  as an assigned comment in the Doc or Sheet it concerns. Never both.
+  Google Chat is retired. Volunteers pick up `help wanted` issues.
 - Before adding commits to an existing pull request, check that it is
   still open (`gh api repos/EISSeuropa/<repo>/pulls/<n> --jq .state`).
   A merged or closed pull request takes no more commits and no edits.
