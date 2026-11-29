@@ -170,6 +170,7 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ### Fixed
 
+- Internal dashboard: the volunteer's leaving step says the account stays open for 14 days after the end date before it is suspended (EN, FR, DE).
 - Volunteers no longer show functional responsibility tags, such as Conference Coordinator, on /board. The tags are for staff, board members and management.
 - James Roughan's profile on /board is back at /board/james-roughan.html, in English, French and German. Adding "Mr" to his name in the bios form had moved it to a new address and left the old one returning "page not found".
 - Hugo Meijer's entry on /board no longer has a LinkedIn link that opened his website.
