@@ -72,11 +72,11 @@ that both need.
   `workspace-ops`, is a GitHub issue in the repository it touches, with
   a milestone. Work for the cross-repo Project board is described in
   the `cross-repo-project` skill.
-- Team work with an owner and a date, or a manual step in an app, is a
-  task in the Tasks tab of the project's Google Chat space, with one
-  assignee who is a direct member of the space. The Project Manager app
-  was retired on 1 November 2026.
-- Never copy one into the other. A Chat task that depends on an issue
+- Team work with an owner and a date, or a manual step in an app, goes
+  by email, or as an assigned comment in the Doc or Sheet it concerns.
+  Google Chat was retired on 29 November 2026, and the Project Manager
+  app on 1 November 2026.
+- Never copy one into the other. A request that depends on an issue
   links to it.
 - Website work offered to volunteers carries `help wanted` (and
   `good first issue` for tasks that assume no knowledge of the
