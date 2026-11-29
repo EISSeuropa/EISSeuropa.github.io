@@ -30,6 +30,7 @@ Newest first. Rows for 2.20.0 and later were added as each PR was opened.
 
 | Version | Date | PR | Change |
 |---|---|---|---|
+| 3.14.2 | 2026-11-29 | | Volunteers get their own "Join your rooms in Team chat" step, with no Tasks tab. Their leaving step asks for the exit form in place of reassigning Chat tasks. The Volunteer handbook tile reads "Cohort dates, role handovers and leaving". EN, FR, DE |
 | 3.14.1 | 2026-11-28 | | The volunteer's "Hand over before your end date" step says the account stays open for 14 days after the end date, then is suspended, in EN, FR and DE. It said the day after, which has been wrong since workspace-ops #65 |
 | 3.14.0 | 2026-11-27 | | A My profile tile opens My card (`/my-card.html`), for every role, first in "People and account". The French and German labels are machine translations (#2293) |
 | 3.13.2 | 2026-11-27 | | The joining step "Check your card on the People page" becomes "Create or update your card on the People page" and links to My card (`/my-card.html`) in place of the bios form, for every role. The French and German wording is a machine translation (#2293) |
