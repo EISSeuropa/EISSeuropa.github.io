@@ -32,18 +32,15 @@ gives internship@ (`internshipEmail`) for questions only.
 No new placement starts between 1 May and the Annual Conference
 (Belgrade, 10 and 11 June 2027).
 
-Every cohort has the same three checkpoints, set as Google Chat tasks
-on day one:
-
-- **Week 1, onboarding.** Track and one output agreed, roster row
-  complete, first real task assigned.
-- **Week 4, review.** Includes the question "What slowed you down in
-  your first week?"
-- **Week 8, exit review.** Volunteer handbook role section updated,
-  roster handover columns set to Yes, alumni group asked to join, anonymous exit
-  feedback form filled in. The exit email links the form, and its answers
-  are deleted two years after they were sent (#2296). The answers feed
-  the programme review (#1632).
+Volunteers get no Google Chat tasks and no set checkpoint meetings. In
+the first week they agree a track and one output with their supervisor.
+Before they leave, they update their Volunteer handbook role section,
+set the roster handover columns to Yes, ask to join the alumni group and
+fill in the exit form. The form carries their name and asks what they
+did during the placement (tasks, outputs, who they worked with), which
+EISS keeps for its archive and for reference letters. The exit email
+links it with the name filled in. Its answers are deleted two years
+after they were sent (#2296) and feed the programme review (#1632).
 
 A returning volunteer acts as cohort lead for each intake. The
 operational detail (the roster, the handbook role sections, the first-day

@@ -123,6 +123,8 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ### Changed
 
+- Privacy notice: the volunteer exit form carries the volunteer's name and asks what they did, which EISS keeps for its archive and reference letters. The notice also gives the 14 days a volunteer's account stays active after the end date (EN, FR, DE).
+- Internal dashboard: volunteers have their own Team chat step with no Tasks tab, and their leaving step asks for the exit form in place of reassigning Chat tasks (EN, FR, DE).
 - The `/2026` page links to the recording of the closing session and the best paper prize award on YouTube, with a thumbnail served from the site. The same link is on the NetSec site (EISSeuropa/netsec.github.io#2281). The French and German wording is a machine translation.
 - The internal dashboard's Volunteers counts sit in two labelled groups, applications and the current cohort, side by side on a wide screen.
 - The internal dashboard's Volunteers tab opens with three Applications tiles: applications for the current call, applications still to review and applications accepted. Applications still to review turn the tile and the tab's dot orange once the call has closed. The counts come from the "Volunteer applications" Sheet through the lifecycle script, with no names (#2268).
