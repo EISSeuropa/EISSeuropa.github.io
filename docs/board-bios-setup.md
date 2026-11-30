@@ -119,10 +119,13 @@ blank keeps the value already in `board.json`.
 
 ### Social media consent and the join date
 
-Both the Joining Form and this Form ask **Social media** straight after
-the website consent (#2219). It is a required choice between two
-answers, added to both forms by the one-off `addSocialConsent` in the
-"EISS On/off-boarding" Apps Script (`workspace-ops`):
+This Form asks **Social media** straight after the website consent
+(#2219). It is a required choice between two answers, added by the
+one-off `addSocialConsent` in the "EISS On/off-boarding" Apps Script
+(`workspace-ops`). The Joining Form asked it too until 27 November 2026,
+when `trimProfilePage` removed it with the rest of that form's profile
+page (#2293). Answers given there before that date were copied to this
+Form's sheet on approval and still count.
 
 > I agree that EISS may name me and show my photo, role and institution
 > in its posts on social media, such as LinkedIn and Bluesky, including a
@@ -131,8 +134,8 @@ answers, added to both forms by the one-off `addSocialConsent` in the
 > No, leave me out of EISS's social media posts.
 
 A checkbox would not do. The newest row replaces the older ones, and a
-newcomer who agreed on the Joining Form later submits this Form to add
-their photo, which would leave an unticked box and read as a
+person who agreed and later updates their card through My card, which
+never pre-fills this answer, would leave an unticked box that reads as a
 withdrawal.
 
 `scripts/sync-board.py` maps the column as `socialConsent` in
