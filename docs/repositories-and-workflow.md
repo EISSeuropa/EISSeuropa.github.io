@@ -56,7 +56,7 @@ change both, or keep the old shape.
 | workspace-ops (`status`) | `?view=dates`: the `uid` and `deadline` keys of the "EISS dates" calendar | NetSec `scripts/sync-calendar-dates.py`, in the daily Indico sync: the `start`, `end` and `applicationDeadline` of events not on Indico (netsec.github.io#2133) |
 | EISS | `src/_data/cohorts.json` and `src/_data/board.json` on `master` | workspace-ops `intern-lifecycle`: cohort dates, the cohort question on the application form, the Joining Form and the bios form, and the Website check column |
 | workspace-ops (`intern-lifecycle`) | A row in the board entries Form's response sheet | EISS `sync-board.yml` (Mondays): the PR that updates `board.json` |
-| EISS | `roleEndDate` in `board.json` | EISS `offboarding.yml`: the website-side leaver issue |
+| EISS | `roleEndDate` and `socialConsent` in `board.json` | EISS `team-welcome.yml` (Thursdays): the weekly goodbye post (#2324) |
 | NetSec | Its latest GitHub Release (`releases/latest`): the name `vX.Y.Z — Title`, the body's `### For the team` section or its lede | EISS `src/_data/latestReleases.js`: the release card on the internal dashboard |
 | EISS and NetSec | The `releases.atom` feed of each repository, and the `For the team` heading in a release body | workspace-ops `release-notes`: the release email to staff@, board@ and internship@ |
 | Indico (`indico.eiss-europa.com`, hosted apart from all three) | Category exports | `sync-indico.py` in both sites. Neither repository changes Indico |

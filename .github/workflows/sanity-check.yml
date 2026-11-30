@@ -102,7 +102,8 @@ jobs:
         run: python3 scripts/a11y_lint.py
 
       # The LinkedIn and Bluesky pipeline (#2056): composer, ledger, mocked
-      # LinkedIn calls, and the API version pin. Stdlib only, no network.
+      # LinkedIn calls, the weekly welcome and goodbye and their card
+      # (#2219, #2324), and the API version pin. Stdlib only, no network.
       - name: Self-check the social pipeline
         run: |
           python3 scripts/test-social-post.py
@@ -125,10 +126,6 @@ jobs:
       # Which PRs the `publish` label may merge, and for whom (#2135).
       - name: Self-check the publish label merge
         run: python3 scripts/test-news-merge.py
-
-      # The offboarding prompt's window around each end date (#2143).
-      - name: Self-check the offboarding window
-        run: python3 scripts/test-offboarding-due.py
 
       - name: Check every workflow has a failure alert and a notification row
         run: python3 scripts/check-notification-map.py

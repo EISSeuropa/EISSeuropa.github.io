@@ -10,7 +10,7 @@ were set by the maintainer on 30 November 2026 and are mandatory.
    not working.
 2. **Day-to-day notifications go to arthur.laudrain@eiss-europa.com.** A
    new volunteer application, a draft waiting to be sent, a Joining Form
-   waiting for approval, a leaver checklist, a prompt to thank someone.
+   waiting for approval, a leaver checklist.
 
 Nothing fails silently. An error that a script catches and carries on
 from still sends an IT alert, or is counted as a problem on the
@@ -59,7 +59,6 @@ list in `failure-alarm.yml`.
 | `news-merge.yml` | Publish label on a PR | Failure alarm (bot PRs only) | None |
 | `news-preview.yml` | News PRs | Failure alarm (bot PRs only) | None |
 | `news-publish.yml` | News issue labelled | Failure alarm | PR to the approvers |
-| `offboarding.yml` | Mondays | Failure alarm | Issue per leaver to `NOTICE_ASSIGNEES` |
 | `roadmap-refresh.yml` | Daily | Failure alarm | None (auto-merged) |
 | `sanity-check.yml` | PRs | Failure alarm (bot PRs only) | None |
 | `social-post.yml` | Push to the news data | Failure alarm | None |
@@ -70,7 +69,7 @@ list in `failure-alarm.yml`.
 | `sync-netsec-directory.yml` | Schedule | Failure alarm | None (auto-merged) |
 | `sync-orcid.yml` | Mondays, push | Failure alarm | None (auto-merged) |
 | `sync-publications.yml` | Mondays, push | Failure alarm | None (auto-merged) |
-| `team-welcome.yml` | Thursdays | Failure alarm | None (auto-merged ledger) |
+| `team-welcome.yml` | Thursdays: the weekly welcome and the weekly goodbye (#2324) | Failure alarm, including a network that did not post | None: both posts publish with no approval step, and the ledger PR is auto-merged |
 
 ## Apps Script triggers (owned by admin@)
 
@@ -88,6 +87,12 @@ authoritative list is the Triggers page of each project.
 | EISS Indico dates to calendar | `syncIndicoDates` | Daily | Daily |
 | EISS release notes email | `sendReleaseNotes` | Daily | Daily |
 | NetSec Directory export | `exportDirectory` | Daily | Daily |
+
+## Emails to people from Apps Script
+
+| Project | Email | Sent to | IT alert on failure (admin@) | Day-to-day notice (arthur.laudrain@) |
+|---|---|---|---|---|
+| EISS On/off-boarding | Leaver email (`reminder_`, from `offboardDue`), 7 days before the End date, every role (#2324) | The leaver's EISS and personal addresses, cc admin@ and management@ | `alert_` "Leaver email not sent", and Error in Reminder sent, which the status line counts | Replies to the email (`replyTo`), and the leaver checklist (`checklist_`) for every role but Volunteer, whose own failure sends "Leaver checklist not sent" |
 
 ## Known gaps, to close in `workspace-ops`
 

@@ -13,10 +13,9 @@ Every related issue and PR carries the `EISS10` label.
 | --- | --- | --- |
 | `social-queue.yml` | 1 March, June, September and December, 07:00 UTC | Renders the next quarter's post cards, uploads them as a 90-day run artifact, and opens an issue *Social queue: 2027Qn #EISS10 posts* with every caption and a checkbox per platform. |
 | `campaign-metrics.yml` | 1st of each month, 07:00 UTC | Opens *Campaign metrics: YYYY-MM* with last month's figures filled in where they can be read (news items and Belvedere posts from `/feed.xml`, Anthology abstract coverage, alumni count) and rows to type in by hand (LinkedIn and X followers, newsletter subscribers). Reports January to December 2027 only. |
-| `offboarding.yml` | Mondays, 07:00 UTC | Opens *Offboarding: name* for every `roleEndDate` in `src/_data/board.json` that falls in the coming seven days or passed in the previous seven (#2143): thank them, invite them to the EISS Alumni LinkedIn group, confirm the *EISS community* listing. Files, Proton Pass and shared passwords are in the lifecycle script's leaver email (#1986). |
 | `social-post.yml` | After a change to `src/_data/news.json` on `master` | Posts each new news item to the EISS LinkedIn page and to Bluesky (`eissnetwork.bsky.social`) as soon as the item merges. Skipped while `vars.SOCIAL_ENABLED` is not `true`. See `docs/news-publishing.md` ([#2056](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2056)). |
 
-All four are on the failure alarm list, with `linkedin-version-check.yml`, which keeps the LinkedIn API version current (`failure-alarm.yml`). Every issue they
+All three are on the failure alarm list, with `linkedin-version-check.yml`, which keeps the LinkedIn API version current (`failure-alarm.yml`). Every issue they
 open is labelled `automated`, gets the nearest open release milestone and is
 assigned to the maintainer accounts. A rerun never files the same issue twice.
 
@@ -34,7 +33,7 @@ saves the result in EISS Team > Communications and sends nothing
 
 | Setting | Where | Value |
 | --- | --- | --- |
-| `SOCIAL_ASSIGNEE` | Repository variable | The social media owner's GitHub handle (Eugenio Sanchez). The queue, metrics and offboarding issues are then also assigned to him. |
+| `SOCIAL_ASSIGNEE` | Repository variable | The social media owner's GitHub handle (Eugenio Sanchez). The queue and metrics issues are then also assigned to him. |
 | `BLUESKY_HANDLE` | Repository variable | `eissnetwork.bsky.social`, for the follower count in the metrics issue. Posting uses the secrets of the `social` environment instead (`docs/news-publishing.md`). |
 
 Set `SOCIAL_ASSIGNEE` only once the person has accepted repository access
@@ -59,8 +58,8 @@ tracked in [#1883](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/188
   (`src/assets/images/brand/eiss-10-lockup.svg`, the anniversary logo, and
   `eiss-10-roundel.svg`, the profile picture) and the export set of logos,
   profile pictures, banners and email images. See `BRAND.md` for the marks.
-- `scripts/campaign-metrics.py`, `scripts/offboarding-due.py`: the logic
-  behind the workflows, each runnable locally.
+- `scripts/campaign-metrics.py`: the logic behind the metrics workflow,
+  runnable locally.
 
 ## Regenerating assets
 
@@ -99,7 +98,6 @@ Plan this for January 2028:
   ends in December 2027, and the metrics report stops after December 2027.
   Delete `social-queue.yml`, `campaign-metrics.yml` and `make-anniversary-posts.py`
   at leisure.
-- Keep `offboarding.yml`: the alumni invitation is worth keeping after 2027.
 - Revert profile pictures and banners to the regular logo on 1 January 2028.
   Keep the anniversary marks in `src/assets/images/brand/` as an archive.
 - Keep `facts.js`: the press kit and future releases can use it.

@@ -587,6 +587,131 @@ def test_the_go_live_date_in_the_repository_is_a_date_or_null():
     assert since is None or _dt.date.fromisoformat(since)
 
 
+# --------------------------------------------------------------------------
+# Weekly goodbye (#2324)
+# --------------------------------------------------------------------------
+def _leavers(monkeypatch, tmp_path, members=(), support=(), since="2026-12-01"):
+    _board(monkeypatch, tmp_path, members, support)
+    g = tmp_path / "goodbye.json"
+    g.write_text(json.dumps({"since": since}), encoding="utf-8")
+    monkeypatch.setattr(sp, "GOODBYE", g)
+
+
+def _leaver(i, end="2027-01-05", **kw):
+    return _person(i, joined="2026-01-10", roleEndDate=end, **kw)
+
+
+def test_goodbye_is_off_without_since(monkeypatch, tmp_path):
+    _leavers(monkeypatch, tmp_path, [_leaver(1)], since=None)
+    assert sp.read_goodbye(set(), today=TODAY) is None
+
+
+def test_goodbye_waits_for_its_own_go_live_date(monkeypatch, tmp_path):
+    _leavers(monkeypatch, tmp_path, [_leaver(1)], since="2027-01-10")
+    assert sp.read_goodbye(set(), today=TODAY) is None
+    assert sp.read_welcome(set(), today=TODAY) is None, "the welcome's date does not open the goodbye, nor the reverse"
+
+
+def test_goodbye_names_only_consenting_people_whose_end_date_has_passed(monkeypatch, tmp_path):
+    _leavers(monkeypatch, tmp_path, [
+        _leaver(1),                                   # left on Tuesday
+        _leaver(2, socialConsent=False),              # said no
+        {**_leaver(3), "socialConsent": "yes"},       # not a real agreement
+        _leaver(4, end="2027-01-07"),                 # leaves today: next week
+        _leaver(5, end="2027-03-01"),                 # still here
+        _leaver(6, end="2026-11-30"),                 # before the go-live date
+        _leaver(7, end=""),                           # no end date
+        _leaver(8, formerMember=True),
+        _leaver(9),                                   # already thanked
+    ])
+    post = sp.read_goodbye({"goodbye::dr-example-person09"}, today=TODAY)
+    assert post.summary == "Dr Example Person01"
+    assert post.member_keys == ("goodbye::dr-example-person01",)
+    assert post.key == "goodbye::2027-W01" and post.title == "Thank you"
+
+
+def test_a_preview_since_works_before_the_go_live_date(monkeypatch, tmp_path):
+    _leavers(monkeypatch, tmp_path, [_leaver(1)], since=None)
+    assert sp.read_goodbye(set(), since="2026-12-25", today=TODAY).summary == "Dr Example Person01"
+
+
+def test_a_cohort_that_ends_together_shares_one_post(monkeypatch, tmp_path):
+    vols = [_leaver(i, end="2027-02-26", role="Support Staff") for i in (1, 2, 3)]
+    staff = _leaver(4, end="2027-02-20", role="Support Staff")
+    _leavers(monkeypatch, tmp_path, support=vols + [staff])
+    post = sp.read_goodbye(set(), today=_dt.date(2027, 3, 4))
+    assert len(post.member_keys) == 4, "one post names everyone due that week"
+    li = post.render("linkedin")
+    assert li.startswith("Thank you\n\nFour people left EISS. Thank you for your work:\n\n"
+                         "The winter cohort:\n- Dr Example Person01")
+    assert "\nThe team:\n- Dr Example Person04, Lecturer, University 04 (Italy)" in li
+    assert li.rstrip().endswith("They stay in the EISS community at https://eiss-europa.com/board.html")
+
+
+def test_goodbye_on_bluesky(monkeypatch, tmp_path):
+    vols = [_leaver(i, end="2027-02-26", role="Support Staff") for i in range(12)]
+    _leavers(monkeypatch, tmp_path, support=vols)
+    bsky = sp.read_goodbye(set(), today=_dt.date(2027, 3, 4)).render("bluesky")
+    assert bsky.startswith("Thank you to the winter cohort of EISS volunteers: Dr Example Person00")
+    assert len(bsky) <= sp.BLUESKY_LIMIT and " more." in bsky and bsky.endswith(sp.BOARD_LINK)
+    _leavers(monkeypatch, tmp_path, [_leaver(1)])
+    assert sp.read_goodbye(set(), today=TODAY).render("bluesky") == (
+        "Thank you to Dr Example Person01, who left the EISS board.\n\n" + sp.BOARD_LINK)
+    _leavers(monkeypatch, tmp_path, [_leaver(1)], [_leaver(2, role="Support Staff")])
+    assert sp.read_goodbye(set(), today=TODAY).render("bluesky").startswith(
+        "Thank you to the two people who left EISS: Dr Example Person01 and Dr Example Person02.")
+
+
+def test_goodbye_uses_its_own_card(monkeypatch, tmp_path):
+    _leavers(monkeypatch, tmp_path, [_leaver(1, photo=PHOTO), _leaver(2, photo=PHOTO)])
+    post = sp.read_goodbye(set(), today=TODAY)
+    assert post.image == sp.SITE_OG and not post.own_image
+    welcome_card = sp.welcome_card_path([_leaver(1), _leaver(2)])
+    welcome_card.parent.mkdir(parents=True)
+    welcome_card.write_bytes(b"jpg")
+    assert not sp.read_goodbye(set(), today=TODAY).own_image, "a welcome card for the same people is not taken"
+    card = sp.welcome_card_path([_leaver(1), _leaver(2)], "goodbye")
+    assert card.name.startswith("goodbye-")
+    card.write_bytes(b"jpg")
+    post = sp.read_goodbye(set(), today=TODAY)
+    assert post.image == card
+    assert post.image_alt == ("Thank you from EISS: photos of the two people who left EISS, "
+                              "Dr Example Person01 and Dr Example Person02")
+
+
+def test_live_goodbye_records_every_person(monkeypatch, tmp_path):
+    _leavers(monkeypatch, tmp_path, [_leaver(1), _leaver(2)])
+    post = sp.read_goodbye(set(), today=TODAY)
+    saved = {}
+
+    class _Fake(sp.Channel):
+        def configured(self):
+            return True
+
+        def publish(self, p):
+            return "https://example.org/1"
+
+    monkeypatch.setattr(sp, "CHANNELS", {"bluesky": _Fake, "linkedin": _Fake})
+    monkeypatch.setattr(sp, "pending", lambda ledger, *_a, **_k: [post])
+    monkeypatch.setattr(sp, "load_ledger", lambda: {"posted": []})
+    monkeypatch.setattr(sp, "save_ledger", lambda ledger: saved.update(ledger))
+    monkeypatch.setattr(sys, "argv", ["social-post.py", "--live", "--kind", "goodbye"])
+    assert sp.main() == 0
+    assert saved["posted"] == ["goodbye::2027-W01", "goodbye::dr-example-person01", "goodbye::dr-example-person02"]
+
+
+def test_a_welcome_run_never_picks_up_a_leaver(monkeypatch, tmp_path):
+    _leavers(monkeypatch, tmp_path, [_leaver(1)])
+    assert sp.read_welcome(set(), today=TODAY) is None, "joined before the welcome's go-live date"
+    monkeypatch.setattr(sp, "read_goodbye", lambda posted, since: "goodbye post")
+    assert sp.pending({"posted": []}, "goodbye") == ["goodbye post"], "--kind goodbye reads the goodbye"
+
+
+def test_the_goodbye_go_live_date_in_the_repository_is_a_date_or_null():
+    since = json.loads((sp.ROOT / "data" / "goodbye.json").read_text(encoding="utf-8"))["since"]
+    assert since is None or _dt.date.fromisoformat(since)
+
+
 def _standalone() -> int:
     """Run without pytest (this repository has none): each test_ function
     gets a fresh tmp_path and a minimal monkeypatch when it asks for them."""

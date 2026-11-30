@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Post EISS news items to the EISS LinkedIn page and Bluesky account (#2056),
-and the weekly welcome to people who joined EISS (#2219, --kind welcome).
+the weekly welcome to people who joined EISS (#2219, --kind welcome) and
+the weekly goodbye to people who left (#2324, --kind goodbye).
 
 Ported from EISSeuropa/netsec.github.io scripts/social-post.py (its #1072
 pipeline), cut down to news: EISS has no member spotlight and no curated
@@ -31,9 +32,16 @@ and a volunteer whose roleEndDate is a cohort's end waits for that cohort's
 start. Each person named is recorded as welcome::<slug>. Ported from
 EISSeuropa/netsec.github.io's weekly welcome (#2236).
 
+The goodbye (#2324) thanks the people in board.json with `socialConsent` whose
+roleEndDate has passed and is on or after data/goodbye.json `since`, its own
+go-live date. Everyone due in the same week shares one post, so the
+volunteers of a cohort that ends together are thanked together. Each person
+named is recorded as goodbye::<slug>.
+
 Usage:
     python3 scripts/social-post.py --dry-run          # preview what is pending
     python3 scripts/social-post.py --dry-run --kind welcome --since 2026-11-01
+    python3 scripts/social-post.py --dry-run --kind goodbye --since 2026-11-01
     python3 scripts/social-post.py --count            # number pending (for CI)
     python3 scripts/social-post.py --live --channel all   # behind the `social` gate
     python3 scripts/social-post.py --seed             # mark every current item posted
@@ -61,6 +69,7 @@ ACCOUNTS_JSON = ROOT / "data" / "social-accounts.json"
 BOARD_JSON = ROOT / "src" / "_data" / "board.json"
 COHORTS_JSON = ROOT / "src" / "_data" / "cohorts.json"
 WELCOME = ROOT / "data" / "welcome.json"
+GOODBYE = ROOT / "data" / "goodbye.json"
 # The welcome card, rendered per post by scripts/build-welcome-card.py (gitignored).
 WELCOME_CARDS = ROOT / ".cache" / "welcome-cards"
 SITE = "https://eiss-europa.com"
@@ -114,8 +123,9 @@ class Post:
     networks: tuple[str, ...] = ()
     # False when the item has no photo of its own and the posts use the site card.
     own_image: bool = False
-    # Welcome only: the finished text for each channel, keyed "bluesky" and
-    # "linkedin", and the welcome::<slug> key of every person it names,
+    # Welcome and goodbye only: the finished text for each channel, keyed
+    # "bluesky" and "linkedin", and the welcome::<slug> or goodbye::<slug>
+    # key of every person it names,
     # recorded in the ledger with `key` once the post goes out.
     texts: dict = dataclass_field(default_factory=dict)
     member_keys: tuple[str, ...] = ()
@@ -398,11 +408,12 @@ def _join_and(items: list[str]) -> str:
     return ", ".join(items[:-1]) + " and " + items[-1]
 
 
-def welcome_since() -> str | None:
+def welcome_since(path: Path | None = None) -> str | None:
     """data/welcome.json `since` (YYYY-MM-DD), or None while the welcome is
-    off (no file, or `since` null or malformed)."""
+    off (no file, or `since` null or malformed). `path` reads another post's
+    go-live file, data/goodbye.json."""
     try:
-        since = json.loads(WELCOME.read_text(encoding="utf-8")).get("since")
+        since = json.loads((path or WELCOME).read_text(encoding="utf-8")).get("since")
         return dt.date.fromisoformat(str(since)).isoformat() if since else None
     except (OSError, ValueError, AttributeError):
         return None
@@ -509,9 +520,16 @@ def welcome_groups(people: list[dict]) -> list[tuple[str, list[dict]]]:
 
 
 def welcome_linkedin(people: list[dict]) -> str:
+    return people_linkedin(people, WELCOME_TITLE,
+                           f"{_count_words(len(people), 'person', 'people').capitalize()} joined EISS:",
+                           f"Meet them at {BOARD_LINK}")
+
+
+def people_linkedin(people: list[dict], title: str, lead: str, closing: str) -> str:
     """A heading per group and one line per person: name, role in EISS when
     it is not the group's own, position and institution, and country. Over
-    LinkedIn's limit, the positions go first, then the tail of each group."""
+    LinkedIn's limit, the positions go first, then the tail of each group.
+    The welcome and the goodbye differ only in the title, lead and closing."""
 
     def line(p: dict, full: bool) -> str:
         parts = [p["name"].strip()]
@@ -526,13 +544,13 @@ def welcome_linkedin(people: list[dict]) -> str:
         return f"- {text}"
 
     def build(cap: int | None, full: bool) -> str:
-        out = [WELCOME_TITLE, "", f"{_count_words(len(people), 'person', 'people').capitalize()} joined EISS:"]
+        out = [title, "", lead]
         for heading, group in welcome_groups(people):
             shown = group if cap is None else group[:cap]
             out += ["", f"{heading}:"] + [line(p, full) for p in shown]
             if len(shown) < len(group):
                 out.append(f"- and {_count_words(len(group) - len(shown), 'other')}")
-        return "\n".join(out + ["", f"Meet them at {BOARD_LINK}"])
+        return "\n".join(out + ["", closing])
 
     attempts = [(None, True), (None, False)] + [(k, False) for k in range(len(people), 0, -1)]
     for cap, full in attempts:
@@ -583,11 +601,12 @@ def welcome_card_faces(people: list[dict]) -> list[dict]:
     return pool[:WELCOME_CARD_TILES - 1]
 
 
-def welcome_card_path(people: list[dict]) -> Path:
-    """The welcome card for exactly these people. The name hashes their
-    slugs, so a card left over from another week is never attached."""
+def welcome_card_path(people: list[dict], kind: str = "welcome") -> Path:
+    """The welcome card, or the goodbye card, for exactly these people. The
+    name hashes their slugs, so a card left over from another week is never
+    attached. A goodbye card's name starts with "goodbye-"."""
     digest = hashlib.sha256(",".join(person_slug(p) for p in people).encode("utf-8")).hexdigest()[:12]
-    return WELCOME_CARDS / f"{digest}.jpg"
+    return WELCOME_CARDS / (f"goodbye-{digest}.jpg" if kind == "goodbye" else f"{digest}.jpg")
 
 
 def welcome_card_alt(people: list[dict]) -> str:
@@ -626,6 +645,117 @@ def read_welcome(posted: set[str], since: str | None = None,
 
 
 # --------------------------------------------------------------------------
+# Weekly goodbye to people who left EISS (#2324)
+# --------------------------------------------------------------------------
+GOODBYE_TITLE = "Thank you"
+
+
+def goodbye_people(posted: set[str], since: str, today: dt.date) -> list[dict]:
+    """Everyone in board.json who agreed to social media posts, whose
+    roleEndDate is on or after `since` and before `today`, and who has not
+    been thanked, in order of leaving. Each carries `_section`."""
+    try:
+        board = json.loads(BOARD_JSON.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    out = []
+    for section in ("members", "support"):
+        for p in board.get(section, []):
+            p = {**p, "_section": section}
+            end = str(p.get("roleEndDate") or "")
+            try:
+                dt.date.fromisoformat(end)
+            except ValueError:
+                continue
+            if not (p.get("socialConsent") is True and p.get("name") and since <= end < today.isoformat()):
+                continue
+            if p.get("formerMember") or f"goodbye::{person_slug(p)}" in posted:
+                continue
+            out.append(p)
+    return sorted(out, key=lambda p: (p["roleEndDate"], p["name"].lower()))
+
+
+def goodbye_pending(posted: set[str], since: str | None = None,
+                    today: dt.date | None = None) -> list[dict]:
+    """The people the next goodbye names. Empty while the goodbye is off (no
+    `since` in data/goodbye.json, or a go-live date still to come) or nobody
+    is due. `since` overrides the file for previews, as for the welcome."""
+    today = today or dt.datetime.now(dt.timezone.utc).date()
+    if not since:
+        since = welcome_since(GOODBYE)
+        if not since or today.isoformat() < since:
+            return []
+    return goodbye_people(posted, since, today)
+
+
+def _goodbye_where(heading: str) -> str:
+    return {"The board": "the EISS board", "The team": "the EISS team"}.get(
+        heading, f"{heading[:1].lower()}{heading[1:]} of EISS volunteers")
+
+
+def goodbye_linkedin(people: list[dict]) -> str:
+    return people_linkedin(people, GOODBYE_TITLE,
+                           f"{_count_words(len(people), 'person', 'people').capitalize()} left EISS. "
+                           "Thank you for your work:",
+                           f"They stay in the EISS community at {BOARD_LINK}")
+
+
+def goodbye_bluesky(people: list[dict]) -> str:
+    """One sentence with as many names as fit and "and N more", then the
+    link, within 300 graphemes."""
+    groups = welcome_groups(people)
+    n = len(people)
+    names = [p["name"].strip() for p in people]
+    if n == 1:
+        return f"Thank you to {names[0]}, who left {_goodbye_where(groups[0][0])}.\n\n{BOARD_LINK}"
+    if len(groups) == 1:
+        who = _goodbye_where(groups[0][0])
+    else:
+        who = f"the {_count_words(n, 'person', 'people')} who left EISS"
+    for shown in range(n, -1, -1):
+        listed = names[:shown] + ([f"{_number_word(n - shown)} more"] if shown < n else [])
+        lead = f"Thank you to {who}: {_join_and(listed)}." if shown else f"Thank you to {who}."
+        text = f"{lead}\n\n{BOARD_LINK}"
+        if len(text) <= BLUESKY_LIMIT:
+            return text
+    return f"Thank you to {who}.\n\n{BOARD_LINK}"
+
+
+def goodbye_card_alt(people: list[dict]) -> str:
+    faces = welcome_card_faces(people)
+    shown = [p["name"].strip() for p in faces]
+    what = "photos of " if any(has_photo(p) for p in faces) else "tiles for "
+    n = len(people)
+    if len(shown) == n:
+        return f"Thank you from EISS: {what}the {_count_words(n, 'person', 'people')} who left EISS, {_join_and(shown)}"
+    return (f"Thank you from EISS: {what}{_number_word(len(shown))} of the {n} people who left EISS, "
+            f"{_join_and(shown)}, and a tile for {_number_word(n - len(shown))} more")
+
+
+def read_goodbye(posted: set[str], since: str | None = None,
+                 today: dt.date | None = None) -> Post | None:
+    """The weekly goodbye post, or None when nobody is to be thanked."""
+    today = today or dt.datetime.now(dt.timezone.utc).date()
+    people = goodbye_pending(posted, since, today)
+    if not people:
+        return None
+    y, w, _ = today.isocalendar()
+    card = welcome_card_path(people, "goodbye")
+    return Post(
+        key=f"goodbye::{y}-W{w:02d}",
+        title=GOODBYE_TITLE,
+        summary=_join_and([p["name"].strip() for p in people]),
+        link=BOARD_LINK,
+        image=card if card.exists() else (SITE_OG if SITE_OG.exists() else None),
+        image_alt=goodbye_card_alt(people) if card.exists() else SITE_OG_ALT,
+        hashtags="",
+        own_image=card.exists(),
+        texts={"bluesky": goodbye_bluesky(people), "linkedin": goodbye_linkedin(people)},
+        member_keys=tuple(f"goodbye::{person_slug(p)}" for p in people),
+    )
+
+
+# --------------------------------------------------------------------------
 # Ledger
 # --------------------------------------------------------------------------
 def load_ledger() -> dict:
@@ -639,11 +769,11 @@ def save_ledger(data: dict) -> None:
 
 
 def pending(ledger: dict, kind: str = "news", since: str | None = None) -> list[Post]:
-    """The posts still to go out: the news items, or the week's welcome.
-    `since` applies to the welcome only."""
+    """The posts still to go out: the news items, or the week's welcome or
+    goodbye. `since` applies to the welcome and the goodbye only."""
     posted = set(ledger.get("posted", []))
-    if kind == "welcome":
-        wp = read_welcome(posted, since)
+    if kind in ("welcome", "goodbye"):
+        wp = (read_welcome if kind == "welcome" else read_goodbye)(posted, since)
         return [wp] if wp else []
     return [p for p in read_news() if p.key not in posted]
 
@@ -942,22 +1072,23 @@ def _summary(lines: list[str]) -> None:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Post EISS news and the weekly welcome to LinkedIn and Bluesky (#2056, #2219).")
+    ap = argparse.ArgumentParser(description="Post EISS news and the weekly welcome and goodbye to LinkedIn and Bluesky "
+                                             "(#2056, #2219, #2324).")
     ap.add_argument("--dry-run", action="store_true", help="print posts, publish nothing (default)")
     ap.add_argument("--live", action="store_true", help="publish through the configured channels")
     ap.add_argument("--channel", choices=["bluesky", "linkedin", "all"], default="all")
     ap.add_argument("--count", action="store_true", help="print the number of pending items only")
     ap.add_argument("--seed", action="store_true", help="record every current item as posted")
-    ap.add_argument("--kind", choices=["news", "welcome"], default="news",
-                    help="news items (default), or the weekly welcome (#2219)")
+    ap.add_argument("--kind", choices=["news", "welcome", "goodbye"], default="news",
+                    help="news items (default), the weekly welcome (#2219) or the weekly goodbye (#2324)")
     ap.add_argument("--since", metavar="YYYY-MM-DD",
-                    help="welcome previews only: people who joined on or after this date, "
-                         "in place of data/welcome.json `since`. Refused with --live")
+                    help="welcome and goodbye previews only: people who joined (or whose roleEndDate is) "
+                         "on or after this date, in place of the go-live file's `since`. Refused with --live")
     args = ap.parse_args()
     # The welcome is not retroactive: a live post names only people who joined
     # on or after data/welcome.json `since`, the go-live date.
     if args.since and (args.live or args.seed):
-        ap.error("--since is for dry-run previews. A live welcome uses data/welcome.json `since`")
+        ap.error("--since is for dry-run previews. A live welcome or goodbye uses its go-live file's `since`")
     if args.since:
         try:
             dt.date.fromisoformat(args.since)
@@ -988,7 +1119,7 @@ def main() -> int:
         for p in posts:
             print(f"* {p.title}  (key: {p.key})")
             if not p.own_image:
-                what = "No welcome card" if p.texts else "NO PHOTO"
+                what = f"No {p.key.split('::')[0]} card" if p.texts else "NO PHOTO"
                 print(f"  {what}: the posts use the standard EISS picture.\n")
             for ch in ("bluesky", "linkedin"):
                 if not p.wants(ch):
