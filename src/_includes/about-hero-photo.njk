@@ -1,0 +1,11 @@
+{# /initiative hero photo, the ESSC 2025 picture used on the A4 poster. #}
+{%- set a = aboutImpact.t[lang or "en"] -%}
+{%- set p = aboutImpact.photo -%}
+<figure class="about-hero-photo">
+  <img src="{{ p.base }}-960.jpg"
+       srcset="{{ p.base }}-480.jpg 480w, {{ p.base }}-960.jpg 960w, {{ p.base }}.jpg {{ p.width }}w"
+       sizes="(max-width: 72rem) 100vw, 72rem"
+       width="{{ p.width }}" height="{{ p.height }}"
+       alt="" fetchpriority="high" decoding="async">
+  <figcaption>{{ a.photoCaption }}</figcaption>
+</figure>
