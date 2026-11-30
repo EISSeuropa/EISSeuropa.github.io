@@ -138,7 +138,7 @@ alternates:
 
 <section class="section-tight" id="chairs" aria-labelledby="chairs-title">
   <div class="container">
-    <h2 id="chairs-title">Conference Chairs</h2>
+    <h2 id="chairs-title">Conference co-chairs</h2>
     <div class="people-grid">
       {%- set boardPeople = boardSorted.leadership.concat(boardSorted.boardMembers) %}
       {%- for chairName in ["Prof. Filip Ejdus", "Dr Arthur Laudrain"] %}
@@ -154,6 +154,16 @@ alternates:
         {%- endif %}{% endfor %}
       {%- endfor %}
     </div>
+    {%- set boardThemes = conferences.byYear[year].cfp.themes if conferences.byYear[year].cfp else [] %}
+    {%- if boardThemes.length %}
+    <h3 id="scientific-board" style="margin-top: var(--space-7);">International scientific board</h3>
+    <p>The co-chairs coordinate the work of the international scientific board. Its members are the chairs of the closed panels.</p>
+    <ul>
+      {%- for theme in boardThemes %}
+      <li lang="en">{{ theme.chair }}</li>
+      {%- endfor %}
+    </ul>
+    {%- endif %}
   </div>
 </section>
 

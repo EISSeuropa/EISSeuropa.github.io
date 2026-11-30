@@ -127,7 +127,7 @@ alternates:
 
 <section class="section-tight" id="chairs" aria-labelledby="chairs-title">
   <div class="container">
-    <h2 id="chairs-title">Présidence de la conférence</h2>
+    <h2 id="chairs-title">Coprésidence de la conférence</h2>
     <div class="people-grid">
       {%- set boardPeople = boardSorted.leadership.concat(boardSorted.boardMembers) %}
       {%- for chairName in ["Prof. Filip Ejdus", "Dr Arthur Laudrain"] %}
@@ -143,6 +143,16 @@ alternates:
         {%- endif %}{% endfor %}
       {%- endfor %}
     </div>
+    {%- set boardThemes = conferences.byYear[year].cfp.themes if conferences.byYear[year].cfp else [] %}
+    {%- if boardThemes.length %}
+    <h3 id="scientific-board" style="margin-top: var(--space-7);">Conseil scientifique international</h3>
+    <p>Les coprésidents coordonnent les travaux du conseil scientifique international. Ses membres sont les présidentes et présidents des panels fermés.</p>
+    <ul>
+      {%- for theme in boardThemes %}
+      <li lang="en">{{ theme.chair }}</li>
+      {%- endfor %}
+    </ul>
+    {%- endif %}
   </div>
 </section>
 
