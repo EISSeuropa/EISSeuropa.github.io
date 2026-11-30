@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-22T13:22:46+00:00",
-  "count": 136,
+  "generated_at": "2026-11-29T14:16:16+00:00",
+  "count": 142,
   "source": "https://netsec-cost.eu/directory-index.json",
   "members": [
     {
@@ -13,6 +13,28 @@
       "role": null,
       "affiliation": "Metropolitan University Prague",
       "photo": null
+    },
+    {
+      "name": "Mr Adán Bustamante",
+      "name_key": "adan bustamante",
+      "aliases": [],
+      "slug": "adan-bustamante",
+      "url": "https://netsec-cost.eu/people/adan-bustamante.html",
+      "orcid": null,
+      "role": null,
+      "affiliation": "Tech Universidad",
+      "photo": "https://netsec-cost.eu/assets/images/people/adan-bustamante.jpg"
+    },
+    {
+      "name": "Mr Ahmad B. Usman",
+      "name_key": "ahmad usman",
+      "aliases": [],
+      "slug": "ahmad-b-usman",
+      "url": "https://netsec-cost.eu/people/ahmad-b-usman.html",
+      "orcid": "0000-0001-6781-1420",
+      "role": null,
+      "affiliation": "Linköping University",
+      "photo": "https://netsec-cost.eu/assets/images/people/ahmad-b-usman.jpg"
     },
     {
       "name": "Prof. Alexander Evans",
@@ -68,6 +90,17 @@
       "role": null,
       "affiliation": "Romanian Academy",
       "photo": null
+    },
+    {
+      "name": "Dr Alina Nychyk",
+      "name_key": "alina nychyk",
+      "aliases": [],
+      "slug": "alina-nychyk",
+      "url": "https://netsec-cost.eu/people/alina-nychyk.html",
+      "orcid": "0000-0002-1634-4065",
+      "role": null,
+      "affiliation": "Zurich University of Applied Sciences",
+      "photo": "https://netsec-cost.eu/assets/images/people/alina-nychyk.jpg"
     },
     {
       "name": "Ms Alisa Kerschbaum",
@@ -334,14 +367,14 @@
       "photo": "https://netsec-cost.eu/assets/images/people/danilo-kalezic.jpg"
     },
     {
-      "name": "Mr Daskalakis Emmanouil",
-      "name_key": "daskalakis emmanouil",
+      "name": "Mr Emmanouil Daskalakis",
+      "name_key": "emmanouil daskalakis",
       "aliases": [],
       "slug": "daskalakis-emmanouil",
       "url": "https://netsec-cost.eu/people/daskalakis-emmanouil.html",
       "orcid": null,
       "role": null,
-      "affiliation": "Greek Fireservice",
+      "affiliation": "Hellenic Fire Service",
       "photo": null
     },
     {
@@ -587,6 +620,17 @@
       "photo": null
     },
     {
+      "name": "Mr Ido Gadi Raz",
+      "name_key": "ido raz",
+      "aliases": [],
+      "slug": "ido-gadi-raz",
+      "url": "https://netsec-cost.eu/people/ido-gadi-raz.html",
+      "orcid": "0009-0002-2560-5164",
+      "role": null,
+      "affiliation": "Hebrew University of Jerusalem",
+      "photo": "https://netsec-cost.eu/assets/images/people/ido-gadi-raz.jpg"
+    },
+    {
       "name": "Mr Immanuel Rummel",
       "name_key": "immanuel rummel",
       "aliases": [],
@@ -796,6 +840,17 @@
       "photo": "https://netsec-cost.eu/assets/images/people/laura-lisboa.jpg"
     },
     {
+      "name": "Dr Laurențiu Pleşca",
+      "name_key": "laurentiu plesca",
+      "aliases": [],
+      "slug": "laurentiu-plesca",
+      "url": "https://netsec-cost.eu/people/laurentiu-plesca.html",
+      "orcid": null,
+      "role": null,
+      "affiliation": "Romanian Centre for Russian Studies",
+      "photo": "https://netsec-cost.eu/assets/images/people/laurentiu-plesca.jpg"
+    },
+    {
       "name": "Mr Leonardo Pesci",
       "name_key": "leonardo pesci",
       "aliases": [],
@@ -992,6 +1047,17 @@
       "role": null,
       "affiliation": "CeFLI-Rome / University of Leeds",
       "photo": null
+    },
+    {
+      "name": "Mr Mehdi Yadir Goldfeil",
+      "name_key": "mehdi goldfeil",
+      "aliases": [],
+      "slug": "mehdi-yadir-goldfeil",
+      "url": "https://netsec-cost.eu/people/mehdi-yadir-goldfeil.html",
+      "orcid": null,
+      "role": null,
+      "affiliation": "Paris 1",
+      "photo": "https://netsec-cost.eu/assets/images/people/mehdi-yadir-goldfeil.jpg"
     },
     {
       "name": "Dr Mehmet Babacan",
