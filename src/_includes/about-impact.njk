@@ -43,6 +43,8 @@
   </div>
 </section>
 
+{#- The Research page includes the impact cards alone (impactOnly). -#}
+{% if not impactOnly %}
 <section class="section-tight" aria-labelledby="about-purpose-title">
   <div class="container">
     <div class="about-band">
@@ -73,3 +75,4 @@
     </div>
   </div>
 </section>
+{% endif %}

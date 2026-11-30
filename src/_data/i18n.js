@@ -72,6 +72,8 @@ const locales = {
 
       conferences: "Conference",
       anthology: "Anthology",
+      research: "Research",
+      researchHome: "Research overview",
       activities: "Activities",
       about: "About",
       getInvolved: "Get involved",
@@ -1264,6 +1266,8 @@ const locales = {
 
       conferences: "Conférence",
       anthology: "Anthologie",
+      research: "Recherche",
+      researchHome: "La recherche en bref",
       activities: "Activités",
       about: "À propos",
       getInvolved: "Participer",
@@ -2333,6 +2337,8 @@ const locales = {
 
       conferences: "Konferenz",
       anthology: "Anthologie",
+      research: "Forschung",
+      researchHome: "Forschung im Überblick",
       activities: "Aktivitäten",
       about: "Über uns",
       getInvolved: "Mitmachen",

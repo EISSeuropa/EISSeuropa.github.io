@@ -11060,3 +11060,95 @@ html.atlas-welcome .atlas-welcome[hidden] { display: flex; }
   .report-section { break-inside: avoid-page; }
   .report-table { break-inside: avoid; }
 }
+
+/* ---------- /research — research overview (research-*) -------------
+   Mock page on the research branch: output tiles, theme chips with
+   paper counts, partner cards and a closing call to work with EISS. */
+.research-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  margin-top: var(--space-5);
+}
+
+.research-tile-link {
+  margin-top: var(--space-3);
+}
+
+.research-themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.research-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+
+.research-theme:hover,
+.research-theme:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.research-theme-count {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.research-partners {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-4);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.research-partner {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-5);
+}
+
+.research-partner-name {
+  font-weight: 700;
+}
+
+.research-partner-role {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.research-partner-tag {
+  justify-self: start;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.research-cta {
+  padding: clamp(var(--space-6), 2vw + 1rem, var(--space-8));
+}
+
+.research-cta h2 {
+  margin-top: 0;
+}

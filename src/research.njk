@@ -1,0 +1,198 @@
+---
+layout: base.njk
+permalink: /research.html
+title: Research and impact
+description: The research EISS produces and supports, the European Security Studies Anthology, the Global Risks to the EU survey, the Coercive Statecraft programme, Belvedere and the European Security Studies Prize, with its partners.
+navKey: researchHome
+lang: en
+---
+{#- MOCK (research page branch, not for merge as is). English only. Every
+    figure comes from the site's own data (paperIndex, corpus, conferences,
+    prizeLaureates, collections.blog) or from the page it links to. -#}
+{% from "icons.njk" import icon %}
+{%- set scholarsApprox = (corpus.stats.speakerCount / 10) | round(0, "floor") * 10 -%}
+{%- set posts = collections.blog | byLang("en") | reverse -%}
+{%- set latestPost = posts[0] -%}
+{%- set latestPrize = prizeLaureates.bestPaper[0] -%}
+
+<header class="page-header">
+  <div class="container">
+    <span class="eyebrow">Research</span>
+    <h1>Research and impact</h1>
+    <p class="page-lead">
+      EISS builds open resources for European security studies and runs research programmes with
+      European institutions. The Anthology records every paper given at an EISS conference since 2017.
+    </p>
+    <dl class="stats-row" aria-label="EISS research at a glance">
+      <div class="stat">
+        <dt>{{ paperIndex.stats.paperCount }}</dt>
+        <dd>papers in the Anthology</dd>
+      </div>
+      <div class="stat">
+        <dt>~{{ scholarsApprox }}</dt>
+        <dd>scholars</dd>
+      </div>
+      <div class="stat">
+        <dt>{{ conferences.editionCount }}</dt>
+        <dd>annual conferences <span class="muted">since 2017</span></dd>
+      </div>
+      <div class="stat">
+        <dt>{{ atlasThemePages.length }}</dt>
+        <dd>research themes</dd>
+      </div>
+    </dl>
+  </div>
+</header>
+
+{%- set impactOnly = true -%}
+{% include "about-impact.njk" %}
+
+<section class="section" aria-labelledby="research-outputs-title">
+  <div class="container">
+    <h2 id="research-outputs-title">What EISS produces</h2>
+    <div class="tile-grid research-grid">
+      <article class="tile">
+        <div class="tile-icon" aria-hidden="true">{{ icon("book-open") }}</div>
+        <h3>European Security Studies Anthology</h3>
+        <p>
+          Everyone who has presented at an EISS conference or workshop since 2017, and every paper
+          they gave, searchable by person, year and theme.
+          Each paper has its own citable page.
+        </p>
+        <p class="research-tile-link">
+          <a class="link-arrow stretched-link" href="/anthology.html">Open the Anthology {{ icon("arrow-right") }}</a>
+        </p>
+      </article>
+
+      <article class="tile">
+        <div class="tile-icon" aria-hidden="true">{{ icon("file-text") }}</div>
+        <h3>Global Risks to the EU</h3>
+        <p>
+          A yearly survey of expert perceptions of conflict-related threats to EU security, led by the
+          Robert Schuman Centre at the EUI with the EUISS, TEPSA and EISS. First launched in 2025.
+        </p>
+        <p class="research-tile-link">
+          <a class="link-arrow stretched-link" href="/GlobalRisks.html">Survey and results {{ icon("arrow-right") }}</a>
+        </p>
+      </article>
+
+      <article class="tile">
+        <div class="tile-icon" aria-hidden="true">{{ icon("shield") }}</div>
+        <h3>Coercive Statecraft Programme</h3>
+        <p>
+          A multiannual, multidisciplinary programme on the conditions for effective coercion, with a
+          yearly symposium of about 20 scholars. In cooperation with the Robert Schuman Centre at the EUI.
+        </p>
+        <p class="research-tile-link">
+          <a class="link-arrow stretched-link" href="/coercion.html">About the programme {{ icon("arrow-right") }}</a>
+        </p>
+      </article>
+
+      <article class="tile">
+        <div class="tile-icon" aria-hidden="true">{{ icon("award") }}</div>
+        <h3>European Security Studies Prize</h3>
+        <p>
+          Awarded each year at the conference for the best paper by an early-career researcher,
+          jointly with the Journal of Strategic Studies.
+          {%- if latestPrize %} Latest laureate ({{ latestPrize.year }}): <span lang="en">{{ latestPrize.title }}</span>.{% endif %}
+        </p>
+        <p class="research-tile-link">
+          <a class="link-arrow stretched-link" href="/prizes.html">All laureates {{ icon("arrow-right") }}</a>
+        </p>
+      </article>
+
+      <article class="tile">
+        <div class="tile-icon" aria-hidden="true">{{ icon("rss") }}</div>
+        <h3>Belvedere, the EISS blog</h3>
+        <p>
+          Writing from the EISS network on European security studies.
+          {%- if latestPost %} Latest post: {{ latestPost.data.title }}.{% endif %}
+        </p>
+        <p class="research-tile-link">
+          <a class="link-arrow stretched-link" href="/blog.html">Read Belvedere {{ icon("arrow-right") }}</a>
+        </p>
+      </article>
+
+      <article class="tile">
+        <div class="tile-icon" aria-hidden="true">{{ icon("users-round") }}</div>
+        <h3>Members' publications</h3>
+        <p>
+          Recent publications by EISS board and community members, from their public ORCID records.
+        </p>
+        <p class="research-tile-link">
+          <a class="link-arrow stretched-link" href="/publications.html">Recent publications {{ icon("arrow-right") }}</a>
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight" aria-labelledby="research-themes-title">
+  <div class="container">
+    <h2 id="research-themes-title">Research themes</h2>
+    <p class="muted" style="max-width: 44rem;">
+      Papers in the Anthology by theme. Each theme opens its map in the Anthology Atlas.
+    </p>
+    <ul class="research-themes" role="list">
+      {%- for th in atlasThemePages | sort(true, false, "count") %}
+      <li>
+        <a class="research-theme" href="/anthology-atlas/theme/{{ th.slug }}.html">
+          {{ th.label.en }}
+          <span class="research-theme-count">{{ th.count }}</span>
+        </a>
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="research-partners-title">
+  <div class="container">
+    <h2 id="research-partners-title">Partners and funders</h2>
+    <ul class="research-partners" role="list">
+      <li class="card research-partner">
+        <span class="research-partner-name">European University Institute, Robert Schuman Centre</span>
+        <span class="research-partner-role">Leads Global Risks to the EU. Partner of the Coercive Statecraft Programme.</span>
+      </li>
+      <li class="card research-partner">
+        <span class="research-partner-name">EU Institute for Security Studies (EUISS)</span>
+        <span class="research-partner-role">Global Risks to the EU.</span>
+      </li>
+      <li class="card research-partner">
+        <span class="research-partner-name">Trans European Policy Studies Association (TEPSA)</span>
+        <span class="research-partner-role">Global Risks to the EU.</span>
+      </li>
+      <li class="card research-partner">
+        <span class="research-partner-name">NATO Defense College</span>
+        <span class="research-partner-role">Joint policy workshops, 2019, 2022 and 2023.</span>
+      </li>
+      <li class="card research-partner">
+        <span class="research-partner-name">Journal of Strategic Studies</span>
+        <span class="research-partner-role">European Security Studies Prize.</span>
+      </li>
+      <li class="card research-partner">
+        <span class="research-partner-name">COST (European Cooperation in Science and Technology)</span>
+        <span class="research-partner-role">Funds the NetSec COST Action, 2025 to 2029, of which EISS is a founding member.</span>
+        <span class="research-partner-tag">Current funder</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="research-cta-title">
+  <div class="container">
+    <div class="card research-cta">
+      <h2 id="research-cta-title">Work with EISS</h2>
+      <p>
+        For a research partnership, a joint survey or workshop, or support for the Anthology, write to
+        <a href="mailto:{{ site.contactEmail }}">{{ site.contactEmail }}</a>.
+      </p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="mailto:{{ site.contactEmail }}">{{ icon("mail") }} Get in touch</a>
+        <a class="btn btn-secondary" href="{{ aboutImpact.posterHref }}" download>{{ icon("download") }} EISS at ten poster (PDF)</a>
+        <a class="btn btn-secondary" href="/press-kit.html">Press kit</a>
+        <a class="btn btn-secondary" href="/board.html">{{ icon("users-round") }} The people</a>
+      </div>
+    </div>
+  </div>
+</section>
