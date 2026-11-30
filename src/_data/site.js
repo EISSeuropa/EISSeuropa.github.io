@@ -162,8 +162,9 @@ module.exports = {
         { href: "/past.html", text: "All past conferences", key: "allPast" },
       ],
     },
-    // Research group (mock, research page branch): what EISS produces, for
-    // outside readers and funders. Activities keeps what EISS convenes.
+    // Research group (mock, research page branch): what EISS produces and the
+    // research partnerships it takes part in, for outside readers and funders.
+    // Activities keeps what EISS convenes and trains, Belvedere included.
     {
       href: "/research.html",
       text: "Research",
@@ -172,11 +173,10 @@ module.exports = {
       children: [
         { href: "/research.html", text: "Research overview", key: "researchHome" },
         { href: "/anthology.html", text: "Anthology", key: "anthology" },
-        { href: "/GlobalRisks.html", text: "Global Risks Survey", key: "globalRisks" },
-        { href: "/coercion.html", text: "Coercive Statecraft", key: "coercion" },
-        { href: "/blog.html", text: "Belvedere (blog)", key: "blog" },
-        { href: "/publications.html", text: "Members' publications", key: "publications" },
         { href: "/prizes.html", text: "European Security Studies Prize", key: "prizes" },
+        { href: "/publications.html", text: "Members' publications", key: "publications" },
+        { href: "/coercion.html", text: "Coercive Statecraft", key: "coercion" },
+        { href: "/GlobalRisks.html", text: "Global Risks Survey", key: "globalRisks" },
       ],
     },
     {
@@ -187,6 +187,7 @@ module.exports = {
         { href: "/events.html", text: "All activities", key: "events" },
         { href: "/NetSecSchool.html", text: "NetSec Summer School", key: "netsec" },
         { href: "/euroswamos.html", text: "Euro-SWAMOS", key: "euroswamos" },
+        { href: "/blog.html", text: "Belvedere – the EISS Blog", key: "blog" },
         { href: "/events.html#propose", text: "Propose an event", key: "proposeEvent" },
       ],
     },

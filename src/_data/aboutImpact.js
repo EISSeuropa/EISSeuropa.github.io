@@ -53,7 +53,7 @@ module.exports = {
       policyHeading: "Policy impact",
       scientificHeading: "Scientific impact",
       items: {
-        globalRisks: { title: "Global Risks to the EU", text: "A yearly expert survey with the EUI, the EUISS and TEPSA, since 2025." },
+        globalRisks: { title: "Global Risks to the EU", text: "EISS is a partner in this yearly expert survey, led by the EUI's Robert Schuman Centre with the EUISS and TEPSA, since 2025." },
         ndc: { title: "NATO Defense College", text: "Joint policy workshops on alliances and the use of force, co-hosted by EISS since 2019." },
         workshops: { title: "Policy workshops", text: "NetSec brings researchers and policymakers together." },
         anthology: { title: "papers", text: "in the European Security Studies Anthology." },
@@ -85,7 +85,7 @@ module.exports = {
       policyHeading: "Impact sur les politiques publiques",
       scientificHeading: "Impact scientifique",
       items: {
-        globalRisks: { title: "Global Risks to the EU", text: "Une enquête annuelle auprès d'experts, avec l'IUE, l'EUISS et la TEPSA, depuis 2025." },
+        globalRisks: { title: "Global Risks to the EU", text: "EISS est partenaire de cette enquête annuelle auprès d'experts, menée par le Centre Robert Schuman de l'IUE avec l'EUISS et la TEPSA, depuis 2025." },
         ndc: { title: "Collège de défense de l'OTAN", text: "Des ateliers de politique publique sur les alliances et l'usage de la force, co-organisés par EISS depuis 2019." },
         workshops: { title: "Ateliers de politique publique", text: "NetSec réunit chercheurs et décideurs publics." },
         anthology: { title: "communications", text: "dans l'Anthologie des études de sécurité européennes." },
@@ -117,7 +117,7 @@ module.exports = {
       policyHeading: "Wirkung in der Politik",
       scientificHeading: "Wissenschaftliche Wirkung",
       items: {
-        globalRisks: { title: "Global Risks to the EU", text: "Eine jährliche Expertenbefragung mit dem EUI, dem EUISS und der TEPSA, seit 2025." },
+        globalRisks: { title: "Global Risks to the EU", text: "EISS ist Partner dieser jährlichen Expertenbefragung, geleitet vom Robert Schuman Centre des EUI mit dem EUISS und der TEPSA, seit 2025." },
         ndc: { title: "NATO Defense College", text: "Gemeinsame Policy-Workshops zu Bündnissen und Gewaltanwendung, seit 2019 von EISS mitveranstaltet." },
         workshops: { title: "Policy-Workshops", text: "NetSec bringt Forschende und Entscheidungsträger zusammen." },
         anthology: { title: "Beiträge", text: "in der Anthologie der europäischen Sicherheitsstudien." },
