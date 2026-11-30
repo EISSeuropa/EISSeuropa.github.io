@@ -3317,7 +3317,11 @@ a.apps-belvedere-title:hover { color: var(--accent); text-decoration: underline;
 }
 
 @media (min-width: 720px) {
-  .footer-grid { grid-template-columns: 1.4fr repeat(3, 1fr); gap: var(--space-7); }
+  .footer-grid { grid-template-columns: repeat(2, 1fr); gap: var(--space-6); }
+}
+
+@media (min-width: 1024px) {
+  .footer-grid { grid-template-columns: 1.4fr repeat(4, 1fr); gap: var(--space-6); }
 }
 
 .footer-brand {
@@ -11059,4 +11063,293 @@ html.atlas-welcome .atlas-welcome[hidden] { display: flex; }
   .report-tools, .report-todo { display: none !important; }
   .report-section { break-inside: avoid-page; }
   .report-table { break-inside: avoid; }
+}
+
+/* ---------- /research — research overview (research-*) -------------
+   The conference path and bar chart, the NetSec card, programme tiles,
+   theme chips with paper counts, partner cards and a closing call. */
+.research-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  margin-top: var(--space-5);
+}
+
+.research-tile-link {
+  margin-top: var(--space-3);
+}
+
+.research-themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.research-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+
+.research-theme:hover,
+.research-theme:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.research-theme-count {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.research-partners {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-4);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.research-partner {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-5);
+}
+
+.research-partner-name {
+  font-weight: 700;
+}
+
+.research-partner-role {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.research-partner-tag {
+  justify-self: start;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.research-cta {
+  padding: clamp(var(--space-6), 2vw + 1rem, var(--space-8));
+}
+
+.research-cta h2 {
+  margin-top: 0;
+}
+
+.research-path {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-4);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.research-path-step {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.research-path-num {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.research-path-body {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.research-path-title {
+  font-weight: 700;
+  color: var(--text);
+}
+
+a.research-path-title {
+  color: var(--accent);
+}
+
+.research-path-text {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.research-conf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+  align-items: start;
+}
+
+.research-chart,
+.research-map {
+  margin: 0;
+  padding: var(--space-5);
+}
+
+.research-chart-title {
+  font-weight: 700;
+  margin-bottom: var(--space-5);
+}
+
+/* Single-series bar chart: one fill (light #0074b8-ish accent, dark a
+   darker step than the UI accent, validated against both surfaces),
+   4px rounded data ends on the baseline, a 2px surface gap between bars,
+   the maximum and the latest year labelled, every value on hover or
+   keyboard focus. */
+.research-bars {
+  --research-bar-fill: hsl(203 100% 36%);
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 2px;
+  align-items: end;
+  height: 14rem;
+  margin: 0;
+  padding: 1.5rem 0 0;
+  list-style: none;
+  border-bottom: 1px solid var(--border);
+}
+
+[data-theme="dark"] .research-bars {
+  --research-bar-fill: #1a9fff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .research-bars {
+    --research-bar-fill: #1a9fff;
+  }
+}
+
+.research-bar {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  outline: none;
+}
+
+.research-bar-fill {
+  display: block;
+  height: var(--bar);
+  border-radius: 4px 4px 0 0;
+  background: var(--research-bar-fill);
+}
+
+.research-bar:hover .research-bar-fill,
+.research-bar:focus-visible .research-bar-fill {
+  filter: brightness(1.15);
+}
+
+.research-bar:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent);
+  border-radius: 4px;
+}
+
+.research-bar-value {
+  position: absolute;
+  bottom: calc(var(--bar) + 0.25rem);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.research-bar--labelled .research-bar-value,
+.research-bar:hover .research-bar-value,
+.research-bar:focus-visible .research-bar-value {
+  opacity: 1;
+}
+
+.research-bar--deferred .research-bar-value {
+  bottom: 0.25rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  writing-mode: vertical-rl;
+  transform: translateX(-50%) rotate(180deg);
+  opacity: 1;
+}
+
+.research-bar-year {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  padding-top: var(--space-1);
+  text-align: center;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.research-chart-note {
+  margin: var(--space-6) 0 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.research-netsec {
+  padding: clamp(var(--space-6), 2vw + 1rem, var(--space-8));
+}
+
+.research-netsec-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.research-netsec-list li {
+  display: grid;
+  gap: var(--space-1);
+  padding-left: var(--space-4);
+  border-left: 3px solid var(--accent-soft);
+}
+
+.research-netsec-list a {
+  font-weight: 700;
+}
+
+.research-netsec-more {
+  margin: var(--space-5) 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.research-netsec-list span:not(.sr-only) {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
 }

@@ -24,7 +24,7 @@ module.exports = {
   policy: [
     { icon: "file-text", href: "/GlobalRisks.html", key: "globalRisks" },
     { icon: "shield", href: "/JPW2019.html", key: "ndc" },
-    { icon: "users", href: NETSEC, external: true, key: "workshops" },
+    { icon: "users", href: "https://netsec-cost.eu/policy-workshop-2027.html", external: true, key: "workshops" },
   ],
   scientific: [
     { icon: "book-open", href: "/anthology.html", key: "anthology", paperCount: true },
@@ -53,9 +53,9 @@ module.exports = {
       policyHeading: "Policy impact",
       scientificHeading: "Scientific impact",
       items: {
-        globalRisks: { title: "Global Risks to the EU", text: "A yearly expert survey with the EUI, the EUISS and TEPSA, since 2025." },
+        globalRisks: { title: "Global Risks to the EU", text: "EISS is a partner in this yearly expert survey, led by the EUI's Robert Schuman Centre with the EUISS and TEPSA, since 2025." },
         ndc: { title: "NATO Defense College", text: "Joint policy workshops on alliances and the use of force, co-hosted by EISS since 2019." },
-        workshops: { title: "Policy workshops", text: "NetSec brings researchers and policymakers together." },
+        workshops: { title: "Policy workshops", text: "NetSec brings researchers and policymakers together. Next: Seville, 28–29 April 2027." },
         anthology: { title: "papers", text: "in the European Security Studies Anthology." },
         prize: { title: "European Security Studies Prize", text: "For the best early-career paper, with the Journal of Strategic Studies." },
         cost: { title: "EU COST funding", text: "For the NetSec network, over four years (2025–2029)." },
@@ -85,9 +85,9 @@ module.exports = {
       policyHeading: "Impact sur les politiques publiques",
       scientificHeading: "Impact scientifique",
       items: {
-        globalRisks: { title: "Global Risks to the EU", text: "Une enquête annuelle auprès d'experts, avec l'IUE, l'EUISS et la TEPSA, depuis 2025." },
+        globalRisks: { title: "Global Risks to the EU", text: "EISS est partenaire de cette enquête annuelle auprès d'experts, menée par le Centre Robert Schuman de l'IUE avec l'EUISS et la TEPSA, depuis 2025." },
         ndc: { title: "Collège de défense de l'OTAN", text: "Des ateliers de politique publique sur les alliances et l'usage de la force, co-organisés par EISS depuis 2019." },
-        workshops: { title: "Ateliers de politique publique", text: "NetSec réunit chercheurs et décideurs publics." },
+        workshops: { title: "Ateliers de politique publique", text: "NetSec réunit chercheurs et décideurs publics. Prochain atelier : Séville, 28–29 avril 2027." },
         anthology: { title: "communications", text: "dans l'Anthologie des études de sécurité européennes." },
         prize: { title: "European Security Studies Prize", text: "Pour le meilleur article d'un chercheur en début de carrière, avec le Journal of Strategic Studies." },
         cost: { title: "Financement européen COST", text: "Pour le réseau NetSec, sur quatre ans (2025–2029)." },
@@ -117,9 +117,9 @@ module.exports = {
       policyHeading: "Wirkung in der Politik",
       scientificHeading: "Wissenschaftliche Wirkung",
       items: {
-        globalRisks: { title: "Global Risks to the EU", text: "Eine jährliche Expertenbefragung mit dem EUI, dem EUISS und der TEPSA, seit 2025." },
+        globalRisks: { title: "Global Risks to the EU", text: "EISS ist Partner dieser jährlichen Expertenbefragung, geleitet vom Robert Schuman Centre des EUI mit dem EUISS und der TEPSA, seit 2025." },
         ndc: { title: "NATO Defense College", text: "Gemeinsame Policy-Workshops zu Bündnissen und Gewaltanwendung, seit 2019 von EISS mitveranstaltet." },
-        workshops: { title: "Policy-Workshops", text: "NetSec bringt Forschende und Entscheidungsträger zusammen." },
+        workshops: { title: "Policy-Workshops", text: "NetSec bringt Forschende und Entscheidungsträger zusammen. Nächster Workshop: Sevilla, 28.–29. April 2027." },
         anthology: { title: "Beiträge", text: "in der Anthologie der europäischen Sicherheitsstudien." },
         prize: { title: "European Security Studies Prize", text: "Für den besten Beitrag von Nachwuchsforschenden, mit dem Journal of Strategic Studies." },
         cost: { title: "EU-Förderung durch COST", text: "Für das NetSec-Netzwerk, über vier Jahre (2025–2029)." },
