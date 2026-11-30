@@ -130,6 +130,9 @@ jobs:
       - name: Self-check the offboarding window
         run: python3 scripts/test-offboarding-due.py
 
+      - name: Check every workflow has a failure alert and a notification row
+        run: python3 scripts/check-notification-map.py
+
       # The LinkedIn and Bluesky credentials check (stdlib, no network).
       - name: Self-check the social credentials check
         run: python3 scripts/test-check-social-credentials.py
