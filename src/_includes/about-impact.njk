@@ -1,0 +1,75 @@
+{# "EISS at ten" on /initiative, from the A4 poster (aboutImpact.js): the
+   policy and scientific impact columns, then the purpose quote and the
+   milestone timeline on a brand-blue band. Included identically by the
+   three /initiative locale files, so the drift checker stays clean.
+   Prefix: about-*. #}
+{% from "icons.njk" import icon %}
+{%- set _lang = lang or "en" -%}
+{%- set a = aboutImpact.t[_lang] -%}
+{%- set nt = a.newTab -%}
+
+{% macro impactItem(item) %}
+  {%- set copy = a.items[item.key] -%}
+  <li class="about-impact-item">
+    <span class="about-impact-icon" aria-hidden="true">{{ icon(item.icon) }}</span>
+    <span class="about-impact-body">
+      <a class="about-impact-title stretched-link" href="{{ item.href if item.external else (item.href | localizedHref(_lang)) }}"
+         {%- if item.external %} target="_blank" rel="noopener"{% endif %}>
+        {%- if item.paperCount %}{{ paperIndex.stats.paperCount }} {% endif %}{{ copy.title }}
+        {%- if item.external %}<span class="sr-only"> ({{ nt }})</span>{% endif -%}
+      </a>
+      <span class="about-impact-text">{{ copy.text }}</span>
+    </span>
+  </li>
+{% endmacro %}
+
+<section class="section-tight about-impact" aria-labelledby="about-impact-title">
+  <div class="container">
+    <h2 id="about-impact-title" class="sr-only">{{ a.impactHeading }}</h2>
+    <div class="about-impact-grid">
+      <div class="card about-impact-col">
+        <h3 class="about-impact-heading">{{ a.policyHeading }}</h3>
+        <ul class="about-impact-list" role="list">
+          {% for item in aboutImpact.policy %}{{ impactItem(item) }}{% endfor %}
+        </ul>
+      </div>
+      <div class="card about-impact-col">
+        <h3 class="about-impact-heading">{{ a.scientificHeading }}</h3>
+        <ul class="about-impact-list" role="list">
+          {% for item in aboutImpact.scientific %}{{ impactItem(item) }}{% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight" aria-labelledby="about-purpose-title">
+  <div class="container">
+    <div class="about-band">
+      <h2 id="about-purpose-title" class="about-band-eyebrow">{{ a.purposeHeading }}</h2>
+      <figure class="about-band-quote">
+        <blockquote lang="en"><p>"{{ a.quote }}"</p></blockquote>
+        <figcaption>{{ a.quoteSource }}</figcaption>
+      </figure>
+
+      <h3 class="about-band-eyebrow about-band-eyebrow--sub">{{ a.milestonesHeading }}</h3>
+      <ol class="about-timeline" role="list">
+        {% for m in aboutImpact.milestones %}
+          <li class="about-timeline-step">
+            <span class="about-timeline-dot" aria-hidden="true">{{ icon(m.icon) }}</span>
+            <a class="about-timeline-link" href="{{ m.href if (m.external or m.href[0] == '#') else (m.href | localizedHref(_lang)) }}"
+               {%- if m.external %} target="_blank" rel="noopener"{% endif %}>
+              <span class="about-timeline-when">{{ m.when[_lang] }}</span>
+              <span class="about-timeline-what">{{ a.milestones[m.key] }}</span>
+              {%- if m.external %}<span class="sr-only"> ({{ nt }})</span>{% endif -%}
+            </a>
+          </li>
+        {% endfor %}
+      </ol>
+
+      <p class="about-band-poster">
+        <a href="{{ aboutImpact.posterHref }}" download>{{ icon("download") }} {{ a.posterLink }}</a>
+      </p>
+    </div>
+  </div>
+</section>

@@ -16,22 +16,10 @@ alternates:
 {#- Total distinct editions, from conferences.js. 2020 was deferred into
     the 2021 edition and is not counted. -#}
 {%- set confCount = conferences.editionCount -%}
-{#- Corpus-scale totals for the impact strip (#800), from corpus.js so they
-    stay accurate as editions land. Scholars rounded down to the nearest ten
-    because the speaker de-duplication is deliberately conservative. -#}
-{%- set scholarsApprox = (corpus.stats.speakerCount / 10) | round(0, "floor") * 10 -%}
 
 <header class="page-header">
   <div class="container">
-    {# Brand banner above the section eyebrow — the full lockup with
-       tagline acts as a visual statement of "this is EISS" right where
-       new visitors land. The tagline embedded in the SVG mirrors what
-       the page is about, so it doesn't compete with the H1 below
-       (which names the section, not the org). aria-hidden because the
-       eyebrow + H1 already carry the heading hierarchy. #}
-    <div class="initiative-hero-brand" aria-hidden="true">
-      {% inlineSvg "assets/images/brand/logo-full.svg" %}
-    </div>
+    {% include "about-hero-brand.njk" %}
     <span class="eyebrow">About</span>
     <h1>The Initiative</h1>
     <p class="page-lead">
@@ -43,37 +31,11 @@ alternates:
       a wider partnership of a dozen institutions across the continent whose leadership is largely drawn
       from the EISS community.
     </p>
-
-    {#- One rationalised stats row: the scale of the field EISS has built,
-        from corpus.js + conferences.js + board.json, so the numbers self-update.
-        Scholars rounded down to the nearest ten because the speaker
-        de-duplication is deliberately conservative. (Earlier this header
-        carried two overlapping rows that both led on the conference count and
-        a weak "1 COST Action" tile; NetSec's reach has its own stats row in
-        the NetSec section below.) -#}
-    <dl class="stats-row" aria-label="EISS at a glance">
-      <div class="stat">
-        <dt>{{ confCount }}</dt>
-        <dd>annual conferences <span class="muted">since 2017</span></dd>
-      </div>
-      <div class="stat">
-        {# Deduplicated count (paperIndex), the same figure the Anthology
-           stat block shows; corpus.stats.paperCount is the raw per-contribution
-           total and reads higher. #}
-        <dt>{{ paperIndex.stats.paperCount }}</dt>
-        <dd>papers presented</dd>
-      </div>
-      <div class="stat">
-        <dt>~{{ scholarsApprox }}</dt>
-        <dd>scholars</dd>
-      </div>
-      <div class="stat">
-        <dt>{{ boardSorted.counts.countriesTotal }}</dt>
-        <dd>countries represented</dd>
-      </div>
-    </dl>
+    {% include "about-hero-photo.njk" %}
   </div>
 </header>
+
+{% include "about-impact.njk" %}
 
 <section class="section" aria-labelledby="what-we-do-title">
   <div class="container">
@@ -118,7 +80,7 @@ alternates:
           researchers in security and strategic studies.
         </p>
         <p style="margin-top: var(--space-3);">
-          <a class="link-arrow stretched-link" href="/programmes.html">All activities {{ icon("arrow-right") }}</a>
+          <a class="link-arrow stretched-link" href="/events.html">All activities {{ icon("arrow-right") }}</a>
         </p>
       </article>
 
@@ -149,16 +111,6 @@ alternates:
   <div class="container">
     <article class="card prose" style="padding: clamp(var(--space-6), 2vw + 1rem, var(--space-8)); max-width: none;">
       <h2 id="founded-to-do-title" style="margin-top: 0;">What EISS was founded to do</h2>
-
-      <blockquote>
-        Prior to EISS, the field of security studies in Europe was fragmented, insofar as there was no
-        European forum capable of bringing together scholars and fostering exchanges among researchers
-        and academics. EISS aims to overcome this fragmentation by federating and consolidating a truly
-        Europe-wide field of security studies.
-        <footer style="margin-top: var(--space-2); font-style: normal; font-size: var(--fs-sm); color: var(--text-muted);">
-          — Hugo Meijer, founder
-        </footer>
-      </blockquote>
 
       <p>
         The Initiative was created in 2017 with two founding objectives, both explicit in the inaugural-conference
@@ -210,6 +162,52 @@ alternates:
         The Annual Conference rotates through a different European country each year.
       </p>
     </article>
+  </div>
+</section>
+
+<section class="section-tight" id="origin" aria-labelledby="origin-title">
+  <div class="container">
+    <h2 id="origin-title" style="margin-bottom: var(--space-5);">How EISS started</h2>
+    <div class="origin-layout">
+      <article class="prose" style="max-width: none;">
+        <p>
+          EISS was founded in 2017 by Hugo Meijer as a European extension of the French academic
+          association
+          <a href="https://aeges.fr/" target="_blank" rel="noopener">AEGES</a>,
+          where he led international research partnerships. The inaugural conference at
+          Panthéon-Assas in January 2017 (see the panel) gathered around 100 scholars from 62
+          universities across 15 European countries.
+        </p>
+        <p>
+          EISS is now an independent Europe-wide network with a board and
+          community spanning {{ boardSorted.counts.countriesTotal }} countries. It is open across
+          theoretical approaches and disciplines, and welcomes scholars at every career stage.
+          {{ confCount }} editions of the ESSC have followed the 2017 founding, rotating through host
+          countries across the continent. In 2025 EISS joined eleven other institutions as a founding
+          member of the COST Action
+          <a href="https://netsec-cost.eu/" target="_blank" rel="noopener">NetSec</a>, formalising
+          the network's role as one of Europe's main convening bodies in security studies. AEGES
+          remains a sister organisation in France.
+        </p>
+      </article>
+
+      <aside class="card inaugural-facts" style="padding: var(--space-5);">
+        <div class="featured-eyebrow">First conference</div>
+        <dl>
+          <dt>When</dt>      <dd>13–14 January 2017</dd>
+          <dt>Venue</dt>     <dd>Université Panthéon-Assas (Paris II)</dd>
+          <dt>Attendance</dt><dd>~100 scholars · 62 universities · 15 European countries</dd>
+          <dt>Keynote</dt>   <dd>Sir Hew Strachan</dd>
+          <dt>Hosts</dt>     <dd>AEGES · Centre Thucydide · CERSA</dd>
+        </dl>
+        <p class="citation">
+          Full account:
+          <a href="https://shs.cairn.info/annuaire-francais-de-relations--9791090429956-page-95?lang=fr"
+             target="_blank" rel="noopener">Meijer, <em>European Initiative for Security Studies</em>,
+            Annuaire français de relations internationales, 2017</a>.
+        </p>
+      </aside>
+    </div>
   </div>
 </section>
 
@@ -270,37 +268,6 @@ alternates:
   </div>
 </section>
 
-<section class="section" id="essc" aria-labelledby="essc-title">
-  <div class="container">
-    <span class="eyebrow">Flagship event</span>
-    <h2 id="essc-title">ESSC — The European Security Studies Conference</h2>
-    <p class="muted" style="max-width: 50rem;">
-      The Annual ESSC is EISS's flagship gathering, the largest European meeting of scholars and
-      practitioners working on security issues. The conference moves to a different
-      European city and host institution each year. Editions
-      since the 2017 inaugural at Université Panthéon-Assas:
-    </p>
-
-    {#- ESSC tour map: the shared, data-driven essc-map.njk. -#}
-    <figure class="essc-map-figure card" style="padding: var(--space-5); margin-top: var(--space-5);">
-      {% include "essc-map.njk" %}
-      <figcaption class="essc-map-caption">
-        Host cities since the 2017 inaugural conference. The 2020 edition was deferred to 2021 due to the
-        COVID-19 pandemic and held in Lisbon (shown as the 2021 dot). Click a dot to open that edition's page.
-        Outline data:
-        <a href="https://github.com/nvkelso/natural-earth-vector" target="_blank" rel="noopener">Natural Earth</a>
-        (public domain).
-      </figcaption>
-    </figure>
-
-    {% include "conf-tour.njk" %}
-
-    <p style="margin-top: var(--space-5);">
-      <a class="btn btn-secondary" href="/past.html">Full conference archive {{ icon("arrow-right") }}</a>
-    </p>
-  </div>
-</section>
-
 <section class="section" id="netsec" aria-labelledby="netsec-title">
   <div class="container">
     <article class="card" style="padding: clamp(var(--space-6), 2vw + 1rem, var(--space-8));">
@@ -349,52 +316,6 @@ alternates:
         </a>
       </div>
     </article>
-  </div>
-</section>
-
-<section class="section-tight" id="origin" aria-labelledby="origin-title">
-  <div class="container">
-    <h2 id="origin-title" style="margin-bottom: var(--space-5);">How EISS started</h2>
-    <div class="origin-layout">
-      <article class="prose" style="max-width: none;">
-        <p>
-          EISS was founded in 2017 by Hugo Meijer as a European extension of the French academic
-          association
-          <a href="https://aeges.fr/" target="_blank" rel="noopener">AEGES</a>,
-          where he led international research partnerships. The inaugural conference at
-          Panthéon-Assas in January 2017 (see the panel) gathered around 100 scholars from 62
-          universities across 15 European countries.
-        </p>
-        <p>
-          EISS is now an independent Europe-wide network with a board and
-          community spanning {{ boardSorted.counts.countriesTotal }} countries. It is open across
-          theoretical approaches and disciplines, and welcomes scholars at every career stage.
-          {{ confCount }} editions of the ESSC have followed the 2017 founding, rotating through host
-          countries across the continent. In 2025 EISS joined eleven other institutions as a founding
-          member of the COST Action
-          <a href="https://netsec-cost.eu/" target="_blank" rel="noopener">NetSec</a>, formalising
-          the network's role as one of Europe's main convening bodies in security studies. AEGES
-          remains a sister organisation in France.
-        </p>
-      </article>
-
-      <aside class="card inaugural-facts" style="padding: var(--space-5);">
-        <div class="featured-eyebrow">First conference</div>
-        <dl>
-          <dt>When</dt>      <dd>13–14 January 2017</dd>
-          <dt>Venue</dt>     <dd>Université Panthéon-Assas (Paris II)</dd>
-          <dt>Attendance</dt><dd>~100 scholars · 62 universities · 15 European countries</dd>
-          <dt>Keynote</dt>   <dd>Sir Hew Strachan</dd>
-          <dt>Hosts</dt>     <dd>AEGES · Centre Thucydide · CERSA</dd>
-        </dl>
-        <p class="citation">
-          Full account:
-          <a href="https://shs.cairn.info/annuaire-francais-de-relations--9791090429956-page-95?lang=fr"
-             target="_blank" rel="noopener">Meijer, <em>European Initiative for Security Studies</em>,
-            Champs de Mars, 2017</a>.
-        </p>
-      </aside>
-    </div>
   </div>
 </section>
 
