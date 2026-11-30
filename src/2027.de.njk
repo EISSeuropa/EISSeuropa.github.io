@@ -127,7 +127,9 @@ alternates:
 
 <section class="section-tight" id="chairs" aria-labelledby="chairs-title">
   <div class="container">
-    <h2 id="chairs-title">Ko-Vorsitz der Konferenz</h2>
+    <h2 id="chairs-title">Internationaler wissenschaftlicher Beirat</h2>
+    <p>Die Vorsitzenden des Beirats koordinieren die Arbeit des internationalen wissenschaftlichen Beirats. Seine weiteren Mitglieder sind die Vorsitzenden der geschlossenen Panels.</p>
+    <h3 style="margin-top: var(--space-6);">Vorsitz des Beirats</h3>
     <div class="people-grid">
       {%- set boardPeople = boardSorted.leadership.concat(boardSorted.boardMembers) %}
       {%- for chairName in ["Prof. Filip Ejdus", "Dr Arthur Laudrain"] %}
@@ -145,8 +147,7 @@ alternates:
     </div>
     {%- set boardThemes = conferences.byYear[year].cfp.themes if conferences.byYear[year].cfp else [] %}
     {%- if boardThemes.length %}
-    <h3 id="scientific-board" style="margin-top: var(--space-7);">Internationaler wissenschaftlicher Beirat</h3>
-    <p>Die Ko-Vorsitzenden koordinieren die Arbeit des internationalen wissenschaftlichen Beirats. Ihm gehören die Vorsitzenden der geschlossenen Panels an.</p>
+    <h3 id="board-members" style="margin-top: var(--space-7);">Mitglieder</h3>
     <ul>
       {%- for theme in boardThemes %}
       <li lang="en">{{ theme.chair }}</li>
