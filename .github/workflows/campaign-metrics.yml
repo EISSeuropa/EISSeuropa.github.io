@@ -39,7 +39,8 @@ jobs:
           INPUT: ${{ inputs.month }}
           BLUESKY_HANDLE: ${{ vars.BLUESKY_HANDLE }}
           # vars.SOCIAL_ASSIGNEE: the social media owner's GitHub handle (#1884), added to the maintainers.
-          ASSIGNEES: "EISSeuropa,APB-LDN${{ vars.SOCIAL_ASSIGNEE && format(',{0}', vars.SOCIAL_ASSIGNEE) || '' }}"
+          # vars.NOTICE_ASSIGNEES: the account whose notification email is arthur.laudrain@ (docs/notifications.md).
+          ASSIGNEES: "${{ vars.NOTICE_ASSIGNEES || 'EISSeuropa,APB-LDN' }}${{ vars.SOCIAL_ASSIGNEE && format(',{0}', vars.SOCIAL_ASSIGNEE) || '' }}"
         run: |
           set -euo pipefail
           month="${INPUT:-$(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m)}"

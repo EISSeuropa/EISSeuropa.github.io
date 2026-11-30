@@ -1,0 +1,115 @@
+# Notifications and failure alerts
+
+Two rules apply to every workflow, script and automation in the three
+EISS repositories (`EISSeuropa.github.io`, `netsec.github.io`,
+`workspace-ops`) and to anything new built on Google Workspace. They
+were set by the maintainer on 30 November 2026 and are mandatory.
+
+1. **IT alerts go to admin@eiss-europa.com.** A failed run, an error, a
+   missed heartbeat, an expired token or any other sign that a system is
+   not working.
+2. **Day-to-day notifications go to arthur.laudrain@eiss-europa.com.** A
+   new volunteer application, a draft waiting to be sent, a Joining Form
+   waiting for approval, a leaver checklist, a prompt to thank someone.
+
+Nothing fails silently. An error that a script catches and carries on
+from still sends an IT alert, or is counted as a problem on the
+dashboard's Platform status tab, which turns its dot orange. Writing to
+the log alone does not count.
+
+## How each channel reaches the right inbox
+
+| Channel | IT alerts (admin@) | Day-to-day notices (arthur.laudrain@) |
+|---|---|---|
+| Apps Script triggers | Every trigger is owned by admin@ and has a failure notification: immediately for the backups, daily for the rest. Google emails the owner | Not used |
+| Apps Script `MailApp` | Errors a script catches: to `ADMIN` (to add in `workspace-ops`, see below) | To `COORDINATOR` in `intern-lifecycle` |
+| GitHub Actions | `failure-alarm.yml` opens or threads an issue assigned to `vars.IT_ALERT_ASSIGNEES` | Issues and PRs assigned to `vars.NOTICE_ASSIGNEES` |
+| Status web app | A problem or a missed stamp turns the dot on the Platform status tab orange or red | The Volunteers tab counts |
+| Claude routines | Reports in issue #1939 | Not used |
+
+GitHub notifies a person at the email address of their GitHub account,
+so the repository variables decide the inbox:
+
+- `IT_ALERT_ASSIGNEES`: the account whose notification email is
+  admin@ (`EISSeuropa`, once its notification email is set to admin@).
+- `NOTICE_ASSIGNEES`: the account whose notification email is
+  arthur.laudrain@.
+
+Until both variables are set, the workflows assign both maintainer
+accounts, as before, so nothing goes unseen in the meantime.
+
+## Workflows in this repository
+
+`scripts/check-notification-map.py` fails the Build sanity check when a
+workflow in `.github/workflows/` is missing from this table or from the
+list in `failure-alarm.yml`.
+
+| Workflow file | Runs | IT alert on failure | Day-to-day notice |
+|---|---|---|---|
+| `a11y-browser.yml` | PRs | Failure alarm (bot PRs only) | None |
+| `abstract-coverage.yml` | Every four months | Failure alarm | Report issue |
+| `campaign-metrics.yml` | Monthly | Failure alarm | Issue to `NOTICE_ASSIGNEES` |
+| `check-social-credentials.yml` | By hand | Failure alarm | None |
+| `close-milestone.yml` | By hand | Failure alarm | None |
+| `deploy.yml` | Push, daily, PRs | Failure alarm | None |
+| `failure-alarm.yml` | When a listed workflow ends | Itself: a failed alarm shows in the Actions tab only, and its own failure is the one gap this table accepts | None |
+| `i18n-drift.yml` | Push, PRs | Failure alarm (bot PRs only) | None |
+| `link-check.yml` | Schedule, PRs | Failure alarm | None |
+| `linkedin-version-check.yml` | Monthly | Failure alarm | Bot PR |
+| `news-merge.yml` | Publish label on a PR | Failure alarm (bot PRs only) | None |
+| `news-preview.yml` | News PRs | Failure alarm (bot PRs only) | None |
+| `news-publish.yml` | News issue labelled | Failure alarm | PR to the approvers |
+| `offboarding.yml` | Mondays | Failure alarm | Issue per leaver to `NOTICE_ASSIGNEES` |
+| `roadmap-refresh.yml` | Daily | Failure alarm | None (auto-merged) |
+| `sanity-check.yml` | PRs | Failure alarm (bot PRs only) | None |
+| `social-post.yml` | Push to the news data | Failure alarm | None |
+| `social-queue.yml` | Quarterly | Failure alarm | Issue to `NOTICE_ASSIGNEES` |
+| `sync-board.yml` | Mondays | Failure alarm | PR to the profile approvers |
+| `sync-conference-pace.yml` | Daily | Failure alarm | None (auto-merged) |
+| `sync-indico.yml` | Daily | Failure alarm | Data PR |
+| `sync-netsec-directory.yml` | Schedule | Failure alarm | None (auto-merged) |
+| `sync-orcid.yml` | Mondays, push | Failure alarm | None (auto-merged) |
+| `sync-publications.yml` | Mondays, push | Failure alarm | None (auto-merged) |
+| `team-welcome.yml` | Thursdays | Failure alarm | None (auto-merged ledger) |
+
+## Apps Script triggers (owned by admin@)
+
+As read in the Apps Script trigger list on 30 November 2026. The
+authoritative list is the Triggers page of each project.
+
+| Project | Function | Runs | Failure notification |
+|---|---|---|---|
+| EISS On/off-boarding | `processApproved` | Hourly | Daily |
+| EISS On/off-boarding | `onFormSubmit` | Joining Form answer | Daily |
+| EISS On/off-boarding | `offboardDue` | Daily | Immediately |
+| EISS On/off-boarding | `markForDeletion` | Daily | Daily |
+| EISS weekly backups | `nightlyBackup` | Mondays | Immediately (changed from daily on 30 November 2026) |
+| EISS weekly backups | `restoreTest` | Monthly | Immediately |
+| EISS Indico dates to calendar | `syncIndicoDates` | Daily | Daily |
+| EISS release notes email | `sendReleaseNotes` | Daily | Daily |
+| NetSec Directory export | `exportDirectory` | Daily | Daily |
+
+## Known gaps, to close in `workspace-ops`
+
+- Several `catch` blocks in `intern-lifecycle` only write to the log
+  (for example a failed note about a waiting draft, a failed roster
+  sync, a failed heartbeat). They need an IT alert to admin@.
+- No day-to-day notice is sent when a volunteer application arrives,
+  when a Joining Form is waiting for approval, or when an account is
+  marked Ready to delete. The dashboard counts them, but nothing reaches
+  arthur.laudrain@.
+- The other Apps Script projects need the same review.
+
+## Adding or changing an automation
+
+Before the PR is merged, the automation:
+
+- sends its failures to admin@, through a trigger failure notification
+  owned by admin@, the failure alarm, or an `MailApp` email to `ADMIN`
+- sends any notice meant for a person to arthur.laudrain@, or to the
+  group whose job it is, never to admin@
+- counts every error it catches as a problem on the status web app, or
+  sends an IT alert for it
+- has its row in the table for its repository here (or in its own
+  repository's equivalent), and in the EISS DevOps handbook section
+  "Notifications and failure alerts".

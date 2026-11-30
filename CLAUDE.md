@@ -44,6 +44,15 @@ publishes data another repository uses.
 - How a system works goes in its repository. How EISS operates it and
   who holds access go in the EISS DevOps handbook (EISS Restricted >
   DevOps). Secrets go only in the password manager.
+- Notifications (mandatory, set 30 November 2026): IT alerts (a failed
+  run, an error, a missed heartbeat, an expired token) go to
+  admin@eiss-europa.com. Day-to-day notifications (an application, a
+  draft waiting, an approval, a leaver) go to arthur.laudrain@eiss-europa.com.
+  Nothing fails silently: a caught error sends an IT alert or counts as
+  a problem on the status web app, never the log alone. A PR that adds
+  or changes a workflow, script or trigger names both routes and adds
+  its row to `docs/notifications.md` in the EISS site repository and to
+  the DevOps handbook section "Notifications and failure alerts".
 - Sessions run on the maintainer's Mac (`gh`, `clasp`, the desktop app)
   or in the cloud at claude.ai/code (the GitHub connector). §2 gives the
   cloud equivalents.
@@ -240,6 +249,9 @@ text is changed only when it is being edited anyway.
 - After a change, ask whether it changed how something works (repo doc,
   same PR), how someone operates it (DevOps handbook or staff guide) or
   who holds access (the handbook's access map, same day).
+- A PR that adds or renames a workflow lists it in `failure-alarm.yml`
+  and in `docs/notifications.md`. `scripts/check-notification-map.py`
+  fails Build sanity until both are done.
 - A PR that changes something a doc describes updates that doc in the
   same PR (`board-bios-setup.md`, `indico-programme-integration.md`,
   `new-conference.md`).

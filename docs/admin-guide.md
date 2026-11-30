@@ -44,8 +44,11 @@ successor inherits through the handover in section 4.
   this repo, `EISSeuropa/internal-redirect` and the NetSec site's repo. A user
   account has no Owners to add, so the login itself is what passes on.
   The board should know where a sealed copy of it is kept, so the repos
-  cannot be orphaned (see section 4). The automated PRs are assigned to the
-  maintainer's GitHub handle so the assignee notification reaches them.
+  cannot be orphaned (see section 4). The automated PRs and issues are assigned
+  through the `IT_ALERT_ASSIGNEES` and `NOTICE_ASSIGNEES` repository
+  variables, so the assignee notification reaches admin@ for IT alerts
+  and arthur.laudrain@ for day-to-day notices
+  ([`notifications.md`](notifications.md)).
 - **Secrets.** Repository secrets live under *Settings → Secrets and
   variables → Actions*. `INDICO_API_TOKEN` (see below) is the Indico
   sync's read-only token. `AUTOPR_TOKEN` is a fine-grained personal

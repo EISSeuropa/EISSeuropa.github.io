@@ -85,6 +85,14 @@ that both need.
   A volunteer claims a task by commenting on the issue.
   `docs/internship-handbook.md` has the rest.
 
+## Notifications and failure alerts
+
+IT alerts go to admin@eiss-europa.com and day-to-day notifications to
+arthur.laudrain@eiss-europa.com, in all three repositories, and nothing
+fails silently. [`notifications.md`](notifications.md) has the rule,
+the route each channel takes, every workflow and Apps Script trigger,
+and the checklist for a new automation.
+
 ## Where documents live
 
 | Kind | Place |
