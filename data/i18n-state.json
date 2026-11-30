@@ -18,13 +18,13 @@
     "src/initiative.njk": {
       "fr": {
         "file": "src/initiative.fr.njk",
-        "source_sha1": "0082b9f5ecc42df8b3afeb54e071249f860aa808",
+        "source_sha1": "05f9240a6c5186c0be9fcfbb93f5dddad9b7ac7b",
         "translated_on": "2026-11-30",
         "status": "beta"
       },
       "de": {
         "file": "src/initiative.de.njk",
-        "source_sha1": "0082b9f5ecc42df8b3afeb54e071249f860aa808",
+        "source_sha1": "05f9240a6c5186c0be9fcfbb93f5dddad9b7ac7b",
         "translated_on": "2026-11-30",
         "status": "beta"
       }
