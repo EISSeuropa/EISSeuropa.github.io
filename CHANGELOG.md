@@ -106,6 +106,7 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ### Added
 
+- A weekly goodbye post on LinkedIn and Bluesky thanks the people who left EISS, in the same Thursday run as the weekly welcome (#2324). It names the people on /board who agreed to appear in EISS's social media posts, once their end date has passed, and a volunteer cohort that ends together shares one post with a card of their photos. It has its own go-live date in `data/goodbye.json`, and until that date is set each run is a preview in the run summary.
 - The internal dashboard has a NetSec ECS inbox tile for staff, management, board members and volunteers. It opens the ecs.netsec@eiss-europa.com collaborative inbox in Google Groups. The French and German labels are machine translations.
 - Volunteers get an anonymous exit feedback form, linked from the email they receive a week before their placement ends (#2296). It asks no name, email address or track, and the cohort only if given. A fourth handover column in the Intern roster records that it was sent. The privacy notice says so in English, French and German, and that the answers are deleted two years after they were sent. The French and German sentences are machine translations.
 - The internal dashboard has a My profile tile, for every role, which opens My card (#2293). The French and German labels are machine translations.
@@ -124,6 +125,7 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ### Changed
 
+- The Offboarding prompt is retired (#2324). It opened an "Offboarding: name" issue for each leaver, asking a person to thank them, invite them to the alumni LinkedIn group and check their end date. Every leaver now gets a thank-you email a week before their end date from the EISS people lifecycle script (staff, management and board members included, volunteers as before), with the alumni group link and a note that their card stays under EISS community unless they ask, and the weekly goodbye post thanks those who agreed to social media posts.
 - Google Chat is retired: the internal dashboard drops the Team chat tile and the Chat onboarding steps, and the privacy notice no longer says joiners' names and tasks appear in Chat (EN, FR, DE).
 - Privacy notice: the volunteer exit form carries the volunteer's name and asks what they did, which EISS keeps for its archive and reference letters. The notice also gives the 14 days a volunteer's account stays active after the end date (EN, FR, DE).
 - A card on the People page takes its end date from the EISS people lifecycle sheet, the date that ends the person's EISS account, ahead of the volunteer cohort (#2300). An extension or an early exit is typed once, in the sheet, and the card moves to EISS community on the new date after the next weekly sync. The sync lists each date it took in its pull request.
