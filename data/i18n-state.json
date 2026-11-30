@@ -18,14 +18,14 @@
     "src/initiative.njk": {
       "fr": {
         "file": "src/initiative.fr.njk",
-        "source_sha1": "fffa67d362c279ab51418d864aae352b3287bf81",
-        "translated_on": "2026-10-09",
+        "source_sha1": "0082b9f5ecc42df8b3afeb54e071249f860aa808",
+        "translated_on": "2026-11-30",
         "status": "beta"
       },
       "de": {
         "file": "src/initiative.de.njk",
-        "source_sha1": "fffa67d362c279ab51418d864aae352b3287bf81",
-        "translated_on": "2026-10-09",
+        "source_sha1": "0082b9f5ecc42df8b3afeb54e071249f860aa808",
+        "translated_on": "2026-11-30",
         "status": "beta"
       }
     },

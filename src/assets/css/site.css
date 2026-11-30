@@ -8216,6 +8216,308 @@ a.open-panel-link:focus-visible {
   margin: 0;
 }
 
+/* ---------- /initiative — "EISS at ten" (about-*) -------------------
+   From the A4 poster (aboutImpact.js, about-hero-*.njk, about-impact.njk):
+   the "10 years" mark beside the lockup, the hero photo, two impact
+   columns, and a brand-blue band with the purpose quote and the
+   milestone timeline. The band keeps its own fixed blue and white text
+   in both themes. */
+.about-hero-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.about-hero-brand .initiative-hero-brand {
+  margin: 0;
+}
+
+.about-hero-badge {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--border);
+  color: var(--accent);
+  line-height: 1;
+}
+
+.about-hero-badge-num {
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+}
+
+.about-hero-badge-years {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.about-hero-photo {
+  position: relative;
+  margin: var(--space-6) 0 0;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.about-hero-photo img {
+  display: block;
+  width: 100%;
+  height: clamp(14rem, 30vw, 22rem);
+  object-fit: cover;
+  object-position: center 40%;
+}
+
+.about-hero-photo figcaption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: var(--space-6) var(--space-5) var(--space-4);
+  background: linear-gradient(to top, hsl(222 40% 8% / 0.78), transparent);
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.about-impact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-5);
+}
+
+.about-impact-col {
+  padding: clamp(var(--space-5), 2vw + 0.5rem, var(--space-6));
+}
+
+.about-impact-heading {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.about-impact-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-impact-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.about-impact-icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-full);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.about-impact-icon svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.about-impact-body {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.about-impact-title {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.about-impact-title:hover,
+.about-impact-title:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.about-impact-text {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.about-band {
+  hyphens: manual;
+  padding: clamp(var(--space-6), 3vw + 1rem, var(--space-8));
+  border-radius: var(--radius-lg);
+  background: hsl(205 88% 28%);
+  color: #fff;
+}
+
+.about-band a {
+  color: #fff;
+}
+
+.about-band-eyebrow {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: hsl(203 100% 88%);
+}
+
+.about-band-eyebrow--sub {
+  margin-top: var(--space-7);
+}
+
+.about-band-quote {
+  margin: 0;
+  max-width: 52rem;
+}
+
+.about-band-quote blockquote {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.about-band-quote blockquote p {
+  margin: 0;
+  font-size: clamp(var(--fs-lg), 1vw + 1rem, var(--fs-xl));
+  font-weight: 600;
+  line-height: 1.35;
+  color: #fff;
+}
+
+.about-band-quote figcaption {
+  margin-top: var(--space-3);
+  font-size: var(--fs-sm);
+  color: hsl(203 100% 92%);
+}
+
+.about-timeline {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  position: relative;
+}
+
+/* The rail behind the dots. */
+.about-timeline::before {
+  content: "";
+  position: absolute;
+  top: 1.25rem;
+  left: 6%;
+  right: 6%;
+  height: 2px;
+  background: hsl(203 100% 80% / 0.6);
+}
+
+.about-timeline-step {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.about-timeline-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-full);
+  background: #fff;
+  color: hsl(205 88% 28%);
+}
+
+.about-timeline-dot svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.about-timeline-link {
+  display: grid;
+  gap: var(--space-1);
+  text-decoration: none;
+}
+
+.about-timeline-when {
+  font-weight: 700;
+}
+
+.about-timeline-what {
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+  color: hsl(203 100% 94%);
+}
+
+.about-timeline-link:hover .about-timeline-what,
+.about-timeline-link:focus-visible .about-timeline-what {
+  text-decoration: underline;
+}
+
+.about-band a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  border-radius: var(--radius-xs);
+}
+
+.about-band-poster {
+  margin: var(--space-6) 0 0;
+  font-size: var(--fs-sm);
+}
+
+.about-band-poster a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Phones and narrow tablets: the timeline turns vertical. */
+@media (max-width: 56rem) {
+  .about-timeline {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+  .about-timeline::before {
+    top: 0.5rem;
+    bottom: 0.5rem;
+    left: 1.25rem;
+    right: auto;
+    width: 2px;
+    height: auto;
+  }
+  .about-timeline-step {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    justify-items: start;
+    align-items: center;
+    gap: var(--space-3);
+    text-align: left;
+  }
+  .about-timeline-link {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    align-items: baseline;
+  }
+  .about-timeline-what {
+    font-size: var(--fs-sm);
+  }
+}
+
 /* ---------- /board — EISS community alumni --------------------------
    Renders alumni — former board members, support staff, and interns
    whose `roleEndDate` has passed by more than the 7-day grace — as
