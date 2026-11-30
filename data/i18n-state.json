@@ -256,13 +256,13 @@
     "src/2027.njk": {
       "fr": {
         "file": "src/2027.fr.njk",
-        "source_sha1": "2a936d47f1445f1d48aaffbcf45f111dd9d874b0",
+        "source_sha1": "e03cafd42da947b435436c8a5a3405964848ca39",
         "translated_on": "2026-11-30",
         "status": "beta"
       },
       "de": {
         "file": "src/2027.de.njk",
-        "source_sha1": "2a936d47f1445f1d48aaffbcf45f111dd9d874b0",
+        "source_sha1": "e03cafd42da947b435436c8a5a3405964848ca39",
         "translated_on": "2026-11-30",
         "status": "beta"
       }
