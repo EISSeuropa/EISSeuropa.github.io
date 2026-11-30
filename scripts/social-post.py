@@ -25,8 +25,8 @@ as src/_data/news.js builds it. Editing a posted item's title or date makes
 a new key, so the item would be offered again (the approval gate catches it).
 
 The welcome (#2219) names the people in src/_data/board.json who agreed to
-appear in EISS's social media posts (`socialConsent`, from the Joining Form or
-the bios form) and whose `joined` date is on or after data/welcome.json
+appear in EISS's social media posts (`socialConsent`, from the bios form)
+and whose `joined` date is on or after data/welcome.json
 `since`, the go-live date. A person waits WELCOME_WAIT_DAYS after `joined`,
 and a volunteer whose roleEndDate is a cohort's end waits for that cohort's
 start. Each person named is recorded as welcome::<slug>. Ported from

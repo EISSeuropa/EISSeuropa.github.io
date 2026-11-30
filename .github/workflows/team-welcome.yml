@@ -5,8 +5,8 @@
 #
 # Every Thursday at 10:00 Central European time, scripts/social-post.py
 # composes one post naming the people in src/_data/board.json who agreed to
-# appear in EISS's social media posts (`socialConsent`, from the Joining Form
-# and the bios form), with a card of their photos
+# appear in EISS's social media posts (`socialConsent`, from the bios form),
+# with a card of their photos
 # (scripts/build-welcome-card.py).
 #
 # The welcome is not retroactive. It names only people whose `joined` date is

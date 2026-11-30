@@ -401,8 +401,7 @@ people who joined EISS (#2219, ported from NetSec's weekly welcome,
 EISSeuropa/netsec.github.io#2236).
 
 - **Who.** People in `src/_data/board.json` with `"socialConsent": true`
-  (they agreed on the Joining Form or the bios Form, see
-  `docs/board-bios-setup.md`) and a `joined` date on or after `since` in
+  (they agreed on the bios Form, see `docs/board-bios-setup.md`) and a `joined` date on or after `since` in
   `data/welcome.json`. The welcome is not retroactive: `since` is the
   go-live date, and while it is `null` the welcome is off.
 - **When.** Seven days after `joined`, so a newcomer has time to add a
