@@ -1,0 +1,255 @@
+---
+layout: base.njk
+permalink: /research.html
+title: Research and impact
+description: "The research EISS produces and the partnerships it takes part in: the European Security Studies Conference and its Anthology, the NetSec COST Action, the Coercive Statecraft Programme and the Global Risks to the EU survey."
+navKey: researchHome
+lang: en
+alternates:
+  en: /research.html
+  fr: /research.fr.html
+  de: /research.de.html
+---
+{#- /research (EN, FR, DE, one template: the three files differ only in
+    their text). Every figure comes from the site's own data (paperIndex,
+    corpus, conferences, netsec, researchStats, atlasThemePages) or from
+    the page it links to. -#}
+{% from "icons.njk" import icon %}
+{%- set scholarsApprox = (corpus.stats.speakerCount / 10) | round(0, "floor") * 10 -%}
+{%- set rs = researchStats -%}
+
+<header class="page-header">
+  <div class="container">
+    <span class="eyebrow">Research</span>
+    <h1>Research and impact</h1>
+    <p class="page-lead">EISS builds open resources for European security studies and works on research programmes with European institutions. The Anthology records every paper given at an EISS conference since 2017.</p>
+    <dl class="stats-row" aria-label="EISS research at a glance">
+      <div class="stat">
+        <dt>{{ paperIndex.stats.paperCount }}</dt>
+        <dd>papers in the Anthology</dd>
+      </div>
+      <div class="stat">
+        <dt>~{{ scholarsApprox }}</dt>
+        <dd>scholars</dd>
+      </div>
+      <div class="stat">
+        <dt>{{ conferences.editionCount }}</dt>
+        <dd>annual conferences <span class="muted">since 2017</span></dd>
+      </div>
+      <div class="stat">
+        <dt>{{ atlasThemePages.length }}</dt>
+        <dd>research themes</dd>
+      </div>
+    </dl>
+  </div>
+</header>
+
+<section class="section" id="conference" aria-labelledby="research-conference-title">
+  <div class="container">
+    <div class="featured-eyebrow">European Security Studies Conference</div>
+    <h2 id="research-conference-title">From conference paper to published article</h2>
+    <p class="muted" style="max-width: 46rem;">The ESSC has met {{ conferences.editionCount }} times since 2017, each year in a different European city. The 2026 and 2027 editions are jointly organised with the COST Action NetSec.</p>
+
+    <ol class="research-path" role="list">
+      <li class="research-path-step">
+        <span class="research-path-num" aria-hidden="true">1</span>
+        <span class="research-path-body">
+          <a class="research-path-title" href="{{ '/2027.html' | localizedHref(lang) }}">Call for papers</a>
+          <span class="research-path-text">Open to scholars at every career stage. The ESSC 2027 call is open.</span>
+        </span>
+      </li>
+      <li class="research-path-step">
+        <span class="research-path-num" aria-hidden="true">2</span>
+        <span class="research-path-body">
+          <span class="research-path-title">Panels at the conference</span>
+          <span class="research-path-text">Permanent thematic sections and open panels proposed by the community.</span>
+        </span>
+      </li>
+      <li class="research-path-step">
+        <span class="research-path-num" aria-hidden="true">3</span>
+        <span class="research-path-body">
+          <a class="research-path-title" href="{{ '/anthology.html' | localizedHref(lang) }}">A citable page in the Anthology</a>
+          <span class="research-path-text">{{ paperIndex.stats.paperCount }} papers, {{ rs.abstracts }} with an abstract.</span>
+        </span>
+      </li>
+      <li class="research-path-step">
+        <span class="research-path-num" aria-hidden="true">4</span>
+        <span class="research-path-body">
+          <a class="research-path-title" href="{{ '/prizes.html' | localizedHref(lang) }}">European Security Studies Prize</a>
+          <span class="research-path-text">{{ rs.prizes }} prize-winning papers, with the Journal of Strategic Studies.</span>
+        </span>
+      </li>
+      <li class="research-path-step">
+        <span class="research-path-num" aria-hidden="true">5</span>
+        <span class="research-path-body">
+          <span class="research-path-title">Published</span>
+          <span class="research-path-text">At least {{ rs.published }} papers have a recorded published version, linked from their Anthology page.</span>
+        </span>
+      </li>
+    </ol>
+
+    <div class="research-conf-grid">
+      <figure class="card research-chart">
+        <figcaption class="research-chart-title" id="research-chart-title">Papers in the Anthology, by year</figcaption>
+        <ol class="research-bars" role="list" aria-labelledby="research-chart-title">
+          {%- for b in rs.byYear %}
+          <li class="research-bar{% if b.deferred %} research-bar--deferred{% endif %}{% if b.isMax or loop.last %} research-bar--labelled{% endif %}" style="--bar: {{ b.pct }}%;" tabindex="0">
+            <span class="research-bar-value"><span class="sr-only">{{ b.year }}: </span>{% if b.deferred %}deferred{% else %}{{ b.count }}<span class="sr-only"> papers</span>{% endif %}</span>
+            <span class="research-bar-fill" aria-hidden="true"></span>
+            <span class="research-bar-year" aria-hidden="true">{{ b.year | string | replace("20", "’", 1) }}</span>
+          </li>
+          {%- endfor %}
+        </ol>
+        <p class="research-chart-note">The 2020 edition was deferred to 2021.</p>
+      </figure>
+
+      <figure class="card research-map">
+        {% include "essc-map.njk" %}
+        <figcaption class="essc-map-caption">
+          Host cities since 2017. Select a dot to open that edition.
+          Outline data: <a href="https://github.com/nvkelso/natural-earth-vector" target="_blank" rel="noopener">Natural Earth</a> (public domain).
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="netsec" aria-labelledby="research-netsec-title">
+  <div class="container">
+    <article class="card research-netsec">
+      <div class="featured-eyebrow">Our wider network</div>
+      <h2 id="research-netsec-title">NetSec COST Action</h2>
+      <p class="lead" style="max-width: 50rem;">NetSec is a four-year COST Action (2025 to 2029) of {{ netsec.partnerInstitutions }} partner institutions, with EISS among the founding members. It is funded by COST and takes the network's research into training and policy.</p>
+
+      <dl class="stats-row stats-row--inset" aria-label="NetSec at a glance">
+        <div class="stat">
+          <dt>{{ netsec.managementCommittee.members }}</dt>
+          <dd>Management Committee members</dd>
+        </div>
+        <div class="stat">
+          <dt>{{ netsec.managementCommittee.countries }}</dt>
+          <dd>countries <span class="muted">in the Management Committee</span></dd>
+        </div>
+        <div class="stat">
+          <dt>{{ netsec.partnerInstitutions }}</dt>
+          <dd>founding partner institutions</dd>
+        </div>
+      </dl>
+
+      <ul class="research-netsec-list" role="list">
+        <li>
+          <a href="{{ '/2027.html' | localizedHref(lang) }}">ESSC 2026 and 2027</a>
+          <span>Jointly organised by NetSec and EISS, at Stockholm University and the University of Belgrade.</span>
+        </li>
+        <li>
+          <a href="https://netsec-cost.eu/policy-workshop-2027.html" target="_blank" rel="noopener">Policy Workshop 2027<span class="sr-only"> (opens in a new tab)</span></a>
+          <span lang="en">Security Beyond the State: Managing and Countering Transnational Threats and Vulnerabilities. Universidad de Sevilla, 28–29 April 2027.</span>
+        </li>
+        <li>
+          <a href="{{ '/NetSecSchool.html' | localizedHref(lang) }}">Early-career training</a>
+          <span>The NetSec Early-Career Scholars Summer School.</span>
+        </li>
+      </ul>
+
+      <p class="research-netsec-more">
+        {{ i18n[lang].netsec.leadIntro }} <a href="{{ '/initiative.html' | localizedHref(lang) }}#netsec">See who they are</a>.
+      </p>
+
+      <p style="margin-top: var(--space-5);">
+        <a class="btn btn-secondary btn-sm" href="https://netsec-cost.eu/" target="_blank" rel="noopener">Visit netsec-cost.eu {{ icon("external-link") }}<span class="sr-only"> (opens in a new tab)</span></a>
+      </p>
+    </article>
+  </div>
+</section>
+
+<section class="section-tight" aria-labelledby="research-programmes-title">
+  <div class="container">
+    <h2 id="research-programmes-title">Research programmes and partnerships</h2>
+    <div class="tile-grid research-grid">
+      <article class="tile">
+        <div class="tile-icon" aria-hidden="true">{{ icon("shield") }}</div>
+        <h3>Coercive Statecraft Programme</h3>
+        <p>A multiannual, multidisciplinary programme on the conditions for effective coercion, with a yearly symposium of about 20 scholars. In cooperation with the Robert Schuman Centre at the EUI.</p>
+        <p class="research-tile-link">
+          <a class="link-arrow stretched-link" href="{{ '/coercion.html' | localizedHref(lang) }}">About the programme {{ icon("arrow-right") }}</a>
+        </p>
+      </article>
+      <article class="tile">
+        <div class="tile-icon" aria-hidden="true">{{ icon("file-text") }}</div>
+        <h3>Global Risks to the EU</h3>
+        <p>A yearly survey of expert perceptions of conflict-related threats to EU security, led by the Robert Schuman Centre at the EUI with the EUISS and TEPSA. EISS is a partner and fields the survey across its network. First launched in 2025.</p>
+        <p class="research-tile-link">
+          <a class="link-arrow stretched-link" href="{{ '/GlobalRisks.html' | localizedHref(lang) }}">Survey and results {{ icon("arrow-right") }}</a>
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight" aria-labelledby="research-themes-title">
+  <div class="container">
+    <h2 id="research-themes-title">Research themes</h2>
+    <p class="muted" style="max-width: 44rem;">Papers in the Anthology by theme. Each theme opens its map in the Anthology Atlas.</p>
+    <ul class="research-themes" role="list">
+      {%- for th in atlasThemePages | sort(true, false, "count") %}
+      <li>
+        <a class="research-theme" href="/anthology-atlas/theme/{{ th.slug }}{{ '' if lang == 'en' else '.' + lang }}.html">
+          {{ th.label[lang] or th.label.en }}
+          <span class="research-theme-count">{{ th.count }}</span>
+        </a>
+      </li>
+      {%- endfor %}
+    </ul>
+    <p style="margin-top: var(--space-5);">
+      <a class="link-arrow" href="{{ '/publications.html' | localizedHref(lang) }}">Recent publications by EISS members {{ icon("arrow-right") }}</a>
+    </p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="research-partners-title">
+  <div class="container">
+    <h2 id="research-partners-title">Partners and funders</h2>
+    <ul class="research-partners" role="list">
+      <li class="card research-partner">
+        <span class="research-partner-name">European University Institute, Robert Schuman Centre</span>
+        <span class="research-partner-role">Leads Global Risks to the EU. Partner of the Coercive Statecraft Programme.</span>
+      </li>
+      <li class="card research-partner">
+        <span class="research-partner-name">EU Institute for Security Studies (EUISS)</span>
+        <span class="research-partner-role">Global Risks to the EU.</span>
+      </li>
+      <li class="card research-partner">
+        <span class="research-partner-name">Trans European Policy Studies Association (TEPSA)</span>
+        <span class="research-partner-role">Global Risks to the EU.</span>
+      </li>
+      <li class="card research-partner">
+        <span class="research-partner-name">NATO Defense College</span>
+        <span class="research-partner-role">Joint policy workshops, 2019, 2022 and 2023.</span>
+      </li>
+      <li class="card research-partner">
+        <span class="research-partner-name">Journal of Strategic Studies</span>
+        <span class="research-partner-role">European Security Studies Prize.</span>
+      </li>
+      <li class="card research-partner">
+        <span class="research-partner-name">COST (European Cooperation in Science and Technology)</span>
+        <span class="research-partner-role">Funds the NetSec COST Action, 2025 to 2029, of which EISS is a founding member.</span>
+        <span class="research-partner-tag">Current funder</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="research-cta-title">
+  <div class="container">
+    <div class="card research-cta">
+      <h2 id="research-cta-title">Work with EISS</h2>
+      <p>For a research partnership, a joint survey or workshop, or support for the Anthology, write to <a href="mailto:{{ site.contactEmail }}">{{ site.contactEmail }}</a>.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="mailto:{{ site.contactEmail }}">{{ icon("mail") }} Get in touch</a>
+        <a class="btn btn-secondary" href="{{ aboutImpact.posterHref }}" download>{{ icon("download") }} EISS at ten poster (PDF)</a>
+        <a class="btn btn-secondary" href="{{ '/press-kit.html' | localizedHref(lang) }}">Press kit</a>
+        <a class="btn btn-secondary" href="{{ '/board.html' | localizedHref(lang) }}">{{ icon("users-round") }} The people</a>
+      </div>
+    </div>
+  </div>
+</section>

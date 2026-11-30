@@ -162,7 +162,23 @@ module.exports = {
         { href: "/past.html", text: "All past conferences", key: "allPast" },
       ],
     },
-    { href: "/anthology.html", text: "Anthology", key: "anthology", match: ["navigator"] },
+    // Research group: what EISS produces and the research partnerships it
+    // takes part in, for outside readers and funders. Activities keeps what
+    // EISS convenes and trains, Belvedere included.
+    {
+      href: "/research.html",
+      text: "Research",
+      key: "research",
+      match: ["navigator"],
+      children: [
+        { href: "/research.html", text: "Research overview", key: "researchHome" },
+        { href: "/anthology.html", text: "Anthology", key: "anthology" },
+        { href: "/prizes.html", text: "European Security Studies Prize", key: "prizes" },
+        { href: "/publications.html", text: "Members' publications", key: "publications" },
+        { href: "/coercion.html", text: "Coercive Statecraft", key: "coercion" },
+        { href: "/GlobalRisks.html", text: "Global Risks Survey", key: "globalRisks" },
+      ],
+    },
     {
       href: "/events.html",
       text: "Activities",
@@ -171,8 +187,7 @@ module.exports = {
         { href: "/events.html", text: "All activities", key: "events" },
         { href: "/NetSecSchool.html", text: "NetSec Summer School", key: "netsec" },
         { href: "/euroswamos.html", text: "Euro-SWAMOS", key: "euroswamos" },
-        { href: "/coercion.html", text: "Coercive Statecraft", key: "coercion" },
-        { href: "/GlobalRisks.html", text: "Global Risks Survey", key: "globalRisks" },
+        { href: "/blog.html", text: "Belvedere – the EISS Blog", key: "blog" },
         { href: "/events.html#propose", text: "Propose an event", key: "proposeEvent" },
       ],
     },
@@ -184,9 +199,6 @@ module.exports = {
         { href: "/initiative.html", text: "The Initiative", key: "initiative" },
         { href: "/board.html", text: "The People", key: "people" },
         { href: "/news.html", text: "News", key: "news" },
-        { href: "/blog.html", text: "Belvedere – the EISS Blog", key: "blog" },
-        { href: "/prizes.html", text: "European Security Studies Prize", key: "prizes" },
-        { href: "/publications.html", text: "Members' publications", key: "publications" },
         { href: "/press-kit.html", text: "Press kit", key: "pressKit" },
       ],
     },

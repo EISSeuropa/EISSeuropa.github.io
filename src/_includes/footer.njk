@@ -31,7 +31,19 @@
           <li><a href="{{ '/2025.html' | localizedHref(lang) }}">{{ t.footer.conferencesItems.c2025 }}</a></li>
           <li><a href="{{ '/2024.html' | localizedHref(lang) }}">{{ t.footer.conferencesItems.c2024 }}</a></li>
           <li><a href="{{ '/past.html' | localizedHref(lang) }}">{{ t.footer.conferencesItems.allPast }}</a></li>
+        </ul>
+      </nav>
+
+      {# Research mirrors the header's Research group, reusing its labels. #}
+      <nav aria-labelledby="footer-h-research">
+        <h2 id="footer-h-research">{{ t.nav.research }}</h2>
+        <ul class="footer-list">
+          <li><a href="{{ '/research.html' | localizedHref(lang) }}">{{ t.nav.researchHome }}</a></li>
           <li><a href="{{ '/anthology.html' | localizedHref(lang) }}">{{ t.footer.conferencesItems.navigator }}</a></li>
+          <li><a href="{{ '/prizes.html' | localizedHref(lang) }}">{{ t.nav.prizes }}</a></li>
+          <li><a href="{{ '/publications.html' | localizedHref(lang) }}">{{ t.nav.publications }}</a></li>
+          <li><a href="{{ '/coercion.html' | localizedHref(lang) }}">{{ t.footer.programmesItems.coercion }}</a></li>
+          <li><a href="{{ '/GlobalRisks.html' | localizedHref(lang) }}">{{ t.footer.programmesItems.globalRisks }}</a></li>
         </ul>
       </nav>
 
@@ -40,8 +52,7 @@
         <ul class="footer-list">
           <li><a href="{{ '/NetSecSchool.html' | localizedHref(lang) }}">{{ t.footer.programmesItems.netsec }}</a></li>
           <li><a href="{{ '/euroswamos.html' | localizedHref(lang) }}">{{ t.footer.programmesItems.euroswamos }}</a></li>
-          <li><a href="{{ '/coercion.html' | localizedHref(lang) }}">{{ t.footer.programmesItems.coercion }}</a></li>
-          <li><a href="{{ '/GlobalRisks.html' | localizedHref(lang) }}">{{ t.footer.programmesItems.globalRisks }}</a></li>
+          <li><a href="{{ '/blog.html' | localizedHref(lang) }}">{{ t.footer.aboutItems.blog }}</a></li>
         </ul>
       </nav>
 
@@ -52,7 +63,6 @@
           <li><a href="{{ '/board.html' | localizedHref(lang) }}">{{ t.footer.aboutItems.people }}</a></li>
           <li><a href="{{ '/membership.html' | localizedHref(lang) }}">{{ t.footer.aboutItems.membership }}</a></li>
           <li><a href="{{ '/internship.html' | localizedHref(lang) }}">{{ t.footer.aboutItems.internship }}</a></li>
-          <li><a href="{{ '/blog.html' | localizedHref(lang) }}">{{ t.footer.aboutItems.blog }}</a></li>
           <li><a href="{{ site.newsletterUrl }}" target="_blank" rel="noopener">{{ t.footer.aboutItems.newsletter }}</a></li>
           <li><a href="mailto:{{ site.contactEmail }}">{{ t.footer.aboutItems.contact }}</a></li>
         </ul>
