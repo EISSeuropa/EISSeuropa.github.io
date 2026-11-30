@@ -128,7 +128,7 @@ alternates:
 <section class="section-tight" id="chairs" aria-labelledby="chairs-title">
   <div class="container">
     <h2 id="chairs-title">Conseil scientifique international</h2>
-    <p>Les présidents du conseil coordonnent les travaux du conseil scientifique international. Ses autres membres sont les présidentes et présidents des panels fermés.</p>
+    <p>Le conseil définit les thèmes de la conférence, avec un titre et une description pour chaque panel fermé, et évalue les propositions. Les présidents du conseil coordonnent ses travaux. Ses autres membres sont les présidentes et présidents des panels fermés.</p>
     <h3 style="margin-top: var(--space-6);">Présidence du conseil</h3>
     <div class="people-grid">
       {%- set boardPeople = boardSorted.leadership.concat(boardSorted.boardMembers) %}
@@ -150,7 +150,7 @@ alternates:
     <h3 id="board-members" style="margin-top: var(--space-7);">Membres</h3>
     <ul>
       {%- for theme in boardThemes %}
-      <li lang="en">{{ theme.chair }}</li>
+      <li><span lang="en">{{ theme.chair }}</span><br><span class="muted">{{ theme.title[lang] or theme.title.en }}</span></li>
       {%- endfor %}
     </ul>
     {%- endif %}

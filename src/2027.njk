@@ -139,7 +139,7 @@ alternates:
 <section class="section-tight" id="chairs" aria-labelledby="chairs-title">
   <div class="container">
     <h2 id="chairs-title">International scientific board</h2>
-    <p>The board chairs coordinate the work of the international scientific board. Its other members are the chairs of the closed panels.</p>
+    <p>The board sets the conference themes, with a title and description for each closed panel, and reviews the submissions. The board chairs coordinate its work. Its other members are the chairs of the closed panels.</p>
     <h3 style="margin-top: var(--space-6);">Board chairs</h3>
     <div class="people-grid">
       {%- set boardPeople = boardSorted.leadership.concat(boardSorted.boardMembers) %}
@@ -161,7 +161,7 @@ alternates:
     <h3 id="board-members" style="margin-top: var(--space-7);">Members</h3>
     <ul>
       {%- for theme in boardThemes %}
-      <li lang="en">{{ theme.chair }}</li>
+      <li><span lang="en">{{ theme.chair }}</span><br><span class="muted">{{ theme.title[lang] or theme.title.en }}</span></li>
       {%- endfor %}
     </ul>
     {%- endif %}
