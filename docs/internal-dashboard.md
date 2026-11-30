@@ -30,6 +30,7 @@ Newest first. Rows for 2.20.0 and later were added as each PR was opened.
 
 | Version | Date | PR | Change |
 |---|---|---|---|
+| 3.15.0 | 2026-11-30 | | A NetSec ECS inbox tile, for every role, opens the ecs.netsec@ collaborative inbox in Groups |
 | 3.14.3 | 2026-11-29 | | Google Chat is retired: the Team chat tile and both "Join your rooms in Team chat" steps go, the Staff handbook tile and the website task step stop naming Chat, and the call-preparation date links Drive only. EN, FR, DE |
 | 3.14.2 | 2026-11-29 | | Volunteers get their own "Join your rooms in Team chat" step, with no Tasks tab. Their leaving step asks for the exit form in place of reassigning Chat tasks. The Volunteer handbook tile reads "Cohort dates, role handovers and leaving". EN, FR, DE |
 | 3.14.1 | 2026-11-28 | | The volunteer's "Hand over before your end date" step says the account stays open for 14 days after the end date, then is suspended, in EN, FR and DE. It said the day after, which has been wrong since workspace-ops #65 |
