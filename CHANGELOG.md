@@ -106,6 +106,7 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ### Added
 
+- The internal dashboard has a NetSec ECS inbox tile for staff, management, board members and volunteers. It opens the ecs.netsec@eiss-europa.com collaborative inbox in Google Groups. The French and German labels are machine translations.
 - Volunteers get an anonymous exit feedback form, linked from the email they receive a week before their placement ends (#2296). It asks no name, email address or track, and the cohort only if given. A fourth handover column in the Intern roster records that it was sent. The privacy notice says so in English, French and German, and that the answers are deleted two years after they were sent. The French and German sentences are machine translations.
 - The internal dashboard has a My profile tile, for every role, which opens My card (#2293). The French and German labels are machine translations.
 - eiss-europa.com/my-card opens My card, where staff, management, board members and volunteers create or update their card on the People page, signed in with their EISS account. It opens the profile Form with their current answers, or with their name and role for a first card, and a new photo can be uploaded each time (#2293). The internal dashboard's joining step for the card links to it. The French and German wording is a machine translation.

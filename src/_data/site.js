@@ -215,6 +215,8 @@ module.exports = {
     { href: "https://mail.google.com/a/eiss-europa.com", key: "mail", icon: "mail", group: "team", roles: ["staff", "management", "board", "volunteer"] },
     // contact@ and internship@ are collaborative inboxes, worked in Groups.
     { href: "https://groups.google.com/a/eiss-europa.com", key: "groups", icon: "inbox", group: "team", roles: ["staff", "management", "volunteer"] },
+    // ecs.netsec@, the NetSec Training School application address, is a collaborative inbox in Groups.
+    { href: "https://groups.google.com/a/eiss-europa.com/g/ecs.netsec", key: "ecsNetsec", icon: "inbox", group: "team", roles: ["staff", "management", "board", "volunteer"] },
     { href: "https://calendar.google.com/a/eiss-europa.com", key: "calendar", icon: "calendar", group: "team", roles: ["staff", "management", "board", "volunteer"] },
     { href: "https://meet.google.com/", key: "meet", icon: "video", group: "team", roles: ["staff", "management", "board", "volunteer"] },
     { href: "https://drive.google.com/a/eiss-europa.com", key: "drive", icon: "folder", group: "team", roles: ["staff", "management", "board", "volunteer"] },
