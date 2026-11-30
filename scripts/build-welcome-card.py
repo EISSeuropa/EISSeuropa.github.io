@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Render the image card for the weekly welcome post (#2219).
+"""Render the image card for the weekly welcome post (#2219), or for the
+weekly goodbye post (#2324, --kind goodbye).
 
 The welcome post (scripts/social-post.py --kind welcome) names the people who
 joined EISS. This renders one 1200x630 JPEG with their headshots and names,
@@ -19,9 +20,13 @@ Ported from EISSeuropa/netsec.github.io scripts/build-welcome-card.py (#2237).
 The photos are embedded as data URIs, and scripts/card_raster.py renders the
 SVG with headless Chrome, as for the other cards.
 
+The goodbye card is the same card with "Thank you" for its heading. Its people
+come from goodbye_pending(), and its file is goodbye-<hash>.jpg.
+
 Usage:
     python3 scripts/build-welcome-card.py                    # the next live welcome
     python3 scripts/build-welcome-card.py --since 2026-11-01 # a preview window
+    python3 scripts/build-welcome-card.py --kind goodbye     # the next live goodbye
 """
 from __future__ import annotations
 
@@ -72,7 +77,7 @@ TEMPLATE = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" wi
   <g opacity="0.35">{motif}</g>
   {lockup}
   <g font-family="'Inter', -apple-system, system-ui, sans-serif">
-    <text x="80" y="505" font-size="60" font-weight="700" fill="#0C3A5E">Welcome to EISS</text>
+    <text x="80" y="505" font-size="60" font-weight="700" fill="#0C3A5E">{heading}</text>
     <text x="80" y="549" font-size="30" font-weight="600" fill="#007bc6">{count}</text>
     {tiles}
     <text x="80" y="874" font-size="26" font-weight="500" fill="#007bc6" letter-spacing="1">eiss-europa.com/board</text>
@@ -155,7 +160,7 @@ def more_tile(i: int, n: int) -> str:
             + _caption(x, ["more member" if n == 1 else "more members"]))
 
 
-def card_svg(people: list[dict]) -> str:
+def card_svg(people: list[dict], kind: str = "welcome") -> str:
     faces = sp.welcome_card_faces(people)
     clips, tiles = [], []
     for i, p in enumerate(faces):
@@ -167,15 +172,21 @@ def card_svg(people: list[dict]) -> str:
     view_box, inner = msc.brand_svg_inner("logo-lockup.svg")
     lockup = (f'<svg x="80" y="318" width="210" height="95" viewBox="{view_box}" '
               f'preserveAspectRatio="xMinYMid meet" style="color:#007bc6">{inner}</svg>')
-    count = sp._count_words(len(people), "new member", "new members").capitalize()
+    if kind == "goodbye":
+        heading = "Thank you"
+        count = sp._count_words(len(people), "person", "people").capitalize() + " who left EISS"
+    else:
+        heading = "Welcome to EISS"
+        count = sp._count_words(len(people), "new member", "new members").capitalize()
     return TEMPLATE.format(font_face=msc.inter_face(), clips="".join(clips), motif=msc.build_motif(),
-                           lockup=lockup, count=escape(count), tiles="".join(tiles))
+                           lockup=lockup, heading=escape(heading), count=escape(count), tiles="".join(tiles))
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Render the weekly welcome post's image card (#2219).")
+    ap = argparse.ArgumentParser(description="Render the weekly welcome or goodbye post's image card (#2219, #2324).")
+    ap.add_argument("--kind", choices=["welcome", "goodbye"], default="welcome")
     ap.add_argument("--since", metavar="YYYY-MM-DD",
-                    help="preview: people who joined on or after this date, in place of data/welcome.json `since`")
+                    help="preview: people who joined (or left) on or after this date, in place of the go-live file's `since`")
     args = ap.parse_args()
     if args.since:
         try:
@@ -183,12 +194,12 @@ def main() -> int:
         except ValueError:
             ap.error(f"--since must be a date as YYYY-MM-DD, not {args.since!r}")
     posted = set(sp.load_ledger().get("posted", []))
-    people = sp.welcome_pending(posted, args.since)
+    people = (sp.goodbye_pending if args.kind == "goodbye" else sp.welcome_pending)(posted, args.since)
     if not people:
-        print("Nobody to welcome, so no card.")
+        print(f"Nobody for the {args.kind} post, so no card.")
         return 0
-    out = sp.welcome_card_path(people)
-    card_raster.rasterize(card_svg(people), 1200, 630, out)
+    out = sp.welcome_card_path(people, args.kind)
+    card_raster.rasterize(card_svg(people, args.kind), 1200, 630, out)
     print(f"wrote {out.relative_to(ROOT)} for {len(people)} person(s)")
     return 0
 

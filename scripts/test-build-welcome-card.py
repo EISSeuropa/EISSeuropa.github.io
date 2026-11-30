@@ -83,6 +83,14 @@ def test_a_plus_one_tile_reads_more_member():
     assert "more member<" in bwc.more_tile(6, 1) and ">+1<" in bwc.more_tile(6, 1)
 
 
+def test_the_goodbye_card_says_thank_you():
+    svg = bwc.card_svg([_person(1, photo=PHOTO), _person(2)], "goodbye")
+    ElementTree.fromstring(svg)
+    assert ">Thank you<" in svg and "Welcome to EISS" not in svg
+    assert ">Two people who left EISS<" in svg
+    assert "Welcome to EISS" in bwc.card_svg([_person(1)])
+
+
 def test_the_card_directory_is_gitignored():
     assert sp.WELCOME_CARDS.relative_to(sp.ROOT).parts[0] == ".cache"
     assert ".cache/" in (sp.ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()

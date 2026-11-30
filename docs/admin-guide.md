@@ -466,20 +466,23 @@ How a member leaves depends on which kind they are.
   community* section at the foot of `/board`. Don't delete the entry:
   the record of who served stays on the page. Open a small PR, review,
   squash-merge.
-- **Offboarding, either kind.** On the Monday in the week before a
-  `roleEndDate`, [`offboarding.yml`](../.github/workflows/offboarding.yml)
-  opens an *Offboarding: name* issue, in the same week as the lifecycle
-  script's leaver email and while the person still has their account. An
-  end date entered up to a week after the departure is caught on the next
-  Monday (#2143). The issue carries the website side of the
-  checklist: the *EISS community* consent, the alumni LinkedIn
-  invitation and an optional thank-you post. Accounts, groups, shared
-  drives and apps outside Google (Proton Pass among them) are the
-  Google side, run from the "EISS people lifecycle" sheet in
-  `workspace-ops`: the issue's last box checks the person's End date
-  is there, which sends the leaver checklist (#1986). Dry-run it for
-  any date with
-  `python3 scripts/offboarding-due.py 2026-12-07`.
+- **Leaving, either kind.** Nothing opens an issue. Seven days before
+  the End date in the "EISS people lifecycle" sheet (`workspace-ops`,
+  `intern-lifecycle`), every leaver gets the leaver email at their EISS
+  and personal addresses: thanks, the alumni LinkedIn group link, and a
+  note that their card stays under *EISS community* unless they reply
+  asking to be taken off. Replies reach the coordinator. Staff,
+  management and board leavers also send the coordinator the leaver
+  checklist: accounts, groups, shared drives and apps outside Google
+  (Proton Pass among them) (#1986). A person with no End date in the
+  sheet gets neither, and shows in the sheet's Website check column.
+  After the End date, the Thursday run of
+  [`team-welcome.yml`](../.github/workflows/team-welcome.yml) thanks the
+  leavers who gave social media consent in one goodbye post, once
+  `data/goodbye.json` has a go-live date
+  ([news-publishing.md](news-publishing.md#weekly-goodbye), #2324). The
+  Offboarding prompt (`offboarding.yml`) that used to open an issue per
+  leaver was retired in #2324.
 - **Full removal.** Two steps, both deliberate. First delete the
   member's row in the Google Sheet, or the next sync re-adds them.
   Then remove their entry from `board.json` in a PR. The sync never

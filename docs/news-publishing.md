@@ -448,6 +448,55 @@ python3 scripts/social-post.py --dry-run --kind welcome --since 2026-12-01
 python3 scripts/build-welcome-card.py --since 2026-12-01
 ```
 
+### Weekly goodbye
+
+The same Thursday run of `team-welcome.yml` composes a second post, thanking
+the people who left EISS (#2324). It replaced the Offboarding prompt
+(`offboarding.yml`), whose issues asked a person to thank each leaver. The
+thank-you email, the alumni group link and the note about the card under
+EISS community now go out from the lifecycle script in `workspace-ops`
+(the leaver email, 7 days before the End date, for every role).
+
+- It names people in `src/_data/board.json` with `"socialConsent": true`
+  whose `roleEndDate` has passed and is on or after `since` in
+  `data/goodbye.json`. The goodbye has its own go-live date, and while it
+  is `null` each run is a preview. Consent given on the bios Form counts
+  for the goodbye as it does for the welcome.
+- Everyone due in the same week shares one post. Volunteers whose
+  `roleEndDate` is the same cohort's end are thanked together under that
+  cohort's heading, or under "The team" once the cohort has left
+  `cohorts.json`.
+- On LinkedIn the post reads "Thank you", the number of people who left
+  and one line per person under a heading per group, as in the welcome,
+  ending "They stay in the EISS community at" and the `/board.html` link.
+  On Bluesky it is one sentence, "Thank you to the winter cohort of EISS
+  volunteers: ..." or "Thank you to the N people who left EISS: ...".
+- `scripts/build-welcome-card.py --kind goodbye` renders the card, with
+  "Thank you" as its heading. Its file is
+  `.cache/welcome-cards/goodbye-<hash>.jpg`, and its preview artifact is
+  `goodbye-card`.
+- Each person named is recorded as `goodbye::<slug>`, in the same ledger
+  PR on `welcome/ledger` as the welcome.
+- The preview and live gate, `SOCIAL_ENABLED` and the `social`
+  environment are the welcome's. A preview with no `since` shows the
+  people whose `roleEndDate` fell in the last 13 days.
+- A leaver who no longer has an EISS account cannot send the bios Form
+  again to withdraw. They write to EISS, and the maintainer sets the
+  Social media answer on their newest row of the bios Form's response
+  sheet to the No answer. The next weekly sync drops `socialConsent`. An
+  edit to `board.json` alone does not hold: the sync writes the sheet's
+  answer back.
+
+To preview locally:
+
+```bash
+python3 scripts/social-post.py --dry-run --kind goodbye --since 2026-12-01
+python3 scripts/build-welcome-card.py --kind goodbye --since 2026-12-01
+```
+
+To go live, set `since` in `data/goodbye.json` to the go-live date in a
+PR. Nobody who left before that date is thanked.
+
 ### Upkeep
 
 - **When a post fails at sign-in**, run "Check the LinkedIn and Bluesky
