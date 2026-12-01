@@ -35,7 +35,7 @@
 
 const locales = {
   en: {
-    blogPost: { by: "By", allPosts: "All posts" },
+    blogPost: { by: "By", allPosts: "All posts", aboutAuthor: "About the author" },
     code: "en",
     name: "English",
     htmlLang: "en",
@@ -1234,7 +1234,7 @@ const locales = {
   },
 
   fr: {
-    blogPost: { by: "Par", allPosts: "Tous les billets" },
+    blogPost: { by: "Par", allPosts: "Tous les billets", aboutAuthor: "À propos de l’auteur·e" },
     code: "fr",
     news: {
       eyebrow: "Actualités",
@@ -2308,7 +2308,7 @@ const locales = {
   },
 
   de: {
-    blogPost: { by: "Von", allPosts: "Alle Beiträge" },
+    blogPost: { by: "Von", allPosts: "Alle Beiträge", aboutAuthor: "Zur Person" },
     code: "de",
     news: {
       eyebrow: "Aktuelles",
