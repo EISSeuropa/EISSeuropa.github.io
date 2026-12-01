@@ -1,14 +1,12 @@
-{# /initiative hero brand row: the full lockup and the "10 years" mark from
-   the A4 poster (aboutImpact.js). Shared by the three locale files. The
-   mark is decorative text read once, after the lockup. Remove the badge
-   after ESSC 2027. #}
+{# /initiative hero brand: the EISS 10th-anniversary lockup
+   (eiss-10-lockup.svg, from scripts/derive-anniversary-logo.py). Shared by
+   the three locale files. The lockup is hidden from screen readers and
+   the localised "10 years, 2017–2027" (aboutImpact.js) is read instead.
+   Swap back to logo-full.svg after ESSC 2027. #}
 {%- set a = aboutImpact.t[lang or "en"] -%}
 <div class="about-hero-brand">
-  <div class="initiative-hero-brand" aria-hidden="true">
-    {% inlineSvg "assets/images/brand/logo-full.svg" %}
+  <div class="about-hero-lockup" aria-hidden="true">
+    {% inlineSvg "assets/images/brand/eiss-10-lockup.svg" %}
   </div>
-  <p class="about-hero-badge">
-    <span class="about-hero-badge-num">{{ a.badge }}</span>
-    <span class="about-hero-badge-years">{{ a.badgeYears }}</span>
-  </p>
+  <p class="sr-only">{{ a.badge }}, {{ a.badgeYears }}</p>
 </div>
