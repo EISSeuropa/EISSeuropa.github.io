@@ -693,18 +693,21 @@ const locales = {
     },
 
     netsec: {
-      // Labels for the "EISS people leading NetSec" strip on /initiative.
+      // Labels for the "EISS people leading NetSec" block on /initiative.
       // The role titles themselves live in src/_data/netsec.js (English,
       // shared across locales). These keys localise the framing + the
       // dual-affiliation tag under each person.
       leadEyebrow: "EISS people leading NetSec",
-      leadIntro: "Almost everyone steering NetSec also sits on the EISS board.",
+      leadIntro: "{shown} of the {total} people in NetSec's leadership are on the EISS board or support team.",
+      groupAction: "Action leadership",
+      groupWg: "Working groups",
       dualBoard: "EISS board",
       dualSupport: "EISS support team",
       officerRoles: {
         "Secretary-General": "EISS Secretary-General",
         "Treasurer": "EISS Treasurer",
         "Founding Director": "EISS Founding Director",
+        "Co-Director": "EISS Co-Director",
       },
     },
 
@@ -1865,13 +1868,16 @@ const locales = {
 
     netsec: {
       leadEyebrow: "Des membres d'EISS à la direction de NetSec",
-      leadIntro: "Presque toutes les personnes qui pilotent NetSec siègent aussi au bureau d'EISS.",
+      leadIntro: "{shown} des {total} membres de la direction de NetSec font partie du bureau ou de l'équipe de soutien d'EISS.",
+      groupAction: "Direction de l'Action",
+      groupWg: "Groupes de travail",
       dualBoard: "Bureau d'EISS",
       dualSupport: "Équipe de soutien d'EISS",
       officerRoles: {
         "Secretary-General": "Secrétaire général d'EISS",
         "Treasurer": "Trésorière d'EISS",
         "Founding Director": "Directeur fondateur d'EISS",
+        "Co-Director": "Codirection d'EISS",
       },
     },
 
@@ -2936,13 +2942,16 @@ const locales = {
 
     netsec: {
       leadEyebrow: "EISS-Mitglieder in der NetSec-Leitung",
-      leadIntro: "Fast alle, die NetSec leiten, sitzen auch im EISS-Vorstand.",
+      leadIntro: "{shown} der {total} Personen in der NetSec-Leitung gehören dem EISS-Vorstand oder dem Unterstützungsteam an.",
+      groupAction: "Leitung der Action",
+      groupWg: "Arbeitsgruppen",
       dualBoard: "EISS-Vorstand",
       dualSupport: "EISS-Unterstützungsteam",
       officerRoles: {
         "Secretary-General": "EISS-Generalsekretär",
         "Treasurer": "EISS-Schatzmeisterin",
         "Founding Director": "EISS-Gründungsdirektor",
+        "Co-Director": "EISS-Co-Direktion",
       },
     },
 

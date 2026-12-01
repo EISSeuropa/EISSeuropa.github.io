@@ -7766,7 +7766,7 @@ body.search-open { overflow: hidden; }
 .link-arrow:hover { text-decoration: underline; }
 .link-arrow:hover svg { transform: translateX(2px); }
 
-/* Leadership-faces strip in the "Our network" section. Three small
+/* Leadership-faces strip on /leadership-2026 (EN, FR, DE). Small
    circular portraits with role + name underneath, all linked to
    /board#slug. Wraps on narrow viewports. */
 .leadership-strip {
@@ -7818,26 +7818,94 @@ body.search-open { overflow: hidden; }
   color: var(--text);
   line-height: var(--lh-snug);
 }
-/* Circular initials placeholder, sized to match .leadership-strip img,
-   for any leader without a board headshot. */
-.leadership-strip-initials {
-  width: 5rem;
-  height: 5rem;
+/* "EISS people leading NetSec" on /initiative (netsec-leaders.njk).
+   Two groups (Action leadership, Working groups) side by side from
+   48rem, each a list of rows: headshot, name, NetSec role, EISS role. */
+.netsec-lead {
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+.netsec-lead-title {
+  font-size: var(--fs-lg);
+  margin: 0 0 var(--space-2);
+}
+.netsec-lead-intro {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  margin: 0 0 var(--space-4);
+  max-width: 46rem;
+}
+.netsec-lead-groups {
+  display: grid;
+  gap: var(--space-5);
+}
+@media (min-width: 48rem) {
+  .netsec-lead-groups { grid-template-columns: 1fr 1fr; }
+}
+.netsec-lead-group-title {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin: 0 0 var(--space-2);
+}
+.netsec-lead-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+.netsec-lead-person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+  transition: background var(--motion-fast) var(--ease-out);
+}
+.netsec-lead-person:hover,
+.netsec-lead-person:focus-visible {
+  background: var(--surface-strong);
+}
+.netsec-lead-person:hover .netsec-lead-name { text-decoration: underline; }
+.netsec-lead-photo {
+  flex: 0 0 3.5rem;
+  width: 3.5rem;
+  height: 3.5rem;
   border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px hsl(220 30% 12% / 0.10);
+}
+.netsec-lead-initials {
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: var(--fs-lg);
   color: var(--accent);
   background: var(--surface-strong);
-  box-shadow: 0 0 0 1px hsl(220 30% 12% / 0.10);
 }
-/* Secondary affiliation line on the NetSec-leaders strip (e.g. the
-   person's EISS role), under their NetSec role + name. */
-.leadership-strip-dual {
+.netsec-lead-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: var(--lh-snug);
+}
+.netsec-lead-name {
+  font-weight: 600;
+  color: var(--text);
+}
+.netsec-lead-role {
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+.netsec-lead-eiss {
   font-size: var(--fs-xs);
-  color: var(--text-subtle);
+  color: var(--text-muted);
 }
 
 /* Country-flag strip. Compact horizontal row of every distinct

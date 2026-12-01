@@ -263,6 +263,7 @@ module.exports = function () {
     return {
       name: m.name || l.name,
       netsecRole: l.netsecRole,
+      group: l.group || "action",
       eissKind,
       eissRole: m.role || null,
       photo: m.photoOverride || m.photo || null,
