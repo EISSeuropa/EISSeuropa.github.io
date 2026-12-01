@@ -1,5 +1,5 @@
 // The "EISS at ten" blocks on /initiative (EN, FR, DE), taken from the A4
-// poster (src/assets/files/EISS-at-10-poster-A4.pdf, v2.0). Rendered by
+// poster (src/assets/files/EISS-at-10-poster-A4.pdf, v2.1). Rendered by
 // src/_includes/about-impact.njk. The Anthology paper count is not here:
 // the include reads it from paperIndex so it follows the corpus.
 //
@@ -23,7 +23,7 @@ module.exports = {
   // the label.
   policy: [
     { icon: "file-text", href: "/GlobalRisks.html", key: "globalRisks" },
-    { icon: "shield", href: "/JPW2019.html", key: "ndc" },
+    { icon: "shield", href: "/coercion.html", key: "coercion" },
     { icon: "users", href: "https://netsec-cost.eu/policy-workshop-2027.html", external: true, key: "workshops" },
   ],
   scientific: [
@@ -54,11 +54,11 @@ module.exports = {
       scientificHeading: "Scientific impact",
       items: {
         globalRisks: { title: "Global Risks to the EU", text: "EISS is a partner in this yearly expert survey, led by the EUI's Robert Schuman Centre with the EUISS and TEPSA, since 2025." },
-        ndc: { title: "NATO Defense College", text: "Joint policy workshops on alliances and the use of force, co-hosted by EISS since 2019." },
+        coercion: { title: "Coercive Statecraft", text: "A yearly symposium on the conditions for effective coercion, in cooperation with the EUI's Robert Schuman Centre." },
         workshops: { title: "Policy workshops", text: "NetSec brings researchers and policymakers together. Next: Seville, 28–29 April 2027." },
         anthology: { title: "papers", text: "in the European Security Studies Anthology." },
         prize: { title: "European Security Studies Prize", text: "For the best early-career paper, with the Journal of Strategic Studies." },
-        cost: { title: "EU COST funding", text: "For the NetSec network, over four years (2025–2029)." },
+        cost: { title: "EU COST funding (2025–2029)", text: "For the NetSec network, over four years." },
       },
       purposeHeading: "Our purpose",
       quote: "EISS aims to overcome this fragmentation by federating and consolidating a truly Europe-wide field of security studies.",
@@ -74,7 +74,7 @@ module.exports = {
         m2026: "Anthology launched",
         m2027: "Ten years: ESSC Belgrade",
       },
-      posterLink: "Download the A4 poster (PDF, 830 KB)",
+      posterLink: "Download the A4 poster (PDF, 1 MB)",
       newTab: "opens in a new tab",
     },
     fr: {
@@ -86,11 +86,11 @@ module.exports = {
       scientificHeading: "Impact scientifique",
       items: {
         globalRisks: { title: "Global Risks to the EU", text: "EISS est partenaire de cette enquête annuelle auprès d'experts, menée par le Centre Robert Schuman de l'IUE avec l'EUISS et la TEPSA, depuis 2025." },
-        ndc: { title: "Collège de défense de l'OTAN", text: "Des ateliers de politique publique sur les alliances et l'usage de la force, co-organisés par EISS depuis 2019." },
+        coercion: { title: "Coercive Statecraft", text: "Un symposium annuel sur les conditions d'une coercition efficace, en coopération avec le Centre Robert Schuman de l'IUE." },
         workshops: { title: "Ateliers de politique publique", text: "NetSec réunit chercheurs et décideurs publics. Prochain atelier : Séville, 28–29 avril 2027." },
         anthology: { title: "communications", text: "dans l'Anthologie des études de sécurité européennes." },
         prize: { title: "European Security Studies Prize", text: "Pour le meilleur article d'un chercheur en début de carrière, avec le Journal of Strategic Studies." },
-        cost: { title: "Financement européen COST", text: "Pour le réseau NetSec, sur quatre ans (2025–2029)." },
+        cost: { title: "Financement européen COST (2025–2029)", text: "Pour le réseau NetSec, sur quatre ans." },
       },
       purposeHeading: "Notre raison d'être",
       quote: "EISS aims to overcome this fragmentation by federating and consolidating a truly Europe-wide field of security studies.",
@@ -106,7 +106,7 @@ module.exports = {
         m2026: "Lancement de l'Anthologie",
         m2027: "Dix ans : ESSC Belgrade",
       },
-      posterLink: "Télécharger l'affiche A4 (PDF, 830 Ko)",
+      posterLink: "Télécharger l'affiche A4 (PDF, 1 Mo)",
       newTab: "s'ouvre dans un nouvel onglet",
     },
     de: {
@@ -118,11 +118,11 @@ module.exports = {
       scientificHeading: "Wissenschaftliche Wirkung",
       items: {
         globalRisks: { title: "Global Risks to the EU", text: "EISS ist Partner dieser jährlichen Expertenbefragung, geleitet vom Robert Schuman Centre des EUI mit dem EUISS und der TEPSA, seit 2025." },
-        ndc: { title: "NATO Defense College", text: "Gemeinsame Policy-Workshops zu Bündnissen und Gewaltanwendung, seit 2019 von EISS mitveranstaltet." },
+        coercion: { title: "Coercive Statecraft", text: "Ein jährliches Symposium zu den Bedingungen wirksamer Zwangsmaßnahmen, in Zusammenarbeit mit dem Robert Schuman Centre des EUI." },
         workshops: { title: "Policy-Workshops", text: "NetSec bringt Forschende und Entscheidungsträger zusammen. Nächster Workshop: Sevilla, 28.–29. April 2027." },
         anthology: { title: "Beiträge", text: "in der Anthologie der europäischen Sicherheitsstudien." },
         prize: { title: "European Security Studies Prize", text: "Für den besten Beitrag von Nachwuchsforschenden, mit dem Journal of Strategic Studies." },
-        cost: { title: "EU-Förderung durch COST", text: "Für das NetSec-Netzwerk, über vier Jahre (2025–2029)." },
+        cost: { title: "EU-Förderung durch COST (2025–2029)", text: "Für das NetSec-Netzwerk, über vier Jahre." },
       },
       purposeHeading: "Unser Ziel",
       quote: "EISS aims to overcome this fragmentation by federating and consolidating a truly Europe-wide field of security studies.",
@@ -138,7 +138,7 @@ module.exports = {
         m2026: "Start der Anthologie",
         m2027: "Zehn Jahre: ESSC Belgrad",
       },
-      posterLink: "A4-Poster herunterladen (PDF, 830 KB)",
+      posterLink: "A4-Poster herunterladen (PDF, 1 MB)",
       newTab: "öffnet in einem neuen Tab",
     },
   },

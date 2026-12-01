@@ -1,33 +1,43 @@
-{# EISS people who also hold a NetSec leadership role. The role titles
-   come from src/_data/netsec.js (English, shared); boardSorted.js joins
-   each to its board headshot + EISS affiliation kind. Labels localise
-   via the i18n `netsec` block. Rendered on /initiative (+ fr / de).
-   `boardSorted`, `i18n`, and `lang` are in scope from the page. #}
+{# EISS people who hold a NetSec leadership role, on /initiative (EN, FR,
+   DE). Roles and groups come from src/_data/netsec.js (English, shared).
+   boardSorted.js joins each to the board headshot and EISS role. Leaders
+   with no EISS entry count in the intro total and are not listed.
+   Labels localise via the i18n `netsec` block. Prefix: netsec-lead-*. #}
 {%- set _lang = lang or "en" -%}
 {%- set t = i18n[_lang] -%}
 {%- set _boardHref = "/board.html" if _lang == "en" else "/board." + _lang + ".html" -%}
-{%- if boardSorted.netsecLeaders.length %}
-<div style="margin-top: var(--space-5);">
-  <p class="eyebrow" style="margin-bottom: var(--space-2);">{{ t.netsec.leadEyebrow }}</p>
-  <p class="muted" style="font-size: var(--fs-sm); margin: 0 0 var(--space-3); max-width: 46rem;">
-    {{ t.netsec.leadIntro }}
-  </p>
-  <ul class="leadership-strip" aria-label="{{ t.netsec.leadEyebrow }}">
-    {%- for person in boardSorted.netsecLeaders %}
-    {%- set dual = "" -%}
-    {%- if person.eissKind == "support" %}{%- set dual = t.netsec.dualSupport -%}
-    {%- elif person.eissKind == "officer" %}{%- set dual = t.netsec.officerRoles[person.eissRole] or t.netsec.dualBoard -%}
-    {%- elif person.eissKind == "board" %}{%- set dual = t.netsec.dualBoard -%}{%- endif -%}
-    <li>
-      <a href="{{ _boardHref }}{% if person.slug %}#{{ person.slug }}{% endif %}">
-        {%- if person.photo %}<img src="{{ person.photo }}" alt="{{ person.name }}" loading="lazy">
-        {%- else %}<span class="leadership-strip-initials" aria-hidden="true">{{ person.initials }}</span>{%- endif %}
-        <span class="leadership-strip-role">{{ person.netsecRole }}</span>
-        <span class="leadership-strip-name">{{ person.name }}</span>
-        {%- if dual %}<span class="leadership-strip-dual">{{ dual }}</span>{%- endif %}
-      </a>
-    </li>
+{%- set _shown = boardSorted.netsecLeaders | selectattr("eissKind") | list -%}
+{%- if _shown.length %}
+<div class="netsec-lead">
+  <h3 class="netsec-lead-title">{{ t.netsec.leadEyebrow }}</h3>
+  <p class="netsec-lead-intro">{{ t.netsec.leadIntro | replace("{shown}", _shown.length) | replace("{total}", boardSorted.netsecLeaders.length) }}</p>
+  <div class="netsec-lead-groups">
+    {%- for group in [["action", t.netsec.groupAction], ["wg", t.netsec.groupWg]] %}
+    {%- set _people = [] -%}
+    {%- for p in _shown %}{% if p.group == group[0] %}{% set _people = (_people.push(p), _people) %}{% endif %}{% endfor -%}
+    {%- if _people.length %}
+    <div class="netsec-lead-group">
+      <h4 class="netsec-lead-group-title">{{ group[1] }}</h4>
+      <ul class="netsec-lead-list" role="list">
+        {%- for person in _people %}
+        {%- set dual = t.netsec.officerRoles[person.eissRole] -%}
+        {%- if not dual %}{%- set dual = t.netsec.dualSupport if person.eissKind == "support" else t.netsec.dualBoard -%}{%- endif %}
+        <li>
+          <a class="netsec-lead-person" href="{{ _boardHref }}{% if person.slug %}#{{ person.slug }}{% endif %}">
+            {%- if person.photo %}<img class="netsec-lead-photo" src="{{ person.photo }}" alt="" width="56" height="56" loading="lazy">
+            {%- else %}<span class="netsec-lead-photo netsec-lead-initials" aria-hidden="true">{{ person.initials }}</span>{%- endif %}
+            <span class="netsec-lead-text">
+              <span class="netsec-lead-name">{{ person.name }}</span>
+              <span class="netsec-lead-role" lang="en">{{ person.netsecRole }}</span>
+              <span class="netsec-lead-eiss">{{ dual }}</span>
+            </span>
+          </a>
+        </li>
+        {%- endfor %}
+      </ul>
+    </div>
+    {%- endif %}
     {%- endfor %}
-  </ul>
+  </div>
 </div>
 {%- endif %}
