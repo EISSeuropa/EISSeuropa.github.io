@@ -1,6 +1,357 @@
 [
   {
     "version": 1,
+    "start": "2026-11-01",
+    "end": "2026-12-01",
+    "commits": [
+      "93b009f2",
+      "0c1ee186"
+    ],
+    "directory": {
+      "from": 122,
+      "to": 142,
+      "joined": [
+        {
+          "name": "Mr Adán Bustamante",
+          "affiliation": "Tech Universidad",
+          "country": "Spain",
+          "url": "https://netsec-cost.eu/people/adan-bustamante.html"
+        },
+        {
+          "name": "Mr Ahmad B. Usman",
+          "affiliation": "Linköping University",
+          "country": "Sweden",
+          "url": "https://netsec-cost.eu/people/ahmad-b-usman.html"
+        },
+        {
+          "name": "Dr Alina Nychyk",
+          "affiliation": "Zurich University of Applied Sciences",
+          "country": "Switzerland",
+          "url": "https://netsec-cost.eu/people/alina-nychyk.html"
+        },
+        {
+          "name": "Dr André Silva de Carvalho",
+          "affiliation": "Université Paris 1 Panthéon-Sorbonne",
+          "country": "France",
+          "url": "https://netsec-cost.eu/people/andre-silva-de-carvalho.html"
+        },
+        {
+          "name": "Prof. Anna Danielsson",
+          "affiliation": "Swedish Defence University",
+          "country": "Sweden",
+          "url": "https://netsec-cost.eu/people/anna-danielsson.html"
+        },
+        {
+          "name": "Prof. Carmen Márquez Carrasco",
+          "affiliation": "Universidad de Sevilla",
+          "country": "Spain",
+          "url": "https://netsec-cost.eu/people/carmen-marquez-carrasco.html"
+        },
+        {
+          "name": "Dr Christopher Spearin",
+          "affiliation": "Canadian Forces College",
+          "country": "Canada",
+          "url": "https://netsec-cost.eu/people/christopher-spearin.html"
+        },
+        {
+          "name": "Dr Edoardo Corradi",
+          "affiliation": "University of Bologna",
+          "country": "Italy",
+          "url": "https://netsec-cost.eu/people/edoardo-corradi.html"
+        },
+        {
+          "name": "Mr Emmanouil Daskalakis",
+          "affiliation": "Hellenic Fire Service",
+          "country": "Greece",
+          "url": "https://netsec-cost.eu/people/daskalakis-emmanouil.html"
+        },
+        {
+          "name": "Mr Hussein Fawaz",
+          "affiliation": "University of Applied Sciences and Arts of Southern Switzerland (SUPSI)",
+          "country": "Switzerland",
+          "url": "https://netsec-cost.eu/people/hussein-fawaz.html"
+        },
+        {
+          "name": "Mr Ido Gadi Raz",
+          "affiliation": "Hebrew University of Jerusalem",
+          "country": "Israel",
+          "url": "https://netsec-cost.eu/people/ido-gadi-raz.html"
+        },
+        {
+          "name": "Dr Jukka Ruohonen",
+          "affiliation": "University of Southern Denmark",
+          "country": "Denmark",
+          "url": "https://netsec-cost.eu/people/jukka-ruohonen.html"
+        },
+        {
+          "name": "Prof. Kenan Hodžić",
+          "affiliation": "University of Sarajevo, Faculty of Criminal Justice and Security Studies",
+          "country": "Bosnia and Herzegovina",
+          "url": "https://netsec-cost.eu/people/kenan-hodzic.html"
+        },
+        {
+          "name": "Dr Laurențiu Pleşca",
+          "affiliation": "Romanian Centre for Russian Studies",
+          "country": "Romania",
+          "url": "https://netsec-cost.eu/people/laurentiu-plesca.html"
+        },
+        {
+          "name": "Dr Megghi Pengili",
+          "affiliation": "CeFLI-Rome / University of Leeds",
+          "country": "Italy",
+          "url": "https://netsec-cost.eu/people/megghi-pengili.html"
+        },
+        {
+          "name": "Mr Mehdi Yadir Goldfeil",
+          "affiliation": "Paris 1",
+          "country": "France",
+          "url": "https://netsec-cost.eu/people/mehdi-yadir-goldfeil.html"
+        },
+        {
+          "name": "Dr Mir Hassan",
+          "affiliation": "Mykolas Romeris University",
+          "country": "Lithuania",
+          "url": "https://netsec-cost.eu/people/mir-hassan.html"
+        },
+        {
+          "name": "Mr Mohamed El Yamine Atrouche",
+          "affiliation": "The British American Security Information Council (BASIC) / The Comprehensive Nuclear-Test-Ban Treaty Organization (CTBTO)",
+          "country": "United Kingdom",
+          "url": "https://netsec-cost.eu/people/mohamed-el-yamine-atrouche.html"
+        },
+        {
+          "name": "Prof. Monika Gabriela Bartoszewicz",
+          "affiliation": "UiT The Arctic University of Norway",
+          "country": "Norway",
+          "url": "https://netsec-cost.eu/people/monika-gabriela-bartoszewicz.html"
+        },
+        {
+          "name": "Ms Skender Jashari",
+          "affiliation": "",
+          "country": "Kosovo",
+          "url": "https://netsec-cost.eu/people/skender-jashari.html"
+        }
+      ],
+      "left": []
+    },
+    "coreGroup": [],
+    "committee": {
+      "from": 49,
+      "to": 50,
+      "joined": [
+        {
+          "name": "Mr Martin Haváček",
+          "country": "Czechia"
+        }
+      ],
+      "left": []
+    },
+    "groups": [
+      {
+        "number": 1,
+        "name": "Building the Network",
+        "from": 92,
+        "to": 91,
+        "lead": "Prof. Filip Ejdus",
+        "coLead": "Prof. Nikolaos Tzifakis",
+        "joined": [],
+        "left": [
+          {
+            "name": "Mr Theo Zacharis",
+            "country": "Greece"
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "name": "Transfer of Knowledge",
+        "from": 82,
+        "to": 82,
+        "lead": "Dr John N.T. Helferich",
+        "coLead": "Dr Eliza Gheorghe",
+        "joined": [],
+        "left": []
+      },
+      {
+        "number": 3,
+        "name": "Fostering the Next Generation of Scholars",
+        "from": 91,
+        "to": 91,
+        "lead": "Dr Chiara Ruffa",
+        "coLead": "Dr Silvia D'Amato",
+        "joined": [],
+        "left": []
+      },
+      {
+        "number": 4,
+        "name": "Inclusion, Representativeness & Ethics",
+        "from": 47,
+        "to": 47,
+        "lead": "Dr Revecca Pedi",
+        "coLead": null,
+        "joined": [],
+        "left": []
+      }
+    ],
+    "website": {
+      "merged": 164,
+      "features": 26,
+      "fixes": 16,
+      "data": 32,
+      "add": 23368,
+      "del": 11024,
+      "majorFeatures": [
+        {
+          "title": "feat(essc-2027): section bar, collapsible closed panels, key dates first",
+          "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2167",
+          "pr": 2167,
+          "add": 2060,
+          "del": 91
+        },
+        {
+          "title": "feat(events): add the WG2 Policy Workshop 2027 page and call (Seville)",
+          "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2148",
+          "pr": 2148,
+          "add": 1432,
+          "del": 23
+        },
+        {
+          "title": "feat(news): News item issue form with FR and DE machine translation",
+          "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2146",
+          "pr": 2146,
+          "add": 941,
+          "del": 1
+        },
+        {
+          "title": "feat(og): a social card for each event page (#2185)",
+          "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2190",
+          "pr": 2190,
+          "add": 604,
+          "del": 104
+        },
+        {
+          "title": "feat(directory): roll the members who joined in the last 30 days",
+          "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2100",
+          "pr": 2100,
+          "add": 536,
+          "del": 130
+        },
+        {
+          "title": "feat(social): weekly welcome to new Directory members, dry run (#2236)",
+          "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2238",
+          "pr": 2238,
+          "add": 550,
+          "del": 19
+        },
+        {
+          "title": "feat(og): event cards in French and German",
+          "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2194",
+          "pr": 2194,
+          "add": 364,
+          "del": 180
+        },
+        {
+          "title": "feat(news): a website summary, a LinkedIn post and a Bluesky post per item",
+          "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2219",
+          "pr": 2219,
+          "add": 437,
+          "del": 40
+        },
+        {
+          "title": "feat(social): image card with the new members' photos for the weekly welcome (#2237)",
+          "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2240",
+          "pr": 2240,
+          "add": 426,
+          "del": 15
+        },
+        {
+          "title": "feat(social): a manual check of the LinkedIn and Bluesky credentials",
+          "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2226",
+          "pr": 2226,
+          "add": 423,
+          "del": 0
+        }
+      ],
+      "notableFixes": [
+        {
+          "title": "fix(seo): complete and localise link-preview tags, cap description length (#2183)",
+          "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2187",
+          "pr": 2187,
+          "add": 332,
+          "del": 136
+        },
+        {
+          "title": "fix: keyword theme placement by recurring words, and map WG hubs from the bio",
+          "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2200",
+          "pr": 2200,
+          "add": 163,
+          "del": 71
+        },
+        {
+          "title": "fix(social): the credentials check renews an expired LinkedIn access token before calling it a failure",
+          "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2229",
+          "pr": 2229,
+          "add": 186,
+          "del": 24
+        },
+        {
+          "title": "fix(news): require the headline, cap headline and summary, explain each field",
+          "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2215",
+          "pr": 2215,
+          "add": 142,
+          "del": 44
+        },
+        {
+          "title": "fix(indico-sync): link ESSC 2027 to Indico event 25, and accept an unpublished programme",
+          "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2159",
+          "pr": 2159,
+          "add": 120,
+          "del": 29
+        },
+        {
+          "title": "fix(social): one channel failing does not block the other on news posts",
+          "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2222",
+          "pr": 2222,
+          "add": 126,
+          "del": 19
+        },
+        {
+          "title": "fix(link-check): keep \"HTTP <code>\" on the unverified retry",
+          "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2243",
+          "pr": 2243,
+          "add": 59,
+          "del": 0
+        },
+        {
+          "title": "fix(social): the credentials check blames the token, not the app, when LinkedIn cannot parse it",
+          "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2227",
+          "pr": 2227,
+          "add": 35,
+          "del": 3
+        }
+      ],
+      "contributors": [
+        {
+          "who": "EISS Tech Coordinator",
+          "commits": 150
+        },
+        {
+          "who": "Arthur L",
+          "commits": 8
+        },
+        {
+          "who": "dependabot[bot]",
+          "commits": 6
+        },
+        {
+          "who": "EISS",
+          "commits": 1
+        }
+      ]
+    }
+  },
+  {
+    "version": 1,
     "start": "2026-10-01",
     "end": "2026-11-01",
     "commits": [
