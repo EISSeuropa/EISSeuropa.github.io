@@ -853,7 +853,8 @@ function checkRedundantOverrides() {
 // The first post shipped without a lede and needed a follow-up PR (#2335).
 // This checks the agreed, mechanical rules only: a lede of three or four
 // sentences before the first subheading, an FR and a DE sibling for every
-// post, the same date and author in all three, and an author note. Length
+// post, and the same date and author in all three. authorNote is optional
+// (the templates print it only when set), so it is not checked. Length
 // ("about 1,500 words") only warns, since "about" is not a bound. The human
 // checks (copy-editing, fact-checking, approvals, the news item) are the
 // Belvedere post issue form's checklist.
@@ -892,7 +893,6 @@ function checkBelvederePosts() {
       for (const k of ["date", "author"]) {
         if (p.fm[k] !== post.fm[k]) problems.push(`Belvedere: ${f} ${k} "${p.fm[k] ?? ""}" differs from ${en} ("${post.fm[k] ?? ""}").`);
       }
-      if (!p.fm.authorNote) problems.push(`Belvedere: ${f} has no authorNote.`);
       if ((post.fm.date ?? "") < LEDE_RULE_FROM) continue;
       const beforeHeading = p.body.split(/^#{2,}\s/m)[0];
       const lede = beforeHeading.match(/<p class="lead">([\s\S]*?)<\/p>/);

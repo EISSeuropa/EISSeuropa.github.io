@@ -8,7 +8,7 @@
 #     [object Object]) in the built _site/ (looks interactive but does
 #     nothing, or a template read a missing/wrong-typed value — issue #478)
 #   - a Belvedere post without its lede, its FR or DE version, or a
-#     matching date, author and author note across the three
+#     matching date and author across the three
 # Also runs check-board-flags.mjs to require mappings for supplied board
 # countries and the matching SVGs in source and build output (#1836).
 #
