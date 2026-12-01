@@ -11,7 +11,7 @@ body:
 
         This issue is public. Do not paste draft text, contact details or reviewers' comments here: they stay in the Google Doc.
 
-        The build checks the lede, the French and German files, and that date, author and author note match across the three. The boxes below are the checks it cannot make.
+        The build checks the lede, the French and German files, and that date and author match across the three. The boxes below are the checks it cannot make. A box marked (proposed) follows a rule the guidelines still mark as proposed.
   - type: input
     id: post
     attributes:
@@ -26,17 +26,17 @@ body:
       options:
         - label: Checked against the editorial guidelines by the editor
         - label: About 1,500 words
-        - label: Copy-edited (British English in the English version, acronyms spelled out on first use)
-        - label: Fact-checked. Every figure, quotation and claim that is not common knowledge links to its source, and each link opens and says what the post claims
-        - label: Images, if any, are ones EISS may use, with credit and alternative text
+        - label: (proposed) Copy-edited (British English in the English version, acronyms spelled out on first use)
+        - label: (proposed) Fact-checked. Every figure, quotation and claim that is not common knowledge links to its source, and each link opens and says what the post claims
+        - label: Images, if any, have alternative text, and (proposed) are ones EISS may use, with credit
   - type: checkboxes
     id: approvals
     attributes:
       label: Approvals
       options:
-        - label: The author approved the final English version
-        - label: French and German versions done, and the author approved those in languages they read
-        - label: The editor approved the post for publication
+        - label: (proposed) The author approved the final English version
+        - label: French and German versions done, and (proposed) the author approved those in languages they read
+        - label: (proposed) The editor approved the post for publication
   - type: checkboxes
     id: publication
     attributes:
