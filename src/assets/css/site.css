@@ -11044,6 +11044,14 @@ html.atlas-welcome .atlas-welcome[hidden] { display: flex; }
   font-size: var(--fs-sm);
 }
 
+/* The author's People card, reused from /board, under the post. */
+.blog-author {
+  max-width: var(--prose-max);
+  margin: var(--space-8) auto 0;
+}
+
+.blog-author .person { max-width: 18rem; }
+
 .blog-back {
   max-width: var(--prose-max);
   margin: var(--space-8) auto 0;
