@@ -9,6 +9,12 @@
  * post opens with a lede of three or four sentences, before the first
  * subheading, written as <p class="lead">…</p>.
  *
+ * scripts/check-build-sanity.mjs (checkBelvederePosts) fails a pull request
+ * whose post lacks that lede, an FR or DE version, or a matching date,
+ * author and authorNote across the three. The checks a script cannot make
+ * (copy-editing, fact-checking, approvals, the news item) are the
+ * "Belvedere post" issue form, which the publishing pull request closes.
+ *
  * A post's front matter carries only:
  *
  *   title       the headline
