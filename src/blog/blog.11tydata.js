@@ -2,8 +2,14 @@
  * Directory data for the blog (#1259).
  *
  * Everything a post needs beyond its own words lives here, so publishing is
- * one Markdown file in this directory and no other edit. A post's front
- * matter carries only:
+ * one Markdown file in this directory and no other edit.
+ *
+ * Before a post is published, check it against "Belvedere editorial
+ * guidelines" in the EISS Team shared drive. Among its agreed rules: every
+ * post opens with a lede of three or four sentences, before the first
+ * subheading, written as <p class="lead">…</p>.
+ *
+ * A post's front matter carries only:
  *
  *   title       the headline
  *   date        YYYY-MM-DD, the publication date. Atom reads this rather
