@@ -3928,39 +3928,6 @@ a[href^="http"]:not([class]) {
   height: auto;
 }
 
-/* /initiative hero brand banner — small full lockup (constellation +
-   EiSS + tagline) above the eyebrow as a tasteful brand cue, NOT a
-   poster. Width is set directly on the SVG (rather than on the
-   wrapper via max-width) because an SVG with only a viewBox + CSS
-   `width: 100%` on a no-defined-width block parent renders at the
-   parent's full width — the wrapper's max-width didn't bite, so
-   pin the width on the SVG itself. `max-width: 100%` keeps it
-   from overflowing narrow viewports. color: brand blue pins the
-   wordmark across light + dark modes; the constellation paths keep
-   their literal #73caff regardless. */
-.initiative-hero-brand {
-  display: block;
-  margin: 0 0 var(--space-5);
-  color: #007bc6;
-  line-height: 0;
-}
-
-.initiative-hero-brand svg {
-  display: block;
-  width: 14rem;
-  max-width: 100%;
-  height: auto;
-}
-
-@media (max-width: 600px) {
-  .initiative-hero-brand {
-    margin-bottom: var(--space-4);
-  }
-  .initiative-hero-brand svg {
-    width: 10rem;
-  }
-}
-
 .page-header .eyebrow {
   display: inline-block;
   font-size: var(--fs-xs);
@@ -8290,42 +8257,35 @@ a.open-panel-link:focus-visible {
 
 /* ---------- /initiative — "EISS at ten" (about-*) -------------------
    From the A4 poster (aboutImpact.js, about-hero-*.njk, about-impact.njk):
-   the "10 years" mark beside the lockup, the hero photo, two impact
+   the anniversary lockup, the hero photo, two impact
    columns, and a brand-blue band with the purpose quote and the
    milestone timeline. The band keeps its own fixed blue and white text
    in both themes. */
 .about-hero-brand {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-4);
   margin-bottom: var(--space-5);
 }
 
-.about-hero-brand .initiative-hero-brand {
-  margin: 0;
+/* The anniversary lockup. color: brand blue pins the lettering across
+   light and dark modes, the constellation keeps --brand-network. */
+.about-hero-lockup {
+  color: #007bc6;
+  line-height: 0;
 }
 
-.about-hero-badge {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  margin: 0;
-  padding-left: var(--space-4);
-  border-left: 2px solid var(--border);
-  color: var(--accent);
-  line-height: 1;
+.about-hero-lockup svg {
+  display: block;
+  width: 24rem;
+  max-width: 100%;
+  height: auto;
 }
 
-.about-hero-badge-num {
-  font-size: var(--fs-2xl);
-  font-weight: 800;
-}
-
-.about-hero-badge-years {
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--text-muted);
+@media (max-width: 600px) {
+  .about-hero-brand {
+    margin-bottom: var(--space-4);
+  }
+  .about-hero-lockup svg {
+    width: 17rem;
+  }
 }
 
 .about-hero-photo {
