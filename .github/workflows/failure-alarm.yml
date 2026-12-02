@@ -50,6 +50,7 @@ on:
       - Check the LinkedIn and Bluesky credentials
       - Merge a data PR on the publish label
       - Preview the social posts of a news PR
+      - Open the Belvedere publishing PR
     types: [completed]
 
 permissions:
