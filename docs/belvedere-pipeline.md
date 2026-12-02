@@ -36,7 +36,7 @@ The body...
 - Links stay links. Images are not moved yet: a Doc with images stops the run, and the images go on the branch by hand, as `src/blog/blog.11tydata.js` describes.
 - A Doc that does not follow the layout stops the run with a line saying what to change, in the run summary that the failure alarm issue links to. Fix the Doc and run the workflow by hand with the post's title, or wait for the next weekday.
 
-To add to "Belvedere editorial guidelines" in the EISS Team drive.
+The same layout is in "Belvedere editorial guidelines" (EISS Team drive), under "Layout of the draft".
 
 ## The image and the news item
 
@@ -102,7 +102,5 @@ Settings > Secrets and variables > Actions, in this repository:
 1. Run the workflow by hand with the title blank. With no row at Ready, it ends with "No Ready post is due a pull request today", which shows that the Google sign-in and the tracker read work. A 403 means step 2 is missing. An error in the sign-in step means a variable from step 1 is wrong.
 2. With a post at Ready and its Doc in the layout above, run it by hand with the post's title. Check the pull request it opens. Close it and delete its branch if it is not ready, or keep it.
 3. Set the variable `BELVEDERE_PIPELINE_ENABLED` to `true`.
-
-When it is on, take the Publication checkboxes the pipeline now does (news item, tracker set to Published) out of the Belvedere post issue form.
 
 How EISS operates it and who holds the Google Cloud project: the DevOps handbook (EISS Restricted > DevOps).

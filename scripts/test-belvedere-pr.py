@@ -71,6 +71,12 @@ def test_parse_doc_reads_keys_lede_and_body():
     assert d["body"].startswith("## Dependency on Starlink") and "## Legislation" in d["body"]
 
 
+def test_parse_doc_strips_bold_from_headings():
+    body = bp.parse_doc(DOC.replace("## Dependency on Starlink\n", "## **Dependency on Starlink**\n"))["body"]
+    assert body.startswith("## Dependency on Starlink\n"), body[:60]
+    assert "**bold** inside" in bp.parse_doc(DOC + "\nSome **bold** inside.\n")["body"]
+
+
 def test_parse_doc_says_what_to_fix():
     for doc, words in [
         ("Text first\n", "title"),
