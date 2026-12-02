@@ -187,8 +187,8 @@ def already_done(slug: str) -> bool:
 # --- The Doc ---------------------------------------------------------------
 
 def export_doc(doc_id: str, token: str) -> str:
-    return _get(f"https://www.googleapis.com/drive/v3/files/{doc_id}/export?mimeType=text%2Fmarkdown"
-                "&supportsAllDrives=true", token, raw=True)
+    return _get(f"https://www.googleapis.com/drive/v3/files/{doc_id}/export?mimeType=text%2Fmarkdown",
+                token, raw=True)
 
 
 KEYS = {"author": "author", "author note": "authorNote", "summary": "summary"}
