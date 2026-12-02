@@ -88,7 +88,7 @@ authoritative list is the Triggers page of each project.
 | EISS Indico dates to calendar | `syncIndicoDates` | Daily | Daily |
 | EISS release notes email | `sendReleaseNotes` | Daily | Daily |
 | NetSec Directory export | `exportDirectory` | Daily | Daily |
-| Belvedere reminders | `sendBelvedereReminders` | Daily (from setup, #2340) | Daily |
+| Belvedere reminders | `sendBelvedereReminders` | Daily (#2340) | Daily |
 
 ## Emails to people from Apps Script
 
