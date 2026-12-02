@@ -11,7 +11,8 @@
 # A branch that already exists is left alone, so edits on it are kept. One
 # post a run. docs/belvedere-pipeline.md has the Doc layout and the set-up.
 #
-# Off until the repository variable BELVEDERE_PIPELINE_ENABLED is `true`.
+# The weekday run is off until the repository variable
+# BELVEDERE_PIPELINE_ENABLED is `true`. A run by hand always goes.
 # It needs:
 #   variables  BELVEDERE_TRACKER (the tracker's Sheet ID), ANTHROPIC_MODEL,
 #              GCP_WIF_PROVIDER and GCP_SERVICE_ACCOUNT (Workload Identity
@@ -47,7 +48,8 @@ concurrency:
 jobs:
   prepare:
     name: Prepare the post and open the PR
-    if: vars.BELVEDERE_PIPELINE_ENABLED == 'true'
+    # By hand it runs even while off, for the test run before turning it on.
+    if: vars.BELVEDERE_PIPELINE_ENABLED == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository

@@ -46,13 +46,62 @@ The news item's summary is "New post on Belvedere by <author>. <summary>", or th
 
 ## Set-up (once, by the maintainer)
 
-The workflow is off until the repository variable `BELVEDERE_PIPELINE_ENABLED` is `true`. Before that:
+The weekday run is off until the repository variable `BELVEDERE_PIPELINE_ENABLED` is `true`. A run by hand (Actions > Open the Belvedere publishing PR > Run workflow) always goes, for testing.
 
-1. Google access, read only, without a stored key: in a Google Cloud project, create a service account, give it Viewer access to the Belvedere tracker and to the Belvedere pipeline folder in the EISS Team drive, turn on the Sheets and Drive APIs, and create a Workload Identity Federation pool and provider for GitHub Actions restricted to `EISSeuropa/EISSeuropa.github.io`. Set the variables `GCP_WIF_PROVIDER` (the provider's full name) and `GCP_SERVICE_ACCOUNT` (its address).
-2. The variable `BELVEDERE_TRACKER`: the tracker's Sheet ID.
-3. The secret `ANTHROPIC_API_KEY` and the variable `ANTHROPIC_MODEL` (the Claude model for the translations), as on netsec.github.io.
-4. `AUTOPR_TOKEN` and `NEWS_APPROVERS`, already set for the news PRs.
-5. Run the workflow by hand with a Ready row's title, check the pull request, then set `BELVEDERE_PIPELINE_ENABLED`.
+### 1. Google access, read only, without a stored key
+
+GitHub Actions proves who it is to Google with a short-lived token (Workload Identity Federation). Google lets only this repository's `master` branch act as one service account, and that account can only read what is shared with it. Run these in Cloud Shell (console.cloud.google.com, the terminal icon) or with `gcloud` on a Mac, signed in as an EISS Google Cloud administrator.
+
+```bash
+PROJECT=eiss-belvedere            # an existing EISS project, or a new one
+gcloud projects create "$PROJECT" --organization="$(gcloud organizations list --format='value(name.segment())' --limit=1)"   # skip if it exists
+gcloud config set project "$PROJECT"
+NUMBER=$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')
+
+gcloud services enable iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com sheets.googleapis.com drive.googleapis.com
+
+gcloud iam service-accounts create belvedere-pipeline --display-name="Belvedere publishing pipeline"
+SA="belvedere-pipeline@$PROJECT.iam.gserviceaccount.com"
+
+gcloud iam workload-identity-pools create github --location=global --display-name="GitHub Actions"
+gcloud iam workload-identity-pools providers create-oidc eiss-site --location=global --workload-identity-pool=github \
+  --display-name="EISSeuropa.github.io" \
+  --issuer-uri="https://token.actions.githubusercontent.com" \
+  --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.ref=assertion.ref" \
+  --attribute-condition="assertion.repository=='EISSeuropa/EISSeuropa.github.io' && assertion.ref=='refs/heads/master'"
+
+gcloud iam service-accounts add-iam-policy-binding "$SA" --role=roles/iam.workloadIdentityUser \
+  --member="principalSet://iam.googleapis.com/projects/$NUMBER/locations/global/workloadIdentityPools/github/attribute.repository/EISSeuropa/EISSeuropa.github.io"
+
+echo "GCP_WIF_PROVIDER=projects/$NUMBER/locations/global/workloadIdentityPools/github/providers/eiss-site"
+echo "GCP_SERVICE_ACCOUNT=$SA"
+```
+
+No billing account is needed. The project holds no key: there is nothing to rotate or to put in the password manager.
+
+### 2. Share the tracker and the folder with the service account
+
+In Drive, share the Belvedere tracker and the Belvedere pipeline folder with the service account's address, as Viewer, with "Notify people" unticked. The account is outside eiss-europa.com, so Drive refuses the share when the EISS Team shared drive allows members only. Then, in the shared drive's settings, allow people outside EISS to access files, or ask the Workspace administrator (admin.google.com > Apps > Google Workspace > Drive and Docs > Sharing settings) to allow sharing with this one address.
+
+### 3. GitHub settings
+
+Settings > Secrets and variables > Actions, in this repository:
+
+| Name | Kind | Value |
+|---|---|---|
+| `GCP_WIF_PROVIDER` | Variable | The first line printed in step 1 |
+| `GCP_SERVICE_ACCOUNT` | Variable | The second line printed in step 1 |
+| `BELVEDERE_TRACKER` | Variable | The tracker's Sheet ID, from its address between `/d/` and `/edit` |
+| `ANTHROPIC_API_KEY` | Secret | An API key from the EISS Claude Console organisation, kept in the password manager |
+| `ANTHROPIC_MODEL` | Variable | The Claude model for the translations, as on netsec.github.io |
+
+`AUTOPR_TOKEN` and `NEWS_APPROVERS` are already set for the news PRs.
+
+### 4. Test, then turn on
+
+1. Run the workflow by hand with the title blank. With no row at Ready, it ends with "No Ready post is due a pull request today", which shows that the Google sign-in and the tracker read work. A 403 means step 2 is missing. An error in the sign-in step means a variable from step 1 is wrong.
+2. With a post at Ready and its Doc in the layout above, run it by hand with the post's title. Check the pull request it opens. Close it and delete its branch if it is not ready, or keep it.
+3. Set the variable `BELVEDERE_PIPELINE_ENABLED` to `true`.
 
 When it is on, take the Publication checkboxes the pipeline now does (news item, tracker set to Published) out of the Belvedere post issue form.
 
