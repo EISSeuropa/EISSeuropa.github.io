@@ -98,5 +98,20 @@
       ]
     },
     "image": "/assets/images/news/2026-12-02-europe-s-starlink-problem-what-ukraine-shows-us-about-new-sp.jpg"
+  },
+  {
+    "date": "2027-01-05",
+    "type": "paper",
+    "title": "Belvedere pipeline test: a dry run",
+    "url": "https://eiss-europa.com/blog/belvedere-pipeline-test.html",
+    "excerpt": "New post on Belvedere by EISS test. A test post to check the Belvedere publishing pipeline. It is never merged.",
+    "image": "/assets/images/news/2027-01-05-belvedere-pipeline-test.jpg",
+    "imageAlt": "Belvedere post card: Belvedere pipeline test: a dry run. A test post to check the Belvedere publishing pipeline. EISS test, 5 January 2027.",
+    "social": {
+      "linkedin": "New on Belvedere: Belvedere pipeline test: a dry run, by EISS test.\n\nThis is the lede of a test post. It checks that the pipeline reads a Google Doc, translates it and opens a pull request. Nothing here will be published. The pull request is closed after review.\n\nRead it in English, French or German.\n\n#EISS #EISS10 #Belvedere",
+      "networks": [
+        "linkedin"
+      ]
+    }
   }
 ]
