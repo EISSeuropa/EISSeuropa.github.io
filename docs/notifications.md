@@ -94,8 +94,8 @@ authoritative list is the Triggers page of each project.
 | Project | Email | Sent to | IT alert on failure (admin@) | Day-to-day notice (arthur.laudrain@) |
 |---|---|---|---|---|
 | EISS On/off-boarding | Leaver email (`reminder_`, from `offboardDue`), 7 days before the End date, every role (#2324) | The leaver's EISS and personal addresses, cc admin@ and management@ | `alert_` "Leaver email not sent", and Error in Reminder sent, which the status line counts | Replies to the email (`replyTo`), and the leaver checklist (`checklist_`) for every role but Volunteer, whose own failure sends "Leaver checklist not sent" |
-| Belvedere reminders | Reminder on a post's Due date, then every 7 days while the row is unchanged (#2340) | The owner of the next action in the Belvedere tracker, cc the editor from the second reminder, replies to the editor | A failed run reaches admin@ through the trigger failure notification. A failed send or directory lookup counts as a problem on the status web app and is retried next run | Rows it cannot handle (owner not found, no owner, Due not a date), once per problem, and the dry-run previews |
-| Belvedere reminders | Published notice, once per post (#2340) | The post's authors and the editor | As above | A Published row with no Published URL or no author found, once |
+| Belvedere reminders | Reminder on a post's Due date, then every 7 days while the row is unchanged (#2340) | The owner of the next action in the Belvedere tracker, greeted by first name, cc the editor, replies to the editor | A failed run reaches admin@ through the trigger failure notification. A failed send or directory lookup counts as a problem on the status web app and is retried next run | Rows it cannot handle (owner not found, no owner, Due not a date), once per problem, and the dry-run previews |
+| Belvedere reminders | Published notice, once per post (#2340) | The post's authors, greeted by first name, cc management@ and staff@ (the editor through staff@). With no author found, management@ and staff@ only | As above | A Published row with no Published URL or no author found, once |
 
 ## Known gaps, to close in `workspace-ops`
 
