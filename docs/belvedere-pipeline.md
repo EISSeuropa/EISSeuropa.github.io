@@ -36,7 +36,7 @@ The body...
 - Links stay links. Images are not moved yet: a Doc with images stops the run, and the images go on the branch by hand, as `src/blog/blog.11tydata.js` describes.
 - A Doc that does not follow the layout stops the run with a line saying what to change, in the run summary that the failure alarm issue links to. Fix the Doc and run the workflow by hand with the post's title, or wait for the next weekday.
 
-To add to "Belvedere editorial guidelines" in the EISS Team drive.
+The same layout is in "Belvedere editorial guidelines" (EISS Team drive), under "Layout of the draft".
 
 ## The image and the news item
 
