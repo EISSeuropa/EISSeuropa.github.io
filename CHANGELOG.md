@@ -128,6 +128,7 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ### Changed
 
+- A Belvedere post or a news item can be scheduled. One dated after the day it is merged stays off the site, the feeds and LinkedIn and Bluesky until that date, then goes out that morning (#2349). eiss-europa.com/blog/index.json lists the published posts.
 - The Belvedere post "Europe's Starlink problem: what Ukraine shows us about New Space" opens with a four-sentence lede, in English, French and German. The French and German ledes are machine translations.
 - The Initiative page (EN, FR, DE) shows the EISS 10th-anniversary logo (the EISS lockup with "10 years, 2017–2027") at the top, in place of the EISS logo and the separate "10 years" mark. Screen readers hear "10 years, 2017–2027" in the page language.
 - The Initiative page (EN, FR, DE) groups the EISS people leading NetSec into Action leadership and Working groups, each a list with a photo, name, NetSec role and EISS role, following the current leadership on netsec-cost.eu. The intro counts how many of NetSec's leaders are on the EISS board or support team, and the NetSec figures read 50 Management Committee members in 31 countries. In the policy impact column, the Coercive Statecraft Programme replaces the NATO Defense College workshops, and the COST funding card gives the years 2025–2029 in its title. The A4 poster (v2.1) carries the same two changes. The French and German labels and card text are machine translations.

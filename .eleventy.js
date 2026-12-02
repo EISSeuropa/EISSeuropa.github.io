@@ -118,9 +118,12 @@ module.exports = function (eleventyConfig) {
     return loc === "fr-FR" ? out.replace(/(^|– )1 /g, "$11er ") : out;
   });
 
-  // Blog posts in one language (#1740). A post without `lang` is English.
+  // Blog posts in one language (#1740), released by the day of the build
+  // (#2349). A post without `lang` is English. A post dated later has no
+  // page yet (blog.11tydata.js) and is left out of every list and the feed.
+  const releaseDay = require("./src/_data/releaseDay.js");
   eleventyConfig.addFilter("byLang", (items, lang) =>
-    (items || []).filter((i) => (i.data.lang || "en") === lang));
+    (items || []).filter((i) => (i.data.lang || "en") === lang && i.date.toISOString().slice(0, 10) <= releaseDay));
 
   eleventyConfig.addFilter("bust", (url) => {
     try {

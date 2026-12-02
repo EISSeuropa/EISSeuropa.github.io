@@ -19,6 +19,10 @@ Source: src/_data/news.json, the one record the News item form writes
   {"networks": ["linkedin"]} post on these networks only (the form's "Post
                              on" boxes). Absent: every configured network.
 
+An item dated after today waits for that day. social-post.yml also runs on
+weekday mornings, so a news item merged ahead of its date goes out on the
+morning of its date (#2349).
+
 A ledger (data/social-posted.json) records the key of every item posted, so
 re-runs publish nothing. The key is news::<date>::<slug>, with the slug built
 as src/_data/news.js builds it. Editing a posted item's title or date makes
@@ -239,13 +243,22 @@ def post_link(item: dict) -> str:
     return url if "://" in url else SITE + url
 
 
-def read_news() -> list[Post]:
+def read_news(today: dt.date | None = None) -> list[Post]:
+    """The news items to post. An item dated after `today` (UTC) waits for
+    its day (#2349), when the weekday run posts it. SHOW_FUTURE=1 includes
+    it, for the dry-run preview on a news PR only (main() drops it for any
+    other mode)."""
     if not NEWS_JSON.exists():
         return []
+    today = today or dt.datetime.now(dt.timezone.utc).date()
+    if os.environ.get("SHOW_FUTURE"):
+        today = dt.date.max
     data = json.loads(NEWS_JSON.read_text(encoding="utf-8"))
     posts = []
     for it in data if isinstance(data, list) else []:
         if not (it.get("date") and it.get("title")):
+            continue
+        if str(it["date"]) > today.isoformat():
             continue
         social = _social(it)
         if social.get("skip"):
@@ -1095,6 +1108,9 @@ def main() -> int:
         except ValueError:
             ap.error(f"--since must be a date as YYYY-MM-DD, not {args.since!r}")
 
+    # A post dated later is previewed, never posted, seeded or counted early.
+    if args.live or args.seed or args.count:
+        os.environ.pop("SHOW_FUTURE", None)
     ledger = load_ledger()
     posts = pending(ledger, args.kind, args.since)
 
@@ -1116,8 +1132,12 @@ def main() -> int:
     if not live:
         print(f"DRY RUN: {len(posts)} post(s) pending.\n")
         posted = set(ledger.get("posted", []))
+        today = dt.datetime.now(dt.timezone.utc).date().isoformat()
         for p in posts:
             print(f"* {p.title}  (key: {p.key})")
+            day = p.key.split("::")[1] if p.key.startswith("news::") else ""
+            if day > today:
+                print(f"  Dated {day}: posted on the weekday morning run of that day, not at the merge.\n")
             if not p.own_image:
                 what = f"No {p.key.split('::')[0]} card" if p.texts else "NO PHOTO"
                 print(f"  {what}: the posts use the standard EISS picture.\n")

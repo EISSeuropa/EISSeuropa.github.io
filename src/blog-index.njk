@@ -1,0 +1,21 @@
+---
+permalink: /blog/index.json
+eleventyExcludeFromCollections: true
+---
+{#- The published Belvedere posts, for the Belvedere reminders script in
+    EISSeuropa/workspace-ops (#2349), which sets a tracker row to Published
+    when its post appears here. English posts only, released ones only
+    (byLang). `draft` is the Google Doc ID from the post's front matter,
+    the key the script matches a tracker row on. A post without it is
+    matched on its title. -#}
+{%- set out = [] -%}
+{%- for post in collections.blog | byLang("en") -%}
+  {%- set _ = out.push({
+    title: post.data.title,
+    url: site.url + post.url,
+    date: post.date.toISOString().slice(0, 10),
+    author: post.data.author,
+    draft: post.data.draft or null
+  }) -%}
+{%- endfor -%}
+{{ { posts: out } | dump(2) | safe }}

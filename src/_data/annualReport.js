@@ -14,7 +14,7 @@ const conferences = require("./conferences.js");
 const programmes = require("./archiveProgrammes.js");
 const ledger = require("./corpusLedger.json");
 const audits = require("./audits.json");
-const news = require("./news.json");
+const news = require("./news.json").filter((n) => n.date <= require("./releaseDay.js"));
 const cohorts = require("./cohorts.json");
 const nameKey = require("./nameKey.js");
 const prizeLaureates = require("./prizeLaureates.js")();

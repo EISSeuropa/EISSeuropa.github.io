@@ -864,6 +864,9 @@ function checkRedundantOverrides() {
 const BLOG_DIR = join("src", "blog");
 const LEDE_RULE_FROM = "2026-12-01"; // agreed that day; earlier posts are exempt
 const BLOG_WORDS = [1200, 1800];
+// A post and its news item are released together on the post's date (#2349).
+// The Starlink post (1 December 2026) and its item (2 December) came before.
+const SAME_DAY_FROM = "2027-01-01";
 function readPost(file) {
   const src = readFileSync(join(BLOG_DIR, file), "utf8");
   const m = src.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
@@ -878,6 +881,7 @@ function readPost(file) {
 function checkBelvederePosts() {
   if (!existsSync(BLOG_DIR)) return;
   const files = readdirSync(BLOG_DIR).filter((f) => f.endsWith(".md"));
+  const news = JSON.parse(readFileSync(join("src", "_data", "news.json"), "utf8"));
   for (const en of files.filter((f) => !/\.(fr|de)\.md$/.test(f))) {
     const slug = en.replace(/\.md$/, "");
     const post = readPost(en);
@@ -902,6 +906,11 @@ function checkBelvederePosts() {
       }
       const n = (lede[1].trim().match(/[.!?…][»”"')]*(\s|$)/g) ?? []).length;
       if (n < 3 || n > 4) problems.push(`Belvedere: ${f} lede has ${n} sentence(s). The guidelines ask for three or four.`);
+    }
+    if ((post.fm.date ?? "") >= SAME_DAY_FROM) {
+      for (const it of news.filter((n) => String(n.url || "").endsWith(`/blog/${slug}.html`))) {
+        if (it.date !== post.fm.date) problems.push(`Belvedere: the news item "${it.title}" is dated ${it.date}, and ${en} ${post.fm.date}. They are released together, so give both the same date.`);
+      }
     }
     if ((post.fm.date ?? "") >= LEDE_RULE_FROM) {
       const words = post.body.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;

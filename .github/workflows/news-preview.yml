@@ -57,13 +57,13 @@ jobs:
             echo "### LinkedIn and Bluesky preview"
             echo ""
             if [ "$ENABLED" = "true" ]; then
-              echo "Merging this PR posts these straight away, as shown."
+              echo "Merging this PR posts these straight away, as shown. An item dated later is posted on the morning of its date."
             else
               echo "\`SOCIAL_ENABLED\` is not \`true\`, so nothing is posted after the merge."
             fi
             echo ""
             echo '```'
-            python3 scripts/social-post.py --dry-run
+            SHOW_FUTURE=1 python3 scripts/social-post.py --dry-run
             echo '```'
           } > /tmp/news-preview.md
           id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
