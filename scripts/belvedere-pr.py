@@ -233,7 +233,8 @@ def parse_doc(md: str) -> dict:
     if len(parts) < 2:
         raise Stop("The Doc has no subheading after the lede (Heading 2).")
     out["lede"] = lede
-    out["body"] = parts[1].strip()
+    # The Doc export can mark a whole heading bold: "## **Heading**" (#2357).
+    out["body"] = re.sub(r"^(#{2,}\s+)(\*\*|__)(.+?)\2\s*$", r"\1\3", parts[1].strip(), flags=re.M)
     return out
 
 

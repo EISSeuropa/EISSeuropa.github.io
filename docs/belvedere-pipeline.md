@@ -103,6 +103,4 @@ Settings > Secrets and variables > Actions, in this repository:
 2. With a post at Ready and its Doc in the layout above, run it by hand with the post's title. Check the pull request it opens. Close it and delete its branch if it is not ready, or keep it.
 3. Set the variable `BELVEDERE_PIPELINE_ENABLED` to `true`.
 
-When it is on, take the Publication checkboxes the pipeline now does (news item, tracker set to Published) out of the Belvedere post issue form.
-
 How EISS operates it and who holds the Google Cloud project: the DevOps handbook (EISS Restricted > DevOps).
