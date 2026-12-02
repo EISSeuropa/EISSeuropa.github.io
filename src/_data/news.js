@@ -31,7 +31,9 @@
  * items.
  */
 
-const raw = require("./news.json");
+const releaseDay = require("./releaseDay.js");
+// An item dated after the day of the build waits for that day (#2349).
+const raw = require("./news.json").filter((it) => it && it.date <= releaseDay);
 
 const RECENT_MONTHS = 18;
 const HOMEPAGE_MAX = 5;

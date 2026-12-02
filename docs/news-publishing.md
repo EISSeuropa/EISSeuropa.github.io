@@ -302,6 +302,18 @@ The pipeline is a port of NetSec's (`EISSeuropa/netsec.github.io`,
    up. Deleting a network's secrets skips that network instead: the item is
    then recorded as posted, and that network never gets it.
 
+### An item dated later (#2349)
+
+An item whose `date` is after the day of its merge is scheduled. Until that
+date it is on no page and in no feed (`src/_data/releaseDay.js`), and
+`social-post.py` leaves it out. On its date the daily deploy (04:15 UTC)
+shows it, and the weekday morning run of `social-post.yml` (07:41 UTC)
+posts it. A date on a Saturday or a Sunday waits for the Monday run. The
+preview comment on the news PR shows it with its date. Blog posts follow the
+same rule, and a Belvedere post's news item takes the post's date (checked
+by Build sanity from 2027). To see a scheduled item or post on a local
+build: `SHOW_FUTURE=1 npm run serve`.
+
 ### What each item can say
 
 The optional `social` field of a news item:

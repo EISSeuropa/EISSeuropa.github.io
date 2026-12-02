@@ -20,12 +20,18 @@
  *   title       the headline
  *   date        YYYY-MM-DD, the publication date. Atom reads this rather
  *               than build time, so a scheduled rebuild does not re-notify
- *               every subscriber.
+ *               every subscriber. A post dated later has no page, and is in
+ *               no list or feed, until the first deploy on that day (#2349).
+ *               The post's news item takes the same date.
  *   author      the byline, as the person writes their own name
  *   authorNote  one line of affiliation or standing, e.g. "EISS volunteer,
  *               2027". Deliberately not a profile: volunteers
  *               have no board.json entry and do not need a page.
  *   summary     one or two sentences, shown on /blog.html and in the feed
+ *   draft       optional, the ID of the post's Google Doc (the Draft column
+ *               of the Belvedere tracker). /blog/index.json publishes it, and
+ *               the Belvedere reminders script matches the tracker row on it
+ *               to set the row to Published (#2349)
  *
  * Illustrations go in src/assets/images/blog/<slug>/, exported at most
  * 1600px wide (the column is narrower, so that covers high-density
@@ -58,8 +64,11 @@ module.exports = {
   navKey: "blog",
   metaImage: "/assets/images/blog-meta.jpg",
   ogType: "article",
-  permalink: "/blog/{{ page.fileSlug }}.html",
   eleventyComputed: {
+    // A post dated after the day of the build has no page until that day
+    // (#2349). The daily deploy publishes it, in all three languages.
+    permalink: (data) =>
+      data.page.date.toISOString().slice(0, 10) > data.releaseDay ? false : `/blog/${data.page.fileSlug}.html`,
     // base.njk reads `description` for <title>'s meta and the share card.
     // A post authors it once, as `summary`.
     description: (data) => data.summary,

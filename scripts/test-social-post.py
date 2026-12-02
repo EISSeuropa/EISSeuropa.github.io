@@ -163,6 +163,14 @@ def test_pending_respects_ledger(monkeypatch, tmp_path):
     assert [p.title for p in left] == ["B"]
 
 
+def test_item_dated_later_waits_for_its_day(monkeypatch, tmp_path):
+    _news(monkeypatch, tmp_path, [{"date": "2027-01-05", "title": "Scheduled"}, {"date": "2026-12-01", "title": "Out"}])
+    assert [p.title for p in sp.read_news(sp.dt.date(2027, 1, 4))] == ["Out"]
+    assert [p.title for p in sp.read_news(sp.dt.date(2027, 1, 5))] == ["Scheduled", "Out"]
+    monkeypatch.setenv("SHOW_FUTURE", "1")
+    assert [p.title for p in sp.read_news(sp.dt.date(2027, 1, 4))] == ["Scheduled", "Out"], "the PR preview shows it"
+
+
 def test_committed_ledger_is_seeded():
     # Seeded with the seven items in news.json on 8 November 2026, so a first
     # live run cannot re-post the back catalogue.

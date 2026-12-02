@@ -61,7 +61,7 @@ list in `failure-alarm.yml`.
 | `news-publish.yml` | News issue labelled | Failure alarm | PR to the approvers |
 | `roadmap-refresh.yml` | Daily | Failure alarm | None (auto-merged) |
 | `sanity-check.yml` | PRs | Failure alarm (bot PRs only) | None |
-| `social-post.yml` | Push to the news data | Failure alarm | None |
+| `social-post.yml` | Push to the news data, weekday mornings | Failure alarm | None |
 | `social-queue.yml` | Quarterly | Failure alarm | Issue to `NOTICE_ASSIGNEES` |
 | `sync-board.yml` | Mondays | Failure alarm | PR to the profile approvers |
 | `sync-conference-pace.yml` | Daily | Failure alarm | None (auto-merged) |

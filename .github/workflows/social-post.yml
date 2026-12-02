@@ -1,5 +1,10 @@
 # Post EISS news to LinkedIn and Bluesky once a news PR merges (#2056).
 #
+# It also runs on weekday mornings. A news item dated after the day of its
+# merge waits, and goes out on the first weekday run on or after its date,
+# with the blog post the daily deploy releases that morning (#2349). A run
+# with nothing pending stops after the preview.
+#
 # Ported from EISSeuropa/netsec.github.io social-bluesky.yml, news only.
 #
 # Flow:
@@ -34,6 +39,10 @@ on:
     branches: [master]
     paths:
       - 'src/_data/news.json'
+  schedule:
+    # 07:41 UTC on weekdays: 08:41 in Paris in winter, 09:41 in summer, after
+    # the 04:15 UTC deploy. Off the hour, as GitHub delays runs at :00.
+    - cron: "41 7 * * 1-5"
   workflow_dispatch:
 
 permissions:

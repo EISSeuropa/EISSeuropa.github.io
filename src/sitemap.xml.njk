@@ -14,7 +14,7 @@ eleventyExcludeFromCollections: true
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 {%- for entry in collections.all -%}
-  {%- if not entry.data.redirectTo and entry.url != "/sitemap.xml" %}
+  {%- if entry.url and not entry.data.redirectTo and entry.url != "/sitemap.xml" %}
   {#- Papers take the corpus ledger's date, everything else its source file's
       last commit. The ledger is the better signal where it exists: it records
       when the paper or its abstract actually landed, whereas a git date would
