@@ -48,6 +48,7 @@ list in `failure-alarm.yml`.
 |---|---|---|---|
 | `a11y-browser.yml` | PRs | Failure alarm (bot PRs only) | None |
 | `abstract-coverage.yml` | Every four months | Failure alarm | Report issue |
+| `belvedere-publish.yml` | Weekday mornings, by hand (#2349) | Failure alarm. A fault in the Doc or the row is in the run summary | PR to `NEWS_APPROVERS` |
 | `campaign-metrics.yml` | Monthly | Failure alarm | Issue to `NOTICE_ASSIGNEES` |
 | `check-social-credentials.yml` | By hand | Failure alarm | None |
 | `close-milestone.yml` | By hand | Failure alarm | None |
