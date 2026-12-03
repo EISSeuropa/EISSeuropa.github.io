@@ -147,7 +147,10 @@ def posts(data: dict) -> list[dict]:
             bluesky=f"{TAG} throwback: {e['city']}, {year}, the {ORDINALS[e['ordinal'] - 1]} annual conference. {e['papers']} of its papers are in the Anthology. {SITE}/{year}.html",
         ))
 
-    board = [m for m in data["members"] if not m.get("formerMember")][LEADERSHIP:]
+    # A member who has left or is leaving (formerMember, or any roleEndDate,
+    # which the offboarding sets from the lifecycle sheet) gets no post.
+    # Board members have no end date otherwise. The later members move up a week.
+    board = [m for m in data["members"] if not m.get("formerMember") and not m.get("roleEndDate")][LEADERSHIP:]
     for i, m in enumerate(board):
         date = nth_weekday(2027, 2, 3, 1) + dt.timedelta(weeks=i)   # Thursdays from 4 February
         where = ", ".join(x for x in (m.get("position"), m.get("institution")) if x)
