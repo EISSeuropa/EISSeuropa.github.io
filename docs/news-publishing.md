@@ -302,6 +302,18 @@ The pipeline is a port of NetSec's (`EISSeuropa/netsec.github.io`,
    up. Deleting a network's secrets skips that network instead: the item is
    then recorded as posted, and that network never gets it.
 
+### An item dated later (#2349)
+
+An item whose `date` is after the day of its merge is scheduled. Until that
+date it is on no page and in no feed (`src/_data/releaseDay.js`), and
+`social-post.py` leaves it out. On its date the daily deploy (04:15 UTC)
+shows it, and the weekday morning run of `social-post.yml` (07:41 UTC)
+posts it. A date on a Saturday or a Sunday waits for the Monday run. The
+preview comment on the news PR shows it with its date. Blog posts follow the
+same rule, and a Belvedere post's news item takes the post's date (checked
+by Build sanity from 2027). To see a scheduled item or post on a local
+build: `SHOW_FUTURE=1 npm run serve`.
+
 ### What each item can say
 
 The optional `social` field of a news item:
@@ -401,8 +413,7 @@ people who joined EISS (#2219, ported from NetSec's weekly welcome,
 EISSeuropa/netsec.github.io#2236).
 
 - **Who.** People in `src/_data/board.json` with `"socialConsent": true`
-  (they agreed on the Joining Form or the bios Form, see
-  `docs/board-bios-setup.md`) and a `joined` date on or after `since` in
+  (they agreed on the bios Form, see `docs/board-bios-setup.md`) and a `joined` date on or after `since` in
   `data/welcome.json`. The welcome is not retroactive: `since` is the
   go-live date, and while it is `null` the welcome is off.
 - **When.** Seven days after `joined`, so a newcomer has time to add a
@@ -447,6 +458,55 @@ To preview locally:
 python3 scripts/social-post.py --dry-run --kind welcome --since 2026-12-01
 python3 scripts/build-welcome-card.py --since 2026-12-01
 ```
+
+### Weekly goodbye
+
+The same Thursday run of `team-welcome.yml` composes a second post, thanking
+the people who left EISS (#2324). It replaced the Offboarding prompt
+(`offboarding.yml`), whose issues asked a person to thank each leaver. The
+thank-you email, the alumni group link and the note about the card under
+EISS community now go out from the lifecycle script in `workspace-ops`
+(the leaver email, 7 days before the End date, for every role).
+
+- It names people in `src/_data/board.json` with `"socialConsent": true`
+  whose `roleEndDate` has passed and is on or after `since` in
+  `data/goodbye.json`. The goodbye has its own go-live date, and while it
+  is `null` each run is a preview. Consent given on the bios Form counts
+  for the goodbye as it does for the welcome.
+- Everyone due in the same week shares one post. Volunteers whose
+  `roleEndDate` is the same cohort's end are thanked together under that
+  cohort's heading, or under "The team" once the cohort has left
+  `cohorts.json`.
+- On LinkedIn the post reads "Thank you", the number of people who left
+  and one line per person under a heading per group, as in the welcome,
+  ending "They stay in the EISS community at" and the `/board.html` link.
+  On Bluesky it is one sentence, "Thank you to the winter cohort of EISS
+  volunteers: ..." or "Thank you to the N people who left EISS: ...".
+- `scripts/build-welcome-card.py --kind goodbye` renders the card, with
+  "Thank you" as its heading. Its file is
+  `.cache/welcome-cards/goodbye-<hash>.jpg`, and its preview artifact is
+  `goodbye-card`.
+- Each person named is recorded as `goodbye::<slug>`, in the same ledger
+  PR on `welcome/ledger` as the welcome.
+- The preview and live gate, `SOCIAL_ENABLED` and the `social`
+  environment are the welcome's. A preview with no `since` shows the
+  people whose `roleEndDate` fell in the last 13 days.
+- A leaver who no longer has an EISS account cannot send the bios Form
+  again to withdraw. They write to EISS, and the maintainer sets the
+  Social media answer on their newest row of the bios Form's response
+  sheet to the No answer. The next weekly sync drops `socialConsent`. An
+  edit to `board.json` alone does not hold: the sync writes the sheet's
+  answer back.
+
+To preview locally:
+
+```bash
+python3 scripts/social-post.py --dry-run --kind goodbye --since 2026-12-01
+python3 scripts/build-welcome-card.py --kind goodbye --since 2026-12-01
+```
+
+To go live, set `since` in `data/goodbye.json` to the go-live date in a
+PR. Nobody who left before that date is thanked.
 
 ### Upkeep
 

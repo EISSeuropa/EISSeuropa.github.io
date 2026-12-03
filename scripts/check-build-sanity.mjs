@@ -846,7 +846,83 @@ function checkRedundantOverrides() {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Belvedere posts meet the agreed editorial rules a script can check.
+//
+// "Belvedere editorial guidelines" (EISS Team shared drive) is the authority.
+// The first post shipped without a lede and needed a follow-up PR (#2335).
+// This checks the agreed, mechanical rules only: a lede of three or four
+// sentences before the first subheading, an FR and a DE sibling for every
+// post, and the same date and author in all three. authorNote is optional
+// (the templates print it only when set), so it is not checked. Length
+// ("about 1,500 words") only warns, since "about" is not a bound. The human
+// checks (copy-editing, fact-checking, approvals, the news item) are the
+// Belvedere post issue form's checklist.
+//
+// ponytail: the sentence count splits on . ! ? before a space, so an
+// abbreviation such as "e.g." in a lede counts as a break. Write it out.
+const BLOG_DIR = join("src", "blog");
+const LEDE_RULE_FROM = "2026-12-01"; // agreed that day; earlier posts are exempt
+const BLOG_WORDS = [1200, 1800];
+// A post and its news item are released together on the post's date (#2349).
+// The Starlink post (1 December 2026) and its item (2 December) came before.
+const SAME_DAY_FROM = "2027-01-01";
+function readPost(file) {
+  const src = readFileSync(join(BLOG_DIR, file), "utf8");
+  const m = src.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  if (!m) return null;
+  const fm = {};
+  for (const line of m[1].split("\n")) {
+    const kv = line.match(/^(\w+):\s*"?(.*?)"?\s*$/);
+    if (kv) fm[kv[1]] = kv[2];
+  }
+  return { fm, body: m[2] };
+}
+function checkBelvederePosts() {
+  if (!existsSync(BLOG_DIR)) return;
+  const files = readdirSync(BLOG_DIR).filter((f) => f.endsWith(".md"));
+  const news = JSON.parse(readFileSync(join("src", "_data", "news.json"), "utf8"));
+  for (const en of files.filter((f) => !/\.(fr|de)\.md$/.test(f))) {
+    const slug = en.replace(/\.md$/, "");
+    const post = readPost(en);
+    if (!post) { problems.push(`Belvedere: ${en} has no front matter.`); continue; }
+    const variants = [[en, post]];
+    for (const l of ["fr", "de"]) {
+      const f = `${slug}.${l}.md`;
+      if (!files.includes(f)) { problems.push(`Belvedere: ${en} has no ${l.toUpperCase()} version (${f}).`); continue; }
+      variants.push([f, readPost(f)]);
+    }
+    for (const [f, p] of variants) {
+      if (!p) { problems.push(`Belvedere: ${f} has no front matter.`); continue; }
+      for (const k of ["date", "author"]) {
+        if (p.fm[k] !== post.fm[k]) problems.push(`Belvedere: ${f} ${k} "${p.fm[k] ?? ""}" differs from ${en} ("${post.fm[k] ?? ""}").`);
+      }
+      if ((post.fm.date ?? "") < LEDE_RULE_FROM) continue;
+      const beforeHeading = p.body.split(/^#{2,}\s/m)[0];
+      const lede = beforeHeading.match(/<p class="lead">([\s\S]*?)<\/p>/);
+      if (!lede) {
+        problems.push(`Belvedere: ${f} has no lede. Open with <p class="lead">…</p> before the first subheading.`);
+        continue;
+      }
+      const n = (lede[1].trim().match(/[.!?…][»”"')]*(\s|$)/g) ?? []).length;
+      if (n < 3 || n > 4) problems.push(`Belvedere: ${f} lede has ${n} sentence(s). The guidelines ask for three or four.`);
+    }
+    if ((post.fm.date ?? "") >= SAME_DAY_FROM) {
+      for (const it of news.filter((n) => String(n.url || "").endsWith(`/blog/${slug}.html`))) {
+        if (it.date !== post.fm.date) problems.push(`Belvedere: the news item "${it.title}" is dated ${it.date}, and ${en} ${post.fm.date}. They are released together, so give both the same date.`);
+      }
+    }
+    if ((post.fm.date ?? "") >= LEDE_RULE_FROM) {
+      const words = post.body.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+      if (words < BLOG_WORDS[0] || words > BLOG_WORDS[1]) {
+        console.warn(`note: Belvedere: ${en} is ${words} words. The guidelines ask for about 1,500.`);
+      }
+    }
+  }
+}
+
 checkDataKeys();
+checkBelvederePosts();
 checkRedundantOverrides();
 checkBoardLinks();
 checkBuiltHtml();
@@ -867,4 +943,4 @@ if (problems.length) {
   console.error("");
   process.exit(1);
 }
-console.log("✓ build-sanity check passed (no duplicate data keys, no scheme-less board links, no empty/junk href/src, no undefined CSS classes, no cross-block CSS class collisions, people hovercard index resolvable, theme spread within bounds, theme patterns identical across their two copies, every paper page in the sitemap, no duplicate build inputs, no double-escaped meta tags, no orphaned or missing share cards, Anthology corpus citation metadata intact, no redundant npm overrides).");
+console.log("✓ build-sanity check passed (no duplicate data keys, no scheme-less board links, no empty/junk href/src, no undefined CSS classes, no cross-block CSS class collisions, people hovercard index resolvable, theme spread within bounds, theme patterns identical across their two copies, every paper page in the sitemap, no duplicate build inputs, no double-escaped meta tags, no orphaned or missing share cards, Anthology corpus citation metadata intact, no redundant npm overrides, Belvedere posts with a lede and all three languages).");

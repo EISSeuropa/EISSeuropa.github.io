@@ -1,0 +1,39 @@
+name: Belvedere post
+description: The checks a Belvedere post passes before and after it is published.
+title: "Belvedere: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Open this when a post reaches Ready in the Belvedere tracker. The pull request that publishes the post closes this issue ("Closes #…" in its description).
+
+        The rules are in "Belvedere editorial guidelines" in the EISS Team shared drive. A post that misses an agreed rule goes back to Editing.
+
+        This issue is public. Do not paste draft text, contact details or reviewers' comments here: they stay in the Google Doc.
+
+        The build checks the lede, the French and German files, and that date and author match across the three. The boxes below are the checks it cannot make. A box marked (proposed) follows a rule the guidelines still mark as proposed.
+  - type: input
+    id: post
+    attributes:
+      label: Post
+      description: The title and the author's name, as they will appear on the post.
+    validations:
+      required: true
+  - type: checkboxes
+    id: editing
+    attributes:
+      label: Editing
+      options:
+        - label: Checked against the editorial guidelines by the editor
+        - label: About 1,500 words
+        - label: (proposed) Copy-edited (British English in the English version, acronyms spelled out on first use)
+        - label: (proposed) Fact-checked. Every figure, quotation and claim that is not common knowledge links to its source, and each link opens and says what the post claims
+        - label: Images, if any, have alternative text, and (proposed) are ones EISS may use, with credit
+  - type: checkboxes
+    id: approvals
+    attributes:
+      label: Approvals
+      options:
+        - label: (proposed) The author approved the final English version
+        - label: French and German versions done, and (proposed) the author approved those in languages they read
+        - label: (proposed) The editor approved the post for publication

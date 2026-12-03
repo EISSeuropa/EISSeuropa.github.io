@@ -83,5 +83,20 @@
         "linkedin"
       ]
     }
+  },
+  {
+    "date": "2026-12-02",
+    "type": "paper",
+    "title": "Europe's Starlink problem: What Ukraine shows us about New Space",
+    "url": "https://eiss-europa.com/blog/europes-starlink-problem.html",
+    "excerpt": "New post on Belvedere by Irina Sofronie. The post looks at the gaps in the Outer Space Treaty and international humanitarian law that leave this dependency without accountability, and at where the EU stands with IRIS² and the EU Space Act.",
+    "imageAlt": "New post on Belvedere by Irina Sofronie.",
+    "social": {
+      "linkedin": "In October 2026, Ukrainian drone operators found that their Starlink terminals stopped working above 160 km/h. Neither SpaceX nor Washington had warned them.\n\nWhat does that tell Europe about relying on a single non-European company for critical military infrastructure? In a new Belvedere post, Irina Sofronie looks at the legal gaps behind that risk. The Outer Space Treaty makes states answer for private operators, but nothing in it requires continuity of service or limits what a provider can withhold. Under international humanitarian law, a firm like SpaceX counts as civilian, even when its network serves an army.\n\nIRIS², the EU's own constellation, is due to launch in 2029. Until then, the post sets out what European governments can do:\n- secure assured-access agreements that guarantee coverage, notice and continuity of service\n- spread critical infrastructure across more than one provider\n- agree a joint position on how space law applies to dual-use systems like Starlink\n\nRead it in English, French or German.\n\n#EISS #SpaceSecurity #EuropeanSecurity",
+      "networks": [
+        "linkedin"
+      ]
+    },
+    "image": "/assets/images/news/2026-12-02-europe-s-starlink-problem-what-ukraine-shows-us-about-new-sp.jpg"
   }
 ]

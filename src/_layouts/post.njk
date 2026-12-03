@@ -29,6 +29,16 @@ lang: en
       {{ content | safe }}
     </div>
 
+    {#- The author's /board card, when the byline matches a profile. A
+        volunteer without one keeps the byline only. #}
+    {%- for pp in profilePages %}{% if pp.lang == "en" and pp.person.name == author %}
+    {%- set person = pp.person %}
+    <aside class="blog-author" aria-labelledby="blog-author-heading">
+      <h2 id="blog-author-heading">{{ bt.blogPost.aboutAuthor }}</h2>
+      {%- include "person-card.njk" %}
+    </aside>
+    {%- endif %}{% endfor %}
+
     <p class="blog-back">
       <a href="{{ blogHref }}">{{ icon("arrow-left") }} {{ bt.blogPost.allPosts }}</a>
     </p>

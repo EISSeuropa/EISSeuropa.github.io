@@ -1,11 +1,12 @@
-# Weekly welcome to people who joined EISS (#2219).
+# Weekly welcome to people who joined EISS (#2219), and weekly goodbye to
+# people who left (#2324).
 #
 # Ported from EISSeuropa/netsec.github.io directory-welcome.yml (#2236).
 #
 # Every Thursday at 10:00 Central European time, scripts/social-post.py
 # composes one post naming the people in src/_data/board.json who agreed to
-# appear in EISS's social media posts (`socialConsent`, from the Joining Form
-# and the bios form), with a card of their photos
+# appear in EISS's social media posts (`socialConsent`, from the bios form),
+# with a card of their photos
 # (scripts/build-welcome-card.py).
 #
 # The welcome is not retroactive. It names only people whose `joined` date is
@@ -26,6 +27,16 @@
 #     in a PR on `welcome/ledger`, merged by scripts/merge-bot-pr.sh once
 #     the checks pass.
 #
+# The goodbye runs in the same jobs, with its own go-live date
+# (data/goodbye.json `since`) and its own mode, so either post can be live
+# while the other is still a preview. It thanks the people with
+# `socialConsent` whose roleEndDate has passed and is on or after `since`.
+# Everyone due that week shares one post, so a cohort that ends together is
+# thanked together. Each person is recorded as goodbye::<slug>, and the card
+# is .cache/welcome-cards/goodbye-<hash>.jpg. A preview's default window is
+# end dates in the last 13 days. It replaced the Offboarding prompt
+# (offboarding.yml), with the leaver email in workspace-ops.
+#
 # Cron can't follow DST, so two UTC triggers (08:00 + 09:00) fire and the gate
 # lets through the one that lands at 10:00 Europe/Paris.
 #
@@ -41,7 +52,7 @@ on:
   workflow_dispatch:
     inputs:
       since:
-        description: 'Preview only: people who joined on or after this date (YYYY-MM-DD). Empty: run as scheduled.'
+        description: 'Preview only: people who joined (welcome) or left (goodbye) on or after this date (YYYY-MM-DD). Empty: run as scheduled.'
         type: string
         default: ''
 
@@ -61,6 +72,9 @@ jobs:
       mode: ${{ steps.mode.outputs.mode }}
       since: ${{ steps.mode.outputs.since }}
       count: ${{ steps.mode.outputs.count }}
+      goodbye_mode: ${{ steps.mode.outputs.goodbye_mode }}
+      goodbye_since: ${{ steps.mode.outputs.goodbye_since }}
+      goodbye_count: ${{ steps.mode.outputs.goodbye_count }}
     steps:
       - id: check
         env:
@@ -91,28 +105,32 @@ jobs:
           SINCE_INPUT: ${{ github.event.inputs.since || '' }}
         run: |
           today=$(date -u +%F)
-          live_since=$(python3 -c "import json; print(json.load(open('data/welcome.json')).get('since') or '')")
-          if [ -n "$SINCE_INPUT" ]; then
-            mode=preview; since="$SINCE_INPUT"
-          elif [ -n "$live_since" ] && ! [[ "$today" < "$live_since" ]]; then
-            mode=live; since="$live_since"
-          else
-            mode=preview; since=$(date -u -d '13 days ago' +%F)
-          fi
-          if [ "$mode" = live ]; then
-            count=$(python3 scripts/social-post.py --count --kind welcome)
-          else
-            count=$(python3 scripts/social-post.py --count --kind welcome --since "$since")
-          fi
-          {
-            echo "mode=$mode"
-            echo "since=$since"
-            echo "count=$count"
-          } >> "$GITHUB_OUTPUT"
-          echo "::notice::Mode ${mode}, people who joined on or after ${since} (go-live date: ${live_since:-not set}), ${count} post(s) due."
+          # One kind at a time: welcome (data/welcome.json) and goodbye (data/goodbye.json).
+          for kind in welcome goodbye; do
+            live_since=$(python3 -c "import json; print(json.load(open('data/${kind}.json')).get('since') or '')")
+            if [ -n "$SINCE_INPUT" ]; then
+              mode=preview; since="$SINCE_INPUT"
+            elif [ -n "$live_since" ] && ! [[ "$today" < "$live_since" ]]; then
+              mode=live; since="$live_since"
+            else
+              mode=preview; since=$(date -u -d '13 days ago' +%F)
+            fi
+            if [ "$mode" = live ]; then
+              count=$(python3 scripts/social-post.py --count --kind "$kind")
+            else
+              count=$(python3 scripts/social-post.py --count --kind "$kind" --since "$since")
+            fi
+            prefix=""; [ "$kind" = goodbye ] && prefix="goodbye_"
+            {
+              echo "${prefix}mode=$mode"
+              echo "${prefix}since=$since"
+              echo "${prefix}count=$count"
+            } >> "$GITHUB_OUTPUT"
+            echo "::notice::${kind}: mode ${mode}, since ${since} (go-live date: ${live_since:-not set}), ${count} post(s) due."
+          done
 
   preview:
-    name: Preview the weekly welcome
+    name: Preview the weekly welcome and goodbye
     needs: gate
     if: needs.gate.outputs.go == 'true'
     runs-on: ubuntu-latest
@@ -128,14 +146,16 @@ jobs:
       - name: Fold in a welcome ledger that has not reached master yet
         run: bash scripts/social-fold-ledger.sh welcome/ledger
 
-      - name: Render the welcome card
-        # Pillow crops the rendered SVG (scripts/card_raster.py). Without the
+      - name: Render the welcome and goodbye cards
+        # Pillow crops the rendered SVG (scripts/card_raster.py). Without a
         # card the post uses the standard EISS picture, and this step shows
         # red, which is the signal.
         continue-on-error: true
         env:
           MODE: ${{ needs.gate.outputs.mode }}
           SINCE: ${{ needs.gate.outputs.since }}
+          GOODBYE_MODE: ${{ needs.gate.outputs.goodbye_mode }}
+          GOODBYE_SINCE: ${{ needs.gate.outputs.goodbye_since }}
         run: |
           pip install --quiet -r scripts/requirements.txt
           if [ "$MODE" = live ]; then
@@ -143,39 +163,66 @@ jobs:
           else
             python3 scripts/build-welcome-card.py --since "$SINCE"
           fi
+          if [ "$GOODBYE_MODE" = live ]; then
+            python3 scripts/build-welcome-card.py --kind goodbye
+          else
+            python3 scripts/build-welcome-card.py --kind goodbye --since "$GOODBYE_SINCE"
+          fi
 
       - name: Compose (dry run) into the run summary
         env:
           MODE: ${{ needs.gate.outputs.mode }}
           SINCE: ${{ needs.gate.outputs.since }}
+          GOODBYE_MODE: ${{ needs.gate.outputs.goodbye_mode }}
+          GOODBYE_SINCE: ${{ needs.gate.outputs.goodbye_since }}
         run: |
           if [ "$MODE" = live ]; then ARGS=(--kind welcome); else ARGS=(--kind welcome --since "$SINCE"); fi
+          if [ "$GOODBYE_MODE" = live ]; then GARGS=(--kind goodbye); else GARGS=(--kind goodbye --since "$GOODBYE_SINCE"); fi
           {
             echo "### Weekly welcome (${MODE}), people who joined since ${SINCE}"
             echo ""
             echo '```'
             python3 scripts/social-post.py --dry-run "${ARGS[@]}"
             echo '```'
+            echo ""
+            echo "### Weekly goodbye (${GOODBYE_MODE}), people who left since ${GOODBYE_SINCE}"
+            echo ""
+            echo '```'
+            python3 scripts/social-post.py --dry-run "${GARGS[@]}"
+            echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$MODE" != live ]; then
-            echo "::notice::Preview: the welcome post is in the run summary and the card in the artifacts. Nothing was posted."
-          elif [ "${{ vars.SOCIAL_ENABLED }}" != "true" ]; then
+          if [ "$MODE" != live ] || [ "$GOODBYE_MODE" != live ]; then
+            echo "::notice::Preview (welcome ${MODE}, goodbye ${GOODBYE_MODE}): a preview post is in the run summary and its card in the artifacts. Nothing was posted for it."
+          fi
+          if [ "${{ vars.SOCIAL_ENABLED }}" != "true" ]; then
             echo "::notice::SOCIAL_ENABLED is not true. Nothing is posted."
           fi
 
-      - name: Attach the card to the run
+      - name: Attach the welcome card to the run
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: welcome-card
-          path: .cache/welcome-cards/*.jpg
+          path: .cache/welcome-cards/[0-9a-f]*.jpg
+          if-no-files-found: ignore
+          include-hidden-files: true
+          retention-days: 14
+
+      - name: Attach the goodbye card to the run
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: goodbye-card
+          path: .cache/welcome-cards/goodbye-*.jpg
           if-no-files-found: ignore
           include-hidden-files: true
           retention-days: 14
 
   publish:
-    name: Approve, then post the welcome
+    name: Post the welcome and the goodbye
     needs: [gate, preview]
-    if: needs.gate.outputs.mode == 'live' && needs.gate.outputs.count != '0' && vars.SOCIAL_ENABLED == 'true'
+    if: >-
+      vars.SOCIAL_ENABLED == 'true' && (
+        (needs.gate.outputs.mode == 'live' && needs.gate.outputs.count != '0') ||
+        (needs.gate.outputs.goodbye_mode == 'live' && needs.gate.outputs.goodbye_count != '0'))
     runs-on: ubuntu-latest
     environment: social
     permissions:
@@ -193,12 +240,16 @@ jobs:
       - name: Fold in a welcome ledger that has not reached master yet
         run: bash scripts/social-fold-ledger.sh welcome/ledger
 
-      - name: Render the welcome card
-        # After the fold-in, so the card shows the people this run names.
+      - name: Render the welcome and goodbye cards
+        # After the fold-in, so each card shows the people this run names.
         continue-on-error: true
+        env:
+          MODE: ${{ needs.gate.outputs.mode }}
+          GOODBYE_MODE: ${{ needs.gate.outputs.goodbye_mode }}
         run: |
           pip install --quiet -r scripts/requirements.txt
-          python3 scripts/build-welcome-card.py
+          if [ "$MODE" = live ]; then python3 scripts/build-welcome-card.py; fi
+          if [ "$GOODBYE_MODE" = live ]; then python3 scripts/build-welcome-card.py --kind goodbye; fi
 
       # A network that fails does not stop the other. The script records what
       # posted, sets failed=true and exits 0, so the ledger steps still run,
@@ -206,6 +257,8 @@ jobs:
       - name: Post and update the ledger
         id: post
         env:
+          MODE: ${{ needs.gate.outputs.mode }}
+          GOODBYE_MODE: ${{ needs.gate.outputs.goodbye_mode }}
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
           LINKEDIN_ORG_ID: ${{ secrets.LINKEDIN_ORG_ID }}
@@ -213,7 +266,10 @@ jobs:
           LINKEDIN_REFRESH_TOKEN: ${{ secrets.LINKEDIN_REFRESH_TOKEN }}
           LINKEDIN_CLIENT_ID: ${{ secrets.LINKEDIN_CLIENT_ID }}
           LINKEDIN_CLIENT_SECRET: ${{ secrets.LINKEDIN_CLIENT_SECRET }}
-        run: python3 scripts/social-post.py --live --channel all --kind welcome
+        # Only a kind past its go-live date posts. A kind with nobody due posts nothing.
+        run: |
+          if [ "$MODE" = live ]; then python3 scripts/social-post.py --live --channel all --kind welcome; fi
+          if [ "$GOODBYE_MODE" = live ]; then python3 scripts/social-post.py --live --channel all --kind goodbye; fi
 
       - name: Move the ledger onto the current master
         # The approval can hold this job for a day. Reset to master's tip and
@@ -242,14 +298,15 @@ jobs:
           base: master
           delete-branch: true
           add-paths: data/social-posted.json
-          title: 'chore(social): record the weekly welcome'
+          title: 'chore(social): record the weekly welcome and goodbye'
           commit-message: |
-            chore(social): record the weekly welcome
+            chore(social): record the weekly welcome and goodbye
 
-            Records the people named in this week's welcome post (#2219).
+            Records the people named in this week's welcome and goodbye
+            posts (#2219, #2324).
           body: |
-            Records the welcome::<slug> keys of the people named in this
-            week's welcome post, so they are not welcomed again.
+            Records the welcome::<slug> and goodbye::<slug> keys of the
+            people named in this week's posts, so nobody is named twice.
             Auto-generated by the team-welcome workflow.
           labels: automated
 

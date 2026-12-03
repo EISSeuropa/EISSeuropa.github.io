@@ -1,0 +1,120 @@
+# Open the publishing pull request for a Belvedere post (#2349).
+#
+# The Belvedere reminders script (EISSeuropa/workspace-ops) books a post's
+# publication day, the first Tuesday of a month, when its tracker row is set
+# to Ready. From the Wednesday six days before, this run takes that row,
+# fetches its Google Doc, translates it into French and German, adds the news
+# item and the square image, and opens a pull request on belvedere/<slug>,
+# assigned to NEWS_APPROVERS. The maintainer merges it with the `publish`
+# label before the day. The site and LinkedIn wait for the date.
+#
+# A branch that already exists is left alone, so edits on it are kept. One
+# post a run. docs/belvedere-pipeline.md has the Doc layout and the set-up.
+#
+# The weekday run is off until the repository variable
+# BELVEDERE_PIPELINE_ENABLED is `true`. A run by hand always goes.
+# It needs:
+#   variables  BELVEDERE_TRACKER (the tracker's Sheet ID), ANTHROPIC_MODEL,
+#              GCP_WIF_PROVIDER and GCP_SERVICE_ACCOUNT (Workload Identity
+#              Federation, read-only to the tracker and the Belvedere
+#              pipeline folder), NEWS_APPROVERS
+#   secrets    ANTHROPIC_API_KEY, AUTOPR_TOKEN (as the news PRs)
+#
+# A failed run opens the failure alarm issue (failure-alarm.yml). A fault in
+# the Doc or the row (no Summary line, a summary too long, images in the Doc)
+# is written in the run summary, so the alarm's run link says what to fix.
+
+name: Open the Belvedere publishing PR
+
+on:
+  schedule:
+    # 06:17 UTC on weekdays, off the hour.
+    - cron: "17 6 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      title:
+        description: "A Ready row's title, to open its PR now (blank: the row due this week)"
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+concurrency:
+  group: belvedere-publish
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Prepare the post and open the PR
+    # By hand it runs even while off, for the test run before turning it on.
+    if: vars.BELVEDERE_PIPELINE_ENABLED == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Install Pillow for the image
+        run: pip install -r scripts/requirements.txt
+
+      - name: Sign in to Google, read only
+        id: google
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/drive.readonly,https://www.googleapis.com/auth/spreadsheets.readonly
+
+      - name: Prepare the post
+        id: post
+        env:
+          GOOGLE_TOKEN: ${{ steps.google.outputs.access_token }}
+          BELVEDERE_TRACKER: ${{ vars.BELVEDERE_TRACKER }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
+          BELVEDERE_TITLE: ${{ inputs.title }}
+        run: python3 scripts/belvedere-pr.py
+
+      - name: Approvers
+        id: approvers
+        if: steps.post.outputs.slug
+        env:
+          APPROVERS: ${{ vars.NEWS_APPROVERS }}
+        run: echo "list=$(echo "$APPROVERS" | tr -s ';, ' ',' | sed 's/^,//; s/,$//')" >> "$GITHUB_OUTPUT"
+
+      - name: Open the publishing PR
+        if: steps.post.outputs.slug
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
+        with:
+          token: ${{ secrets.AUTOPR_TOKEN || secrets.GITHUB_TOKEN }}
+          branch: ${{ steps.post.outputs.branch }}
+          base: master
+          add-paths: |
+            src/blog/${{ steps.post.outputs.slug }}*.md
+            src/_data/news.json
+            src/assets/images/news/${{ steps.post.outputs.day }}-${{ steps.post.outputs.slug }}.jpg
+          title: 'Belvedere: ${{ steps.post.outputs.title }} (${{ steps.post.outputs.day }})'
+          commit-message: |
+            content(blog): ${{ steps.post.outputs.title }}
+
+            Prepared by scripts/belvedere-pr.py from the post's Google Doc
+            for ${{ steps.post.outputs.day }} (#2349). French and German are
+            machine translations.
+          body-path: /tmp/belvedere-pr-body.md
+          assignees: ${{ steps.approvers.outputs.list }}
+          labels: |
+            automated
+
+      - name: Say what to fix
+        if: failure()
+        run: |
+          if [ -s /tmp/belvedere-error.txt ]; then
+            { echo "### Nothing was opened"; echo ""; cat /tmp/belvedere-error.txt; } >> "$GITHUB_STEP_SUMMARY"
+          fi

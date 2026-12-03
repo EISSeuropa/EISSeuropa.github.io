@@ -7,6 +7,8 @@
 #   - empty or junk href="" / src="" (and literal undefined / null /
 #     [object Object]) in the built _site/ (looks interactive but does
 #     nothing, or a template read a missing/wrong-typed value — issue #478)
+#   - a Belvedere post without its lede, its FR or DE version, or a
+#     matching date and author across the three
 # Also runs check-board-flags.mjs to require mappings for supplied board
 # countries and the matching SVGs in source and build output (#1836).
 #
@@ -102,12 +104,14 @@ jobs:
         run: python3 scripts/a11y_lint.py
 
       # The LinkedIn and Bluesky pipeline (#2056): composer, ledger, mocked
-      # LinkedIn calls, and the API version pin. Stdlib only, no network.
+      # LinkedIn calls, the weekly welcome and goodbye and their card
+      # (#2219, #2324), and the API version pin. Stdlib only, no network.
       - name: Self-check the social pipeline
         run: |
           python3 scripts/test-social-post.py
           python3 scripts/test-check-linkedin-version.py
           python3 scripts/test-build-welcome-card.py
+          python3 scripts/test-belvedere-pr.py
 
       # The Claude bulk-read guard, which refuses a whole-file read of
       # anything over 800 lines. It lives outside src/ and matches no path
@@ -126,9 +130,8 @@ jobs:
       - name: Self-check the publish label merge
         run: python3 scripts/test-news-merge.py
 
-      # The offboarding prompt's window around each end date (#2143).
-      - name: Self-check the offboarding window
-        run: python3 scripts/test-offboarding-due.py
+      - name: Check every workflow has a failure alert and a notification row
+        run: python3 scripts/check-notification-map.py
 
       # The LinkedIn and Bluesky credentials check (stdlib, no network).
       - name: Self-check the social credentials check

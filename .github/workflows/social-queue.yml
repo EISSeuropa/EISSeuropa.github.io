@@ -78,7 +78,8 @@ jobs:
           QUARTER: ${{ steps.q.outputs.quarter }}
           CARDS: ${{ steps.upload.outputs.artifact-url }}
           # vars.SOCIAL_ASSIGNEE: the social media owner's GitHub handle (#1884), added to the maintainers.
-          ASSIGNEES: "EISSeuropa,APB-LDN${{ vars.SOCIAL_ASSIGNEE && format(',{0}', vars.SOCIAL_ASSIGNEE) || '' }}"
+          # vars.NOTICE_ASSIGNEES: the account whose notification email is arthur.laudrain@ (docs/notifications.md).
+          ASSIGNEES: "${{ vars.NOTICE_ASSIGNEES || 'EISSeuropa,APB-LDN' }}${{ vars.SOCIAL_ASSIGNEE && format(',{0}', vars.SOCIAL_ASSIGNEE) || '' }}"
         run: |
           set -euo pipefail
           title="Social queue: ${QUARTER} #EISS10 posts"

@@ -15,14 +15,10 @@ alternates:
 {% from "icons.njk" import icon %}
 
 {%- set confCount = conferences.editionCount -%}
-{%- set scholarsApprox = (corpus.stats.speakerCount / 10) | round(0, "floor") * 10 -%}
 
 <header class="page-header">
   <div class="container">
-    {# Brand banner — see EN file for rationale. #}
-    <div class="initiative-hero-brand" aria-hidden="true">
-      {% inlineSvg "assets/images/brand/logo-full.svg" %}
-    </div>
+    {% include "about-hero-brand.njk" %}
     <span class="eyebrow">À propos</span>
     <h1>L'Initiative</h1>
     <p class="page-lead">
@@ -35,27 +31,11 @@ alternates:
       large rassemblant une douzaine d'institutions à travers le continent, dont une grande partie des
       responsables est issue de la communauté EISS.
     </p>
-
-    <dl class="stats-row" aria-label="EISS en bref">
-      <div class="stat">
-        <dt>{{ confCount }}</dt>
-        <dd>conférences annuelles <span class="muted">depuis 2017</span></dd>
-      </div>
-      <div class="stat">
-        <dt>{{ paperIndex.stats.paperCount }}</dt>
-        <dd>communications présentées</dd>
-      </div>
-      <div class="stat">
-        <dt>~{{ scholarsApprox }}</dt>
-        <dd>chercheurs</dd>
-      </div>
-      <div class="stat">
-        <dt>{{ boardSorted.counts.countriesTotal }}</dt>
-        <dd>pays représentés</dd>
-      </div>
-    </dl>
+    {% include "about-hero-photo.njk" %}
   </div>
 </header>
+
+{% include "about-impact.njk" %}
 
 <section class="section" aria-labelledby="what-we-do-title">
   <div class="container">
@@ -130,72 +110,68 @@ alternates:
 
 <section class="section-tight" id="founded-to-do" aria-labelledby="founded-to-do-title">
   <div class="container">
-    <article class="card prose" style="padding: clamp(var(--space-6), 2vw + 1rem, var(--space-8)); max-width: none;">
-      <h2 id="founded-to-do-title" style="margin-top: 0;">Pourquoi EISS a été fondée</h2>
+    <h2 id="founded-to-do-title" style="margin-bottom: var(--space-5);">Les origines d'EISS</h2>
+    <div class="origin-layout">
+      <article class="prose" style="max-width: none;">
+        <p>
+          Hugo Meijer a fondé EISS en 2017 comme extension européenne de l'association académique française
+          <a href="https://aeges.fr/" target="_blank" rel="noopener">AEGES</a>, dont il dirigeait les
+          partenariats de recherche internationaux. La conférence inaugurale à Panthéon-Assas en janvier 2017
+          a réuni une centaine de chercheurs venus de 62 universités dans 15 pays européens.
+        </p>
+        <p>
+          Plusieurs associations européennes couvrent les relations internationales au sens large :
+          l'European International Studies Association (EISA), le Standing Group on International Relations
+          de l'ECPR, la Nordic International Studies Association (NISA) et la Central and Eastern European
+          International Studies Association (CEEISA). Aucune n'est dédiée aux études de sécurité.
+        </p>
+        <p>
+          EISS est devenue une association indépendante régie par la loi 1901 en 2021, avec son siège au
+          CERI, Sciences Po. L'AEGES demeure une organisation sœur en France.
+          <span class="muted" style="display: block; font-size: var(--fs-sm); margin-top: var(--space-2);">
+            Déclarée à la Préfecture de Paris le 29 novembre 2021 (<em>Journal officiel</em> du 7 décembre 2021, n<sup>o</sup>&nbsp;W751263001).
+          </span>
+        </p>
+      </article>
 
-      <blockquote>
-        Avant l'EISS, le champ des études de sécurité en Europe était fragmenté, dans la mesure où il
-        n'existait aucun forum européen capable de réunir les chercheurs et de favoriser les échanges
-        entre chercheurs et universitaires. L'EISS vise à surmonter cette fragmentation en fédérant et
-        en consolidant un champ des études de sécurité véritablement paneuropéen.
-        <footer style="margin-top: var(--space-2); font-style: normal; font-size: var(--fs-sm); color: var(--text-muted);">
-          — Hugo Meijer, fondateur
-        </footer>
-      </blockquote>
+      <aside class="card inaugural-facts" style="padding: var(--space-5);">
+        <div class="featured-eyebrow">Première conférence</div>
+        <dl>
+          <dt>Date</dt>          <dd>13–14 janvier 2017</dd>
+          <dt>Lieu</dt>          <dd>Université Panthéon-Assas (Paris II)</dd>
+          <dt>Participation</dt> <dd>~100 chercheurs · 62 universités · 15 pays européens</dd>
+          <dt>Conférencier</dt>  <dd>Sir Hew Strachan</dd>
+          <dt>Organisateurs</dt> <dd>AEGES · Centre Thucydide · CERSA</dd>
+        </dl>
+        <p class="citation">
+          Compte-rendu complet :
+          <a href="https://shs.cairn.info/annuaire-francais-de-relations--9791090429956-page-95?lang=fr"
+             target="_blank" rel="noopener">Meijer, <em>L'Initiative européenne pour les études de sécurité</em>,
+            Annuaire français de relations internationales, 2017</a>.
+        </p>
+      </aside>
+    </div>
 
-      <p>
-        L'Initiative a été créée en 2017 avec deux objectifs fondateurs, tous deux explicites dans les
-        actes de la conférence inaugurale : constituer un réseau académique européen sur les études de
-        sécurité, et créer un forum permettant de monter des projets de recherche conjoints entre
-        institutions.
-      </p>
-      <p>
-        EISS a vu le jour en 2017 au sein de l'association AEGES et est devenue une association
-        indépendante régie par la loi 1901 en 2021, son siège étant établi au CERI, Sciences Po.
-        La fondation de 2017 demeure la date de référence.
-        <span class="muted" style="display: block; font-size: var(--fs-sm); margin-top: var(--space-2);">
-          Déclarée à la Préfecture de Paris le 29 novembre 2021 (<em>Journal officiel</em> du 7 décembre 2021, n<sup>o</sup>&nbsp;W751263001).
-        </span>
-      </p>
+    <p style="margin-top: var(--space-6);">Les actes de la conférence inaugurale ont fixé deux objectifs à EISS.</p>
+    <div class="tile-grid" style="grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); margin-top: var(--space-4);">
+      <article class="tile">
+        <div class="tile-icon" aria-hidden="true">{{ icon("users") }}</div>
+        <h3>Constituer le réseau européen</h3>
+        <p>Par la conférence annuelle ESSC et des sections thématiques permanentes où les chercheurs présentent leurs travaux en cours.</p>
+      </article>
 
-      <div class="tile-grid" style="grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); margin-top: var(--space-5);">
-        <article class="tile">
-          <div class="tile-icon" aria-hidden="true">{{ icon("users") }}</div>
-          <h3>Constituer le réseau européen</h3>
-          <p>
-            Par la conférence annuelle ESSC et des sections thématiques permanentes où les
-            chercheurs-enseignants présentent leurs projets <em>en cours</em> — pas des articles finis —
-            pour développer le champ tel qu'il se construit.
-          </p>
-        </article>
+      <article class="tile">
+        <div class="tile-icon" aria-hidden="true">{{ icon("globe") }}</div>
+        <h3>Un forum pour des projets conjoints</h3>
+        <p>L'ESSC est un lieu pour les idées nouvelles et les partenariats de recherche entre institutions.</p>
+      </article>
+    </div>
 
-        <article class="tile">
-          <div class="tile-icon" aria-hidden="true">{{ icon("globe") }}</div>
-          <h3>Un forum pour des projets conjoints</h3>
-          <p>
-            L'ESSC est un lieu pour les idées nouvelles et les partenariats de recherche entre institutions.
-            Ce n'est pas une conférence de lecture d'articles.
-          </p>
-        </article>
-      </div>
-
-      <h3 style="margin-top: var(--space-6);">Combler une lacune en études de sécurité européennes</h3>
-      <p>
-        Plusieurs associations européennes couvrent déjà les relations internationales au sens large —
-        l'European International Studies Association (EISA), le Standing Group on International Relations
-        de l'ECPR, la Nordic International Studies Association (NISA), la Central and Eastern European
-        International Studies Association (CEEISA). <strong>Aucune n'est dédiée spécifiquement aux études
-        de sécurité.</strong> L'EISS existe pour combler cette lacune et consolider une communauté
-        européenne de chercheurs dans le domaine.
-      </p>
-
-      <p class="muted" style="margin-top: var(--space-5); font-size: var(--fs-sm);">
-        L'EISS est multidisciplinaire (historiens, politistes, économistes, géographes,
-        anthropologues, sociologues et juristes) et ouverte aux jeunes chercheurs, militaires,
-        diplomates et fonctionnaires aux côtés des universitaires. La conférence annuelle se tient
-        chaque année dans un pays européen différent.
-      </p>
-    </article>
+    <p class="muted" style="margin-top: var(--space-5); font-size: var(--fs-sm); max-width: 50rem;">
+      L'EISS est multidisciplinaire (historiens, politistes, économistes, géographes,
+      anthropologues, sociologues et juristes) et ouverte aux jeunes chercheurs, militaires,
+      diplomates et fonctionnaires aux côtés des universitaires.
+    </p>
   </div>
 </section>
 
@@ -253,35 +229,6 @@ alternates:
   </div>
 </section>
 
-<section class="section" id="essc" aria-labelledby="essc-title">
-  <div class="container">
-    <span class="eyebrow">Événement phare</span>
-    <h2 id="essc-title">ESSC — La conférence européenne sur les études de sécurité</h2>
-    <p class="muted" style="max-width: 50rem;">
-      La conférence annuelle ESSC est l'événement phare d'EISS — le plus grand rassemblement européen
-      de chercheurs et de praticiens travaillant sur les questions de sécurité. La
-      conférence change de ville et d'institution hôte chaque année. Éditions depuis la conférence inaugurale de 2017 à l'Université Panthéon-Assas :
-    </p>
-
-    <figure class="essc-map-figure card" style="padding: var(--space-5); margin-top: var(--space-5);">
-      {% include "essc-map.njk" %}
-      <figcaption class="essc-map-caption">
-        Villes hôtes depuis la conférence inaugurale de 2017. L'édition 2020 a été reportée à 2021 en
-        raison de la pandémie de COVID-19 et tenue à Lisbonne (point 2021). Cliquez sur un point pour
-        ouvrir la page de l'édition correspondante. Données géographiques&nbsp;:
-        <a href="https://github.com/nvkelso/natural-earth-vector" target="_blank" rel="noopener">Natural Earth</a>
-        (domaine public).
-      </figcaption>
-    </figure>
-
-    {% include "conf-tour.njk" %}
-
-    <p style="margin-top: var(--space-5);">
-      <a class="btn btn-secondary" href="/past.fr.html">Archive complète des conférences {{ icon("arrow-right") }}</a>
-    </p>
-  </div>
-</section>
-
 <section class="section" id="netsec" aria-labelledby="netsec-title">
   <div class="container">
     <article class="card" style="padding: clamp(var(--space-6), 2vw + 1rem, var(--space-8));">
@@ -330,52 +277,6 @@ alternates:
         </a>
       </div>
     </article>
-  </div>
-</section>
-
-<section class="section-tight" id="origin" aria-labelledby="origin-title">
-  <div class="container">
-    <h2 id="origin-title" style="margin-bottom: var(--space-5);">Les origines d'EISS</h2>
-    <div class="origin-layout">
-      <article class="prose" style="max-width: none;">
-        <p>
-          EISS a été fondée en 2017 par Hugo Meijer comme extension européenne de l'association
-          académique française
-          <a href="https://aeges.fr/" target="_blank" rel="noopener">AEGES</a>,
-          dont il dirigeait les partenariats de recherche internationaux. La conférence inaugurale à
-          Panthéon-Assas en janvier 2017 (voir le récapitulatif) a réuni une centaine de chercheurs venus de
-          62 universités dans 15 pays européens.
-        </p>
-        <p>
-          L'EISS est aujourd'hui un réseau paneuropéen indépendant, dont le bureau et
-          la communauté représentent {{ boardSorted.counts.countriesTotal }} pays. Le réseau est ouvert à
-          l'ensemble des approches théoriques et disciplines, et accueille les chercheurs à toutes les
-          étapes de leur carrière. {{ confCount }} éditions de l'ESSC ont suivi la fondation de 2017, en
-          tournant à travers des pays hôtes sur tout le continent. En 2025 l'EISS a rejoint onze autres
-          institutions comme membre fondateur de l'Action COST
-          <a href="https://netsec-cost.eu/" target="_blank" rel="noopener">NetSec</a>, formalisant le
-          rôle du réseau comme l'un des principaux lieux de convergence européens des études de sécurité.
-          L'AEGES demeure une organisation sœur en France.
-        </p>
-      </article>
-
-      <aside class="card inaugural-facts" style="padding: var(--space-5);">
-        <div class="featured-eyebrow">Première conférence</div>
-        <dl>
-          <dt>Date</dt>          <dd>13–14 janvier 2017</dd>
-          <dt>Lieu</dt>          <dd>Université Panthéon-Assas (Paris II)</dd>
-          <dt>Participation</dt> <dd>~100 chercheurs · 62 universités · 15 pays européens</dd>
-          <dt>Conférencier</dt>  <dd>Sir Hew Strachan</dd>
-          <dt>Organisateurs</dt> <dd>AEGES · Centre Thucydide · CERSA</dd>
-        </dl>
-        <p class="citation">
-          Compte-rendu complet :
-          <a href="https://shs.cairn.info/annuaire-francais-de-relations--9791090429956-page-95?lang=fr"
-             target="_blank" rel="noopener">Meijer, <em>L'Initiative européenne pour les études de sécurité</em>,
-            Champs de Mars, 2017</a>.
-        </p>
-      </aside>
-    </div>
   </div>
 </section>
 

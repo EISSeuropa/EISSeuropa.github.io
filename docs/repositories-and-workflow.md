@@ -55,8 +55,9 @@ change both, or keep the old shape.
 | workspace-ops (`status`) | `?view=belvedere`: `stages`, `nextDue` and `posts` (title, stage, due, author, language, next, owner) from the "Belvedere tracker" Sheet, with author and owner only for people on `board.json` | EISS `src/_data/systemHealth.js`: the Belvedere tab (#2238, #2277) |
 | workspace-ops (`status`) | `?view=dates`: the `uid` and `deadline` keys of the "EISS dates" calendar | NetSec `scripts/sync-calendar-dates.py`, in the daily Indico sync: the `start`, `end` and `applicationDeadline` of events not on Indico (netsec.github.io#2133) |
 | EISS | `src/_data/cohorts.json` and `src/_data/board.json` on `master` | workspace-ops `intern-lifecycle`: cohort dates, the cohort question on the application form, the Joining Form and the bios form, and the Website check column |
+| EISS | `/blog/index.json`: the published English posts (`title`, `url`, `date`, `author`, `draft`, the Google Doc ID) | workspace-ops `belvedere-reminders`: the months already taken when it books a publication day, and the tracker rows it sets to Published (#2349) |
 | workspace-ops (`intern-lifecycle`) | A row in the board entries Form's response sheet | EISS `sync-board.yml` (Mondays): the PR that updates `board.json` |
-| EISS | `roleEndDate` in `board.json` | EISS `offboarding.yml`: the website-side leaver issue |
+| EISS | `roleEndDate` and `socialConsent` in `board.json` | EISS `team-welcome.yml` (Thursdays): the weekly goodbye post (#2324) |
 | NetSec | Its latest GitHub Release (`releases/latest`): the name `vX.Y.Z — Title`, the body's `### For the team` section or its lede | EISS `src/_data/latestReleases.js`: the release card on the internal dashboard |
 | EISS and NetSec | The `releases.atom` feed of each repository, and the `For the team` heading in a release body | workspace-ops `release-notes`: the release email to staff@, board@ and internship@ |
 | Indico (`indico.eiss-europa.com`, hosted apart from all three) | Category exports | `sync-indico.py` in both sites. Neither repository changes Indico |
@@ -84,6 +85,14 @@ that both need.
   repository). `needs-review` means a maintainer reads the result.
   A volunteer claims a task by commenting on the issue.
   `docs/internship-handbook.md` has the rest.
+
+## Notifications and failure alerts
+
+IT alerts go to admin@eiss-europa.com and day-to-day notifications to
+arthur.laudrain@eiss-europa.com, in all three repositories, and nothing
+fails silently. [`notifications.md`](notifications.md) has the rule,
+the route each channel takes, every workflow and Apps Script trigger,
+and the checklist for a new automation.
 
 ## Where documents live
 

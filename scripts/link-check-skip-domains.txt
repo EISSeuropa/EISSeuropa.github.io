@@ -165,6 +165,7 @@ nzz.ch
 elpais.com
 corriere.it
 repubblica.it
+kyivpost.com
 
 # EU and international organisations
 europarl.europa.eu

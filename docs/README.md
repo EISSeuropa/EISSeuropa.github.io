@@ -7,6 +7,7 @@ Maintainer-facing docs for [eiss-europa.com](https://eiss-europa.com)
 | Doc | What it covers |
 |---|---|
 | [repositories-and-workflow.md](repositories-and-workflow.md) | The three EISS repositories (this site, NetSec, workspace-ops), the data contracts between them, where work and documents live, and the tools of local and cloud Claude sessions. Read first when new to the code. |
+| [notifications.md](notifications.md) | Where IT alerts (admin@) and day-to-day notifications (arthur.laudrain@) go, for every workflow and Apps Script trigger, and the checklist for a new automation. Mandatory. |
 | [architecture.md](architecture.md) | Build pipeline, data sources, sync jobs, CI gates, deploy — the data-flow map. |
 | [internal-dashboard.md](internal-dashboard.md) | The internal dashboard's own version number: the semantic versioning rules, how to bump it, and its history from 1.0.0. |
 | [admin-guide.md](admin-guide.md) | Operator and handover guide: who holds what access, what runs unattended, and what a successor needs on day one. |
@@ -24,6 +25,7 @@ Maintainer-facing docs for [eiss-europa.com](https://eiss-europa.com)
 | [conference-pace.md](conference-pace.md) | The daily refresh of the conference's abstracts and registrations from Indico, its bot token, and recording an edition by hand, for the dashboard's comparison with the previous edition. |
 | [annual-report.md](annual-report.md) | The annual report drafts at /annual-report-YYYY.html: sections, sources, and where staff write the prose. |
 | [new-conference.md](new-conference.md) | Per-year-page rollover procedure for a new ESSC, with the call-for-papers and live-programme page templates in `templates/`. |
+| [belvedere-pipeline.md](belvedere-pipeline.md) | How a Belvedere post goes from Ready in the tracker to the site and LinkedIn on the first Tuesday of the month: the Doc layout, the publishing PR and its set-up (#2349). |
 | [news-publishing.md](news-publishing.md) | The News surface: the homepage "Latest" section, the `/news` archive, the Atom feed, and how an item gets added. |
 | [anniversary-2027.md](anniversary-2027.md) | The #EISS10 anniversary automation: the four workflows, the settings to fill in, regenerating the logos and post cards, and what to switch off in January 2028. |
 | [publication-matching.md](publication-matching.md) | Linking ESSC papers to their later-published versions: the matcher, the review queue, the confirm step, the monthly sync. |

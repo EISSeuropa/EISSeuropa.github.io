@@ -39,7 +39,6 @@ on:
       - Refresh roadmap surfaces
       - Abstract coverage report
       - Anniversary social queue
-      - Offboarding prompt
       - Campaign metrics
       - Post news to LinkedIn and Bluesky
       - Welcome people who joined EISS
@@ -47,6 +46,11 @@ on:
       - Close released milestone
       - Publish news from issue
       - Link check
+      - Sync conference pace
+      - Check the LinkedIn and Bluesky credentials
+      - Merge a data PR on the publish label
+      - Preview the social posts of a news PR
+      - Open the Belvedere publishing PR
     types: [completed]
 
 permissions:
@@ -72,8 +76,11 @@ jobs:
           RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
           RUN_EVENT: ${{ github.event.workflow_run.event }}
           RUN_BRANCH: ${{ github.event.workflow_run.head_branch }}
-          # Maintainer accounts. Comma-separated, as `gh --assignee` takes them.
-          ALARM_ASSIGNEES: EISSeuropa,APB-LDN
+          # Who IT alerts reach (docs/notifications.md). Comma-separated, as
+          # `gh --assignee` takes them. The repository variable IT_ALERT_ASSIGNEES
+          # names the account whose notification email is admin@. Until it is
+          # set, both maintainer accounts are assigned, so no alarm goes unseen.
+          ALARM_ASSIGNEES: ${{ vars.IT_ALERT_ASSIGNEES || 'EISSeuropa,APB-LDN' }}
         run: |
           set -euo pipefail
           title="CI alarm: \"${WF_NAME}\" failed"
