@@ -270,6 +270,75 @@ def test_linkedin_refreshes_token_on_401_and_retries(monkeypatch):
     assert os.environ["LINKEDIN_ACCESS_TOKEN"] == "fresh"
 
 
+def test_linkedin_reshare_shape(monkeypatch):
+    monkeypatch.setenv("LINKEDIN_ORG_ID", "12345")
+    monkeypatch.setenv("LINKEDIN_ACCESS_TOKEN", "tok-abc")
+    fake, calls = _li_recorder([(201, {"x-restli-id": "urn:li:share:77"}, {})])
+    monkeypatch.setattr(sp, "_li_request", fake)
+    url = sp.LinkedInChannel("linkedin").reshare("urn:li:share:99", "urn:li:organization:120343970")
+    assert url.endswith("urn:li:share:77/")
+    body = calls[0]["json"]
+    assert body["author"] == "urn:li:organization:120343970"
+    assert body["reshareContext"] == {"parent": "urn:li:share:99"}
+
+
+def _reshare_run(monkeypatch, tmp_path, ledger: dict, reshare_fails: bool):
+    """Run main() once with a campaign post that NetSec reshares."""
+    calls = []
+
+    class _Fake(sp.Channel):
+        def configured(self):
+            return True
+
+        def publish(self, post):
+            calls.append(self.name)
+            if self.name == "linkedin":
+                self.last_urn = "urn:li:share:99"
+            return f"https://{self.name}.example/1"
+
+        def reshare(self, parent, org):
+            calls.append(("reshare", parent, org))
+            if reshare_fails:
+                raise RuntimeError("HTTP 403")
+            return "https://linkedin.example/2"
+
+    post = sp.Post(key="campaign::2027-01-14::closed-1", title="Panel 1", summary="", link="https://x/",
+                   linkedin_text="Panel 1 @NetSec", bluesky_text="Panel 1", reshare=("NetSec",))
+    monkeypatch.setattr(sp, "CHANNELS", {"bluesky": _Fake, "linkedin": _Fake})
+    monkeypatch.setattr(sp, "pending", lambda ledger, *_a, **_k: [post])
+    monkeypatch.setattr(sp, "campaign_held", lambda *_a, **_k: [])
+    monkeypatch.setattr(sp, "LEDGER", tmp_path / "ledger.json")
+    (tmp_path / "ledger.json").write_text(json.dumps(ledger), encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["social-post.py", "--live", "--channel", "all"])
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "summary.md"))
+    monkeypatch.setenv("GITHUB_OUTPUT", str(tmp_path / "out.txt"))
+    sp.main()
+    return calls, json.loads((tmp_path / "ledger.json").read_text(encoding="utf-8"))
+
+
+def test_campaign_post_is_reshared_by_netsec(monkeypatch, tmp_path):
+    calls, ledger = _reshare_run(monkeypatch, tmp_path, {"posted": []}, reshare_fails=False)
+    assert ("reshare", "urn:li:share:99", "urn:li:organization:120343970") in calls
+    assert "campaign::2027-01-14::closed-1" in ledger["posted"]
+    assert ledger["linkedin_urns"]["campaign::2027-01-14::closed-1"] == "urn:li:share:99"
+
+
+def test_failed_reshare_is_retried_alone(monkeypatch, tmp_path):
+    key = "campaign::2027-01-14::closed-1"
+    calls, ledger = _reshare_run(monkeypatch, tmp_path, {"posted": []}, reshare_fails=True)
+    assert f"{key}#linkedin" in ledger["posted"] and f"{key}#bluesky" in ledger["posted"]
+    assert key not in ledger["posted"] and f"{key}#linkedin-netsec" not in ledger["posted"]
+    calls, ledger = _reshare_run(monkeypatch, tmp_path, ledger, reshare_fails=False)
+    assert calls == [("reshare", "urn:li:share:99", "urn:li:organization:120343970")], calls
+    assert key in ledger["posted"]
+
+
+def test_campaign_entry_carries_its_reshare(monkeypatch, tmp_path):
+    _campaign(monkeypatch, tmp_path, [dict(_LAUNCH, reshare=["NetSec"])])
+    [p] = sp.read_campaign(sp.dt.date(2027, 1, 13))
+    assert p.reshare == ("NetSec",)
+
+
 # -- main() ------------------------------------------------------------------
 def _stub(monkeypatch, tmp_path, *, configured=True, fail=None):
     class _Fake(sp.Channel):

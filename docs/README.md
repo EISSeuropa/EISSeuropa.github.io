@@ -28,6 +28,7 @@ Maintainer-facing docs for [eiss-europa.com](https://eiss-europa.com)
 | [belvedere-pipeline.md](belvedere-pipeline.md) | How a Belvedere post goes from Ready in the tracker to the site and LinkedIn on the first Tuesday of the month: the Doc layout, the publishing PR and its set-up (#2349). |
 | [news-publishing.md](news-publishing.md) | The News surface: the homepage "Latest" section, the `/news` archive, the Atom feed, and how an item gets added. |
 | [anniversary-2027.md](anniversary-2027.md) | The #EISS10 anniversary automation: the four workflows, the settings to fill in, regenerating the logos and post cards, and what to switch off in January 2028. |
+| [social-campaigns.md](social-campaigns.md) | Social media campaigns on LinkedIn and Bluesky (#EISS10, ESSC 2027): the monthly approval PR, the blocking check, the NetSec reshare, and adding a campaign. |
 | [publication-matching.md](publication-matching.md) | Linking ESSC papers to their later-published versions: the matcher, the review queue, the confirm step, the monthly sync. |
 | [anthology-corpus-note.md](anthology-corpus-note.md) | The public corpus-description note: scope, sources, the theme vocabulary, co-authorship, coverage, limitations. Drafted for deposit. |
 | [corpus-archiving.md](corpus-archiving.md) | Depositing the Anthology outside the repo: the Zenodo concept vs version DOI, where the DOI surfaces, the versioning cadence, HAL. |
