@@ -39,6 +39,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   sanity:
@@ -150,3 +151,21 @@ jobs:
           pip install -r scripts/requirements.txt
           python3 scripts/test-news-image.py
           python3 scripts/test-sync-board.py
+
+      # The #EISS10 campaign posts (#2364): strict on a PR that changes
+      # data/campaign-posts.json, such as the monthly queue PR, where a
+      # problem blocks the merge. A warning on every other PR. Needs the
+      # built _site/ for the link check, Node for the plan, Pillow for the
+      # card size.
+      - name: Check the #EISS10 campaign posts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR}/files" --paginate --jq '.[].filename' \
+              | grep -qx 'data/campaign-posts.json'; then
+            python3 scripts/check-campaign-posts.py
+          else
+            python3 scripts/check-campaign-posts.py --warn-only
+          fi
+          python3 scripts/test-check-campaign-posts.py

@@ -781,6 +781,19 @@ def test_campaign_posts_join_the_news_run_and_respect_the_ledger(monkeypatch, tm
     assert [p.key for p in sp.pending({"posted": ["campaign::2026-11-11::eiss-at-ten"]})] == ["news::2026-11-10::a"]
 
 
+def test_board_post_about_someone_who_left_is_held(monkeypatch, tmp_path):
+    _campaign(monkeypatch, tmp_path, [dict(_BOARD, member="Dr A B")])
+    board = tmp_path / "board.json"
+    board.write_text(json.dumps({"members": [{"name": "Dr A B"}]}), encoding="utf-8")
+    monkeypatch.setattr(sp, "BOARD_JSON", board)
+    day = sp.dt.date(2027, 2, 4)
+    assert [p.title for p in sp.read_campaign(day)] == ["Meet the board: Dr A B"]
+    board.write_text(json.dumps({"members": [{"name": "Dr A B", "roleEndDate": "2026-12-03"}]}), encoding="utf-8")
+    assert sp.read_campaign(day) == []
+    assert [e["slug"] for e in sp.campaign_held(set(), day)] == ["dr-a-b"]
+    assert sp.campaign_held({"campaign::2027-02-04::dr-a-b"}, day) == []
+
+
 def test_campaign_preview_shows_a_later_date(monkeypatch, tmp_path):
     _campaign(monkeypatch, tmp_path, [_LAUNCH])
     monkeypatch.setenv("SHOW_FUTURE", "1")

@@ -15,18 +15,19 @@ English only: French and German versions are translated by hand or not at all.
 
 Usage
 -----
-    python3 scripts/make-anniversary-posts.py --schedule --quarter 2027Q1 [--body FILE]
-    python3 scripts/make-anniversary-posts.py <out-dir> [--quarter 2027Q1]
+    python3 scripts/make-anniversary-posts.py --schedule --month 2027-02 [--body FILE]
+    python3 scripts/make-anniversary-posts.py <out-dir> [--month 2027-02 | --quarter 2027Q1]
 
---schedule writes the quarter into the repository: its cards under
+--schedule writes the month into the repository: its cards under
 data/campaign-2027/ and its entries in data/campaign-posts.json, replacing
-that quarter's earlier entries. scripts/social-post.py posts each entry to
-LinkedIn and Bluesky on its date. --body writes the quarterly PR's body
-(.github/workflows/social-queue.yml, #2364): merging that PR approves the
-quarter.
+that month's earlier entries. scripts/social-post.py posts each entry to
+LinkedIn and Bluesky on its date. --body writes the monthly PR's body
+(.github/workflows/social-queue.yml, #2364), headed by the report of
+scripts/check-campaign-posts.py: merging that PR approves the month, and a
+failing check blocks it.
 
 With an <out-dir>, the cards and queue.md go there instead, for the shared
-export set. With no --quarter, the whole year.
+export set. With no --month or --quarter, the whole year.
 
 Cards are HTML pages rendered by headless Chrome (override with $CHROME) and
 cropped with Pillow.
@@ -97,6 +98,17 @@ LAUNCH = dt.date(2027, 1, 13)
 THROWBACKS = {1: 2017, 2: 2018, 3: 2019, 4: 2020, 5: 2021, 7: 2022, 9: 2023, 10: 2024, 11: 2025, 12: 2026}
 THEME_MONTHS = [2, 3, 4, 5, 7, 9, 10, 11, 12]
 LEADERSHIP = 3   # the first three board entries lead the launch post instead
+# How a board role reads on a card and in a caption (decided 3 December 2026).
+ROLE_LABELS = {"Board Member": "Member of the Board"}
+
+
+def role_label(role: str) -> str:
+    return ROLE_LABELS.get(role, role)
+
+
+def role_in_sentence(role: str) -> str:
+    """"Member of the Board" keeps its capitals mid-sentence, "Treasurer" does not."""
+    return role_label(role) if role in ROLE_LABELS else role.lower()
 
 
 def posts(data: dict) -> list[dict]:
@@ -156,8 +168,9 @@ def posts(data: dict) -> list[dict]:
         where = ", ".join(x for x in (m.get("position"), m.get("institution")) if x)
         out.append(dict(
             date=date, kind="board", slug=m.get("slug") or slugify(m["name"]), title=f"Meet the board: {m['name']}",
-            card=dict(eyebrow="Meet the board", headline=m["name"], lines=[m["role"], where], photo=m.get("photo")),
-            caption=f"{TAG} Meet the board: {m['name']}, {m['role'].lower()} of EISS. {where}.\n{SITE}/board.html",
+            card=dict(eyebrow="Meet the board", headline=m["name"], lines=[role_label(m["role"]), where], photo=m.get("photo")),
+            member=m["name"],
+            caption=f"{TAG} Meet the board: {m['name']}, {role_in_sentence(m['role'])} of EISS. {where}.\n{SITE}/board.html",
             bluesky=f"{TAG} Meet the board: {m['name']}, {where}. {SITE}/board.html",
         ))
 
@@ -239,6 +252,13 @@ def render(page: str, png: Path, size: int = 1200) -> None:
     assert Image.open(png).size == (size, size), png
 
 
+def month_range(m: str) -> tuple[dt.date, dt.date]:
+    year, n = int(m[:4]), int(m[5:7])
+    start = dt.date(year, n, 1)
+    end = dt.date(year + (n == 12), n % 12 + 1, 1) - dt.timedelta(days=1)
+    return start, end
+
+
 def quarter_range(q: str | None) -> tuple[dt.date, dt.date]:
     if not q:
         return dt.date(2027, 1, 1), dt.date(2027, 12, 31)
@@ -264,6 +284,8 @@ def entry(p: dict) -> dict:
         "linkedin": p["caption"], "bluesky": p["bluesky"],
         "image": f"data/campaign-2027/{card_name(p)}", "imageAlt": card_alt(p["card"]),
     }
+    if p.get("member"):
+        e["member"] = p["member"]   # social-post.py holds the post if this person has left
     return e
 
 
@@ -290,11 +312,13 @@ def schedule(todo: list[dict], start: dt.date, end: dt.date, render_cards: bool)
     CAMPAIGN_JSON.write_text(json.dumps(entries, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def pr_body(todo: list[dict], start: dt.date, end: dt.date) -> str:
-    """The quarterly PR's body: every post with both captions (#2364)."""
+def pr_body(todo: list[dict], start: dt.date, end: dt.date, report: str = "") -> str:
+    """The monthly PR's body: the check report, then every post with both captions (#2364)."""
     out = [f"{len(todo)} #EISS10 posts, {long_date(start)} to {long_date(end)}, for LinkedIn and Bluesky. "
            "Merging this PR approves them. `social-post.yml` then posts each one on its date, "
            "at the weekday run of 07:41 UTC. Campaign tracker: #1871.\n"]
+    if report:
+        out.append(report + "\n")
     for p in todo:
         out.append(f"### {p['date'].strftime('%a')} {long_date(p['date'])} · {p['title']}\n\n"
                    f"Card: `data/campaign-2027/{card_name(p)}`\n\n{caption_block(p)}")
@@ -304,15 +328,17 @@ def pr_body(todo: list[dict], start: dt.date, end: dt.date) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("out", type=Path, nargs="?", help="export folder (cards and queue.md)")
-    ap.add_argument("--schedule", action="store_true", help="write the quarter into data/ for social-post.py")
-    ap.add_argument("--body", type=Path, help="with --schedule: write the quarterly PR body here")
-    ap.add_argument("--quarter", help="e.g. 2027Q1; default the whole year")
+    ap.add_argument("--schedule", action="store_true", help="write the period into data/ for social-post.py")
+    ap.add_argument("--body", type=Path, help="with --schedule: write the monthly PR body here")
+    period = ap.add_mutually_exclusive_group()
+    period.add_argument("--month", help="e.g. 2027-02")
+    period.add_argument("--quarter", help="e.g. 2027Q1; default the whole year")
     ap.add_argument("--no-images", action="store_true", help="captions only")
     args = ap.parse_args()
     if bool(args.out) == args.schedule:
         ap.error("give either an export folder or --schedule")
 
-    start, end = quarter_range(args.quarter)
+    start, end = month_range(args.month) if args.month else quarter_range(args.quarter)
     todo = [p for p in posts(load()) if start <= p["date"] <= end]
     for p in todo:
         assert len(p["bluesky"]) <= BLUESKY_LIMIT, (card_name(p), len(p["bluesky"]))
@@ -320,7 +346,10 @@ def main() -> None:
     if args.schedule:
         schedule(todo, start, end, not args.no_images)
         if args.body:
-            args.body.write_text(pr_body(todo, start, end), encoding="utf-8")
+            report = subprocess.run([sys.executable, str(REPO / "scripts" / "check-campaign-posts.py"), "--markdown",
+                                     "--from", start.isoformat(), "--to", end.isoformat()],
+                                    cwd=REPO, capture_output=True, text=True).stdout
+            args.body.write_text(pr_body(todo, start, end, report), encoding="utf-8")
         for p in todo:
             print(card_name(p))
         return
