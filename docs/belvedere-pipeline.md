@@ -46,7 +46,7 @@ The news item's summary is "New post on Belvedere by <author>. <summary>", or th
 
 ## Set-up (once, by the maintainer)
 
-The weekday run is off until the repository variable `BELVEDERE_PIPELINE_ENABLED` is `true`. A run by hand (Actions > Open the Belvedere publishing PR > Run workflow) always goes, for testing.
+The weekday run has been on since 2 December 2026, with the repository variable `BELVEDERE_PIPELINE_ENABLED` set to `true`. Set it to `false` to pause the weekday run. A run by hand (Actions > Open the Belvedere publishing PR > Run workflow) always goes, for testing.
 
 ### 1. Google access, read only, without a stored key
 
@@ -101,6 +101,6 @@ Settings > Secrets and variables > Actions, in this repository:
 
 1. Run the workflow by hand with the title blank. With no row at Ready, it ends with "No Ready post is due a pull request today", which shows that the Google sign-in and the tracker read work. A 403 means step 2 is missing. An error in the sign-in step means a variable from step 1 is wrong.
 2. With a post at Ready and its Doc in the layout above, run it by hand with the post's title. Check the pull request it opens. Close it and delete its branch if it is not ready, or keep it.
-3. Set the variable `BELVEDERE_PIPELINE_ENABLED` to `true`.
+3. Set the variable `BELVEDERE_PIPELINE_ENABLED` to `true` (done on 2 December 2026).
 
 How EISS operates it and who holds the Google Cloud project: the DevOps handbook (EISS Restricted > DevOps).

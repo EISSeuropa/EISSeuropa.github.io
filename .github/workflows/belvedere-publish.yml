@@ -11,8 +11,9 @@
 # A branch that already exists is left alone, so edits on it are kept. One
 # post a run. docs/belvedere-pipeline.md has the Doc layout and the set-up.
 #
-# The weekday run is off until the repository variable
-# BELVEDERE_PIPELINE_ENABLED is `true`. A run by hand always goes.
+# The weekday run goes while the repository variable
+# BELVEDERE_PIPELINE_ENABLED is `true` (since 2 December 2026). A run by
+# hand always goes.
 # It needs:
 #   variables  BELVEDERE_TRACKER (the tracker's Sheet ID), ANTHROPIC_MODEL,
 #              GCP_WIF_PROVIDER and GCP_SERVICE_ACCOUNT (Workload Identity
