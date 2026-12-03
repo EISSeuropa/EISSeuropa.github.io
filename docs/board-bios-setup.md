@@ -5,7 +5,7 @@ and wiring the published Sheet into the sync workflow.
 **One-time setup, ~30 minutes.** After this, board updates are:
 
 1. A board / support-team member submits or updates their bio via the Form.
-2. The workflow runs itself every Monday at 05:30 UTC. To pick a
+2. The workflow runs itself every second day at 05:30 UTC. To pick a
    submission up sooner, go to Actions → *Sync board bios from Google
    Form* → *Run workflow*.
 3. A PR appears. You review the diff (one file, `src/_data/board.json`)
@@ -23,7 +23,7 @@ use the label. `docs/news-publishing.md` has the detail.
 ## How the pipeline works
 
 ```
-Google Form ──► Google Sheet ──► sync-board.yml (weekly) ──► PR ──► review + merge ──► /board.html
+Google Form ──► Google Sheet ──► sync-board.yml (every 2 days) ──► PR ──► review + merge ──► /board.html
 ```
 
 Two repo-side moving parts:
@@ -299,7 +299,7 @@ with an End date, that date wins over the cohort and the old answer
 in `src/_data/systemHealth.js`), which lists only people who already
 have a card, and names each date it took in the PR body under "End
 dates from the lifecycle sheet". An extension or an early exit is then
-typed once, in the sheet, and reaches the card at the next weekly sync.
+typed once, in the sheet, and reaches the card at the next sync, within two days.
 If the app cannot be read, the sync keeps the cohort's date.
 The label is built the same way on both sides, so a cohort renamed in
 `cohorts.json` only matches once the script has refreshed the choices.
@@ -517,7 +517,7 @@ working HTTPS, so the `https://` URL her entry carries is dead in a
 real browser and fails the external-link CI gate on every
 HTML-touching PR. It was corrected by hand and reverted by the next
 sync ([#1115](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/1115)),
-and now that the workflow runs weekly a hand fix lasts until Monday.
+and now that the workflow runs every second day a hand fix lasts two days at most.
 
 So pin it in `scripts/board-source.json` instead:
 

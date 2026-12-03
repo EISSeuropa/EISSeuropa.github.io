@@ -15,12 +15,13 @@
 #      state), the script no-ops cleanly so this workflow stays green
 #      while the Google Form is still being set up.
 #
-# Why weekly
-#   The board changes a few times a year, so most runs are no-ops that
-#   exit silently without opening a PR. The weekly tick means a
-#   submission lands on the site within days rather than waiting for
-#   someone to remember to dispatch the workflow. Manual dispatch stays
-#   available for when submissions are known to be in.
+# Why every second day
+#   Most runs are no-ops that exit silently without opening a PR. The
+#   run every second day carries an End date edited in the lifecycle
+#   sheet to the card within two days, and clears the "Website check"
+#   note on the status web app's "Volunteer accounts" check once the PR
+#   is merged. Manual dispatch stays available for when submissions are
+#   known to be in.
 #
 # Where to look
 #   - The sync logic lives in scripts/sync-board.py.
@@ -33,7 +34,7 @@ name: Sync board bios from Google Form
 
 on:
   schedule:
-    - cron: '30 5 * * 1' # 05:30 UTC every Monday, ahead of the other Monday syncs.
+    - cron: '30 5 */2 * *' # 05:30 UTC every second day (odd days of the month, so the 31st and the 1st run back to back).
   workflow_dispatch: # Manual run from the Actions tab.
 
 permissions:
