@@ -2,7 +2,8 @@
 """Generate the anniversary year's social posts from the site's data (#1865).
 
 Every 2027 #EISS10 post that can be written from data, as a 1200 × 1200 card
-plus a LinkedIn caption and a shorter X caption:
+plus a LinkedIn caption and a Bluesky caption (300 characters at most). The
+campaign runs on LinkedIn and Bluesky only (#2364):
 
     launch       13 January: the anniversary itself
     throwback    one past edition a month, no post in June or August (#1853)
@@ -14,14 +15,22 @@ English only: French and German versions are translated by hand or not at all.
 
 Usage
 -----
+    python3 scripts/make-anniversary-posts.py --schedule --quarter 2027Q1 [--body FILE]
     python3 scripts/make-anniversary-posts.py <out-dir> [--quarter 2027Q1]
 
-Writes <out-dir>/<date>-<kind>-<slug>.png for each post in range and
-<out-dir>/queue.md, the checklist the quarterly queue issue is made of
-(.github/workflows/social-queue.yml, #1866). With no --quarter, the whole year.
+--schedule writes the quarter into the repository: its cards under
+data/campaign-2027/ and its entries in data/campaign-posts.json, replacing
+that quarter's earlier entries. scripts/social-post.py posts each entry to
+LinkedIn and Bluesky on its date. --body writes the quarterly PR's body
+(.github/workflows/social-queue.yml, #2364): merging that PR approves the
+quarter. A "Meet the board" entry also waits for the member's confirmation
+of their card in data/campaign-confirmations.json.
+
+With an <out-dir>, the cards and queue.md go there instead, for the shared
+export set. With no --quarter, the whole year.
 
 Cards are HTML pages rendered by headless Chrome (override with $CHROME) and
-cropped with Pillow. A design instrument, not a build step.
+cropped with Pillow.
 """
 from __future__ import annotations
 
@@ -37,6 +46,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SITE = "https://eiss-europa.com"
+CAMPAIGN_JSON = REPO / "data" / "campaign-posts.json"
+CARD_DIR = REPO / "data" / "campaign-2027"
+BLUESKY_LIMIT = 300
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 TAG = "#EISS10"
 ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"]
@@ -104,7 +116,7 @@ def posts(data: dict) -> list[dict]:
                  f"Since then: {facts['conferences']['held']} conferences across Europe, {a['papers']} papers by {a['authors']} authors in the Anthology, "
                  f"and a COST Action, NetSec, that EISS co-founded. The tenth conference meets in Belgrade on 10–11 June 2027. "
                  f"Thank you to everyone who made the first ten years. {TAG}\n{SITE}/"),
-        short=f"Ten years ago today, the first EISS conference opened in Paris. {facts['conferences']['held']} conferences and {a['papers']} papers later, the tenth meets in Belgrade in June. {TAG} {SITE}/",
+        bluesky=f"Ten years ago today, the first EISS conference opened in Paris. {facts['conferences']['held']} conferences and {a['papers']} papers later, the tenth meets in Belgrade in June. {TAG} {SITE}/",
     ))
 
     for month, year in THROWBACKS.items():
@@ -116,7 +128,7 @@ def posts(data: dict) -> list[dict]:
                           lines=["Deferred by the pandemic", "Met in Lisbon, September 2021, in person and online"]),
                 caption=(f"{TAG} throwback: 2020. The conference planned for that year was deferred by the pandemic. "
                          f"It met a year later in Lisbon, on 3–4 September 2021, in person and online.\n{SITE}/2020.html"),
-                short=f"{TAG} throwback: 2020, the conference that waited a year. It met in Lisbon in September 2021, in person and online. {SITE}/2020.html",
+                bluesky=f"{TAG} throwback: 2020, the conference that waited a year. It met in Lisbon in September 2021, in person and online. {SITE}/2020.html",
             ))
             continue
         e = eds[year]
@@ -133,7 +145,7 @@ def posts(data: dict) -> list[dict]:
                              f"{e['papers']} papers, now in the Anthology"]),
             caption=(f"{TAG} throwback: {e['city']}, {when}. The {ORDINALS[e['ordinal'] - 1]} annual conference met {at}. "
                      f"{e['papers']} of its papers are in the Anthology.\n{SITE}/{year}.html"),
-            short=f"{TAG} throwback: {e['city']}, {year}, the {ORDINALS[e['ordinal'] - 1]} annual conference. {e['papers']} of its papers are in the Anthology. {SITE}/{year}.html",
+            bluesky=f"{TAG} throwback: {e['city']}, {year}, the {ORDINALS[e['ordinal'] - 1]} annual conference. {e['papers']} of its papers are in the Anthology. {SITE}/{year}.html",
         ))
 
     board = [m for m in data["members"] if not m.get("formerMember")][LEADERSHIP:]
@@ -143,8 +155,9 @@ def posts(data: dict) -> list[dict]:
         out.append(dict(
             date=date, kind="board", slug=m.get("slug") or slugify(m["name"]), title=f"Meet the board: {m['name']}",
             card=dict(eyebrow="Meet the board", headline=m["name"], lines=[m["role"], where], photo=m.get("photo")),
+            confirm=True,   # posted only once the member has confirmed the card (#2364)
             caption=f"{TAG} Meet the board: {m['name']}, {m['role'].lower()} of EISS. {where}.\n{SITE}/board.html",
-            short=f"{TAG} Meet the board: {m['name']}, {where}. {SITE}/board.html",
+            bluesky=f"{TAG} Meet the board: {m['name']}, {where}. {SITE}/board.html",
         ))
 
     themes = sorted(data["themes"], key=lambda t: -t["count"])
@@ -156,7 +169,7 @@ def posts(data: dict) -> list[dict]:
             card=dict(eyebrow="From the Anthology", headline=t["name"],
                       lines=[f"{t['count']} papers since {t['firstYear']}"], bars=t["byYear"]),
             caption=f"{TAG} From the Anthology: {t['count']} papers on “{t['name']}” have been presented at EISS conferences since {t['firstYear']}. Explore them in the Atlas.\n{url}",
-            short=f"{TAG} From the Anthology: {t['count']} papers on “{t['name']}” since {t['firstYear']}. {url}",
+            bluesky=f"{TAG} From the Anthology: {t['count']} papers on “{t['name']}” since {t['firstYear']}. {url}",
         ))
     return sorted(out, key=lambda p: (p["date"], p["kind"]))
 
@@ -233,26 +246,103 @@ def quarter_range(q: str | None) -> tuple[dt.date, dt.date]:
     return start, end
 
 
+def card_name(p: dict) -> str:
+    return f"{p['date'].isoformat()}-{p['kind']}-{p['slug']}.png"
+
+
+def card_alt(card: dict) -> str:
+    """The card's words, in reading order, as its image description."""
+    return ". ".join(x for x in [card["eyebrow"], card["headline"], *card["lines"]] if x) + ". #EISS10."
+
+
+def entry(p: dict) -> dict:
+    """One post as data/campaign-posts.json records it (read by social-post.py)."""
+    e = {
+        "date": p["date"].isoformat(), "kind": p["kind"], "slug": p["slug"], "title": p["title"],
+        "linkedin": p["caption"], "bluesky": p["bluesky"],
+        "image": f"data/campaign-2027/{card_name(p)}", "imageAlt": card_alt(p["card"]),
+    }
+    if p.get("confirm"):
+        e["confirm"] = p["slug"]
+    return e
+
+
+def caption_block(p: dict) -> str:
+    return (f"**LinkedIn**\n\n```text\n{p['caption']}\n```\n\n"
+            f"**Bluesky** ({len(p['bluesky'])} characters)\n\n```text\n{p['bluesky']}\n```\n")
+
+
+def schedule(todo: list[dict], start: dt.date, end: dt.date, render_cards: bool) -> None:
+    """Write the quarter into data/campaign-posts.json and data/campaign-2027/,
+    replacing what an earlier run wrote for the same quarter."""
+    CARD_DIR.mkdir(parents=True, exist_ok=True)
+    keep = []
+    if CAMPAIGN_JSON.exists():
+        keep = [e for e in json.loads(CAMPAIGN_JSON.read_text(encoding="utf-8"))
+                if not start.isoformat() <= e["date"] <= end.isoformat()]
+    for old in CARD_DIR.glob("*.png"):
+        if start.isoformat() <= old.name[:10] <= end.isoformat():
+            old.unlink()
+    for p in todo:
+        if render_cards:
+            render(card_html(p["card"]), CARD_DIR / card_name(p))
+    entries = sorted(keep + [entry(p) for p in todo], key=lambda e: (e["date"], e["kind"]))
+    CAMPAIGN_JSON.write_text(json.dumps(entries, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def pr_body(todo: list[dict], start: dt.date, end: dt.date) -> str:
+    """The quarterly PR's body: every post with both captions (#2364)."""
+    confirmed = {}
+    conf = REPO / "data" / "campaign-confirmations.json"
+    if conf.exists():
+        confirmed = json.loads(conf.read_text(encoding="utf-8"))
+    out = [f"{len(todo)} #EISS10 posts, {long_date(start)} to {long_date(end)}, for LinkedIn and Bluesky. "
+           "Merging this PR approves them. `social-post.yml` then posts each one on its date, "
+           "at the weekday run of 07:41 UTC. Campaign tracker: #1871.\n",
+           "A \"Meet the board\" post also waits for the member to confirm their card: add their slug and the "
+           "date of their reply to `data/campaign-confirmations.json`. Until then the post is held.\n"]
+    for p in todo:
+        state = ""
+        if p.get("confirm"):
+            state = (f" · confirmed {confirmed[p['slug']]}" if p["slug"] in confirmed
+                     else " · **waiting for confirmation**")
+        out.append(f"### {p['date'].strftime('%a')} {long_date(p['date'])} · {p['title']}{state}\n\n"
+                   f"Card: `data/campaign-2027/{card_name(p)}`\n\n{caption_block(p)}")
+    return "\n".join(out)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("out", type=Path)
+    ap.add_argument("out", type=Path, nargs="?", help="export folder (cards and queue.md)")
+    ap.add_argument("--schedule", action="store_true", help="write the quarter into data/ for social-post.py")
+    ap.add_argument("--body", type=Path, help="with --schedule: write the quarterly PR body here")
     ap.add_argument("--quarter", help="e.g. 2027Q1; default the whole year")
-    ap.add_argument("--no-images", action="store_true", help="captions and queue only")
+    ap.add_argument("--no-images", action="store_true", help="captions only")
     args = ap.parse_args()
+    if bool(args.out) == args.schedule:
+        ap.error("give either an export folder or --schedule")
 
     start, end = quarter_range(args.quarter)
     todo = [p for p in posts(load()) if start <= p["date"] <= end]
-    args.out.mkdir(parents=True, exist_ok=True)
-    md = [f"{len(todo)} posts, {long_date(start)} to {long_date(end)}. Schedule each one in LinkedIn's and X's own schedulers, then tick it.\n"]
     for p in todo:
-        name = f"{p['date'].isoformat()}-{p['kind']}-{p['slug']}.png"
+        assert len(p["bluesky"]) <= BLUESKY_LIMIT, (card_name(p), len(p["bluesky"]))
+
+    if args.schedule:
+        schedule(todo, start, end, not args.no_images)
+        if args.body:
+            args.body.write_text(pr_body(todo, start, end), encoding="utf-8")
+        for p in todo:
+            print(card_name(p))
+        return
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    md = [f"{len(todo)} posts, {long_date(start)} to {long_date(end)}, for LinkedIn and Bluesky.\n"]
+    for p in todo:
         if not args.no_images:
-            render(card_html(p["card"]), args.out / name)
-        assert len(p["short"]) <= 280, (name, len(p["short"]))
+            render(card_html(p["card"]), args.out / card_name(p))
         md.append(f"### {p['date'].strftime('%a')} {long_date(p['date'])} · {p['title']}\n\n"
-                  f"- [ ] LinkedIn\n- [ ] X\n\nImage: `{name}`\n\n**LinkedIn**\n\n```text\n{p['caption']}\n```\n\n"
-                  f"**X** ({len(p['short'])} characters)\n\n```text\n{p['short']}\n```\n")
-        print(name)
+                  f"Image: `{card_name(p)}`\n\n{caption_block(p)}")
+        print(card_name(p))
     (args.out / "queue.md").write_text("\n".join(md), encoding="utf-8")
 
 
