@@ -22,7 +22,6 @@ _spec.loader.exec_module(sp)
 # Tests see no #EISS10 campaign file unless they write one (#2364).
 _REPO_CAMPAIGN = sp.CAMPAIGN_JSON
 sp.CAMPAIGN_JSON = Path("/nonexistent/campaign-posts.json")
-sp.CONFIRMATIONS_JSON = Path("/nonexistent/campaign-confirmations.json")
 
 
 def _news(monkeypatch, tmp_path, items):
@@ -729,14 +728,10 @@ def test_the_goodbye_go_live_date_in_the_repository_is_a_date_or_null():
 # --------------------------------------------------------------------------
 # #EISS10 campaign posts (#2364)
 # --------------------------------------------------------------------------
-def _campaign(monkeypatch, tmp_path, entries, confirmations=None):
+def _campaign(monkeypatch, tmp_path, entries):
     f = tmp_path / "campaign-posts.json"
     f.write_text(json.dumps(entries), encoding="utf-8")
     monkeypatch.setattr(sp, "CAMPAIGN_JSON", f)
-    if confirmations is not None:
-        c = tmp_path / "campaign-confirmations.json"
-        c.write_text(json.dumps(confirmations), encoding="utf-8")
-        monkeypatch.setattr(sp, "CONFIRMATIONS_JSON", c)
 
 
 _LAUNCH = {"date": "2027-01-13", "kind": "launch", "slug": "eiss-at-ten", "title": "EISS turns ten",
@@ -745,8 +740,7 @@ _LAUNCH = {"date": "2027-01-13", "kind": "launch", "slug": "eiss-at-ten", "title
            "image": "data/campaign-2027/missing.png", "imageAlt": "Card"}
 _BOARD = {"date": "2027-02-04", "kind": "board", "slug": "dr-a-b", "title": "Meet the board: Dr A B",
           "linkedin": "#EISS10 Meet the board: Dr A B.\nhttps://eiss-europa.com/board.html",
-          "bluesky": "#EISS10 Meet the board: Dr A B. https://eiss-europa.com/board.html",
-          "confirm": "dr-a-b"}
+          "bluesky": "#EISS10 Meet the board: Dr A B. https://eiss-europa.com/board.html"}
 
 
 def test_campaign_post_waits_for_its_day_and_keeps_its_texts(monkeypatch, tmp_path):
@@ -774,14 +768,10 @@ def test_campaign_post_uses_its_card(monkeypatch, tmp_path):
             card.parent.rmdir()
 
 
-def test_board_post_is_held_until_confirmed(monkeypatch, tmp_path):
-    _campaign(monkeypatch, tmp_path, [_BOARD], confirmations={})
-    day = sp.dt.date(2027, 2, 4)
-    assert sp.read_campaign(day) == []
-    assert [e["slug"] for e in sp.campaign_held(set(), day)] == ["dr-a-b"]
-    _campaign(monkeypatch, tmp_path, [_BOARD], confirmations={"dr-a-b": "2027-01-21"})
-    assert [p.title for p in sp.read_campaign(day)] == ["Meet the board: Dr A B"]
-    assert sp.campaign_held(set(), day) == []
+def test_board_post_goes_out_on_its_day(monkeypatch, tmp_path):
+    _campaign(monkeypatch, tmp_path, [_BOARD])
+    assert sp.read_campaign(sp.dt.date(2027, 2, 3)) == []
+    assert [p.title for p in sp.read_campaign(sp.dt.date(2027, 2, 4))] == ["Meet the board: Dr A B"]
 
 
 def test_campaign_posts_join_the_news_run_and_respect_the_ledger(monkeypatch, tmp_path):

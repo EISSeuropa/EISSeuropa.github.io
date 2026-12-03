@@ -23,8 +23,7 @@ data/campaign-2027/ and its entries in data/campaign-posts.json, replacing
 that quarter's earlier entries. scripts/social-post.py posts each entry to
 LinkedIn and Bluesky on its date. --body writes the quarterly PR's body
 (.github/workflows/social-queue.yml, #2364): merging that PR approves the
-quarter. A "Meet the board" entry also waits for the member's confirmation
-of their card in data/campaign-confirmations.json.
+quarter.
 
 With an <out-dir>, the cards and queue.md go there instead, for the shared
 export set. With no --quarter, the whole year.
@@ -155,7 +154,6 @@ def posts(data: dict) -> list[dict]:
         out.append(dict(
             date=date, kind="board", slug=m.get("slug") or slugify(m["name"]), title=f"Meet the board: {m['name']}",
             card=dict(eyebrow="Meet the board", headline=m["name"], lines=[m["role"], where], photo=m.get("photo")),
-            confirm=True,   # posted only once the member has confirmed the card (#2364)
             caption=f"{TAG} Meet the board: {m['name']}, {m['role'].lower()} of EISS. {where}.\n{SITE}/board.html",
             bluesky=f"{TAG} Meet the board: {m['name']}, {where}. {SITE}/board.html",
         ))
@@ -262,8 +260,6 @@ def entry(p: dict) -> dict:
         "linkedin": p["caption"], "bluesky": p["bluesky"],
         "image": f"data/campaign-2027/{card_name(p)}", "imageAlt": card_alt(p["card"]),
     }
-    if p.get("confirm"):
-        e["confirm"] = p["slug"]
     return e
 
 
@@ -292,21 +288,11 @@ def schedule(todo: list[dict], start: dt.date, end: dt.date, render_cards: bool)
 
 def pr_body(todo: list[dict], start: dt.date, end: dt.date) -> str:
     """The quarterly PR's body: every post with both captions (#2364)."""
-    confirmed = {}
-    conf = REPO / "data" / "campaign-confirmations.json"
-    if conf.exists():
-        confirmed = json.loads(conf.read_text(encoding="utf-8"))
     out = [f"{len(todo)} #EISS10 posts, {long_date(start)} to {long_date(end)}, for LinkedIn and Bluesky. "
            "Merging this PR approves them. `social-post.yml` then posts each one on its date, "
-           "at the weekday run of 07:41 UTC. Campaign tracker: #1871.\n",
-           "A \"Meet the board\" post also waits for the member to confirm their card: add their slug and the "
-           "date of their reply to `data/campaign-confirmations.json`. Until then the post is held.\n"]
+           "at the weekday run of 07:41 UTC. Campaign tracker: #1871.\n"]
     for p in todo:
-        state = ""
-        if p.get("confirm"):
-            state = (f" · confirmed {confirmed[p['slug']]}" if p["slug"] in confirmed
-                     else " · **waiting for confirmation**")
-        out.append(f"### {p['date'].strftime('%a')} {long_date(p['date'])} · {p['title']}{state}\n\n"
+        out.append(f"### {p['date'].strftime('%a')} {long_date(p['date'])} · {p['title']}\n\n"
                    f"Card: `data/campaign-2027/{card_name(p)}`\n\n{caption_block(p)}")
     return "\n".join(out)
 

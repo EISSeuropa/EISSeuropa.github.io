@@ -43,7 +43,6 @@ on:
     paths:
       - 'src/_data/news.json'
       - 'data/campaign-posts.json'
-      - 'data/campaign-confirmations.json'
   schedule:
     # 07:41 UTC on weekdays: 08:41 in Paris in winter, 09:41 in summer, after
     # the 04:15 UTC deploy. Off the hour, as GitHub delays runs at :00.

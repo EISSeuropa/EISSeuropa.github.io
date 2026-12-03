@@ -33,11 +33,6 @@ The campaign runs on LinkedIn and Bluesky only. X gets no campaign posts
    An entry goes out on the weekday run (07:41 UTC) of its date, with its
    own LinkedIn and Bluesky text and its card, and is recorded in
    `data/social-posted.json` as `campaign::<date>::<slug>`.
-4. A "Meet the board" entry carries `confirm`, the member's slug. It is held
-   until `data/campaign-confirmations.json` records the date the member
-   confirmed their card and caption by email. A held entry whose day has
-   come is a warning in the run summary. Add the confirmation in a PR, or
-   delete the entry from `data/campaign-posts.json` to drop the post.
 
 To withdraw a post before its date, delete its entry from
 `data/campaign-posts.json` in a PR. To change a caption, edit the entry. The
@@ -124,7 +119,7 @@ Plan this for January 2028:
 - The queue and metrics workflows go quiet on their own: the post schedule
   ends in December 2027, and the metrics report stops after December 2027.
   Delete `social-queue.yml`, `campaign-metrics.yml`, `make-anniversary-posts.py`,
-  `data/campaign-posts.json`, `data/campaign-confirmations.json` and
+  `data/campaign-posts.json` and
   `data/campaign-2027/` at leisure, and the campaign reader in
   `social-post.py` with them.
 - Revert profile pictures and banners to the regular logo on 1 January 2028.

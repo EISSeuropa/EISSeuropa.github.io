@@ -1,3 +1,0 @@
-{
-  "_documentation": "#EISS10 'Meet the board' posts (#2364). Each key is a board member's slug, as in data/campaign-posts.json `confirm`, and each value the date (YYYY-MM-DD) the member confirmed their card and caption by email. scripts/social-post.py holds a member's post until their slug is here. Keys starting with _ are ignored."
-}

@@ -8,8 +8,7 @@
 # post with its LinkedIn and Bluesky text. Merging the PR approves the
 # quarter: scripts/social-post.py then posts each entry on its date, at the
 # weekday run of social-post.yml. The campaign runs on LinkedIn and Bluesky
-# only. A "Meet the board" post also waits for the member's confirmation in
-# data/campaign-confirmations.json. Outside 2027 the script finds no posts,
+# only. Outside 2027 the script finds no posts,
 # nothing changes and no PR is opened. A rerun updates the open PR.
 #
 # Notifications (docs/notifications.md): a failed run is an IT alert to
