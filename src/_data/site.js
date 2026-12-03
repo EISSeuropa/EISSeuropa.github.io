@@ -27,9 +27,10 @@ module.exports = {
     "The largest and most diverse European gathering of scholars and practitioners on security issues.",
   url: "https://eiss-europa.com",
   contactEmail: "contact@eiss-europa.com",
-  // Volunteer applications go through the form. internship@ takes questions
-  // only, on /internship.html in all three locales.
-  internshipEmail: "internship@eiss-europa.com",
+  // Volunteer applications go through the form. Applicants' questions go to the
+  // internship coordinator's own address, on /internship.html in all three
+  // locales. internship@ is the volunteers' shared inbox, not a contact.
+  volunteerContactEmail: "arthur.laudrain@eiss-europa.com",
   volunteerFormUrl:
     "https://docs.google.com/forms/d/e/1FAIpQLSf9eL5jfytQehP9_wCrveDx_m8GM4sEV-JfdXnvHO2DYn0rOw/viewform",
 

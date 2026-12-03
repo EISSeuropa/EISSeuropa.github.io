@@ -21,7 +21,9 @@ there, and a cohort drops off the page once its end date passes.
 
 Applicants apply through the volunteer application form, a Google Form
 whose address is `volunteerFormUrl` in `src/_data/site.js`. The page
-gives internship@ (`internshipEmail`) for questions only.
+gives the internship coordinator's address, arthur.laudrain@
+(`volunteerContactEmail`), for questions. internship@ is the volunteers'
+shared inbox, not a contact for applicants.
 
 | Cohort | Dates | Call out by | Applications close |
 |---|---|---|---|
@@ -119,7 +121,7 @@ sequenceDiagram
   Script->>Reviewer: Emails Arthur that a draft is waiting, with the university's needs for an offer
   Reviewer->>Drafts: Checks, signs and sends the draft
   Drafts->>Applicant: Offer with the Joining Form link, or decline
-  Note over Applicant,Sheet: Applicants send questions to internship@eiss-europa.com
+  Note over Applicant,Sheet: Applicants send questions to arthur.laudrain@eiss-europa.com
 ```
 
 ### What is deleted when
