@@ -129,6 +129,7 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ### Changed
 
+- The volunteering page gives the internship coordinator's address, arthur.laudrain@eiss-europa.com, for applicants' questions, in place of internship@, which is the volunteers' shared inbox. The address is the same in English, French and German.
 - A Belvedere post or a news item can be scheduled. One dated after the day it is merged stays off the site, the feeds and LinkedIn and Bluesky until that date, then goes out that morning (#2349). eiss-europa.com/blog/index.json lists the published posts.
 - The Belvedere post "Europe's Starlink problem: what Ukraine shows us about New Space" opens with a four-sentence lede, in English, French and German. The French and German ledes are machine translations.
 - The Initiative page (EN, FR, DE) shows the EISS 10th-anniversary logo (the EISS lockup with "10 years, 2017–2027") at the top, in place of the EISS logo and the separate "10 years" mark. Screen readers hear "10 years, 2017–2027" in the page language.

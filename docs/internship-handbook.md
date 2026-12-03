@@ -21,7 +21,9 @@ there, and a cohort drops off the page once its end date passes.
 
 Applicants apply through the volunteer application form, a Google Form
 whose address is `volunteerFormUrl` in `src/_data/site.js`. The page
-gives internship@ (`internshipEmail`) for questions only.
+gives the internship coordinator's address, arthur.laudrain@
+(`volunteerContactEmail`), for questions. internship@ is the volunteers'
+shared inbox, not a contact for applicants.
 
 | Cohort | Dates | Call out by | Applications close |
 |---|---|---|---|

@@ -214,14 +214,14 @@
     "src/internship.njk": {
       "fr": {
         "file": "src/internship.fr.njk",
-        "source_sha1": "2672d4f5729b1bff928cc867c57f590d49154bac",
-        "translated_on": "2026-11-25",
+        "source_sha1": "6d2c208d90d143ed1464cca40707b824942b31aa",
+        "translated_on": "2026-12-03",
         "status": "beta"
       },
       "de": {
         "file": "src/internship.de.njk",
-        "source_sha1": "2672d4f5729b1bff928cc867c57f590d49154bac",
-        "translated_on": "2026-11-25",
+        "source_sha1": "6d2c208d90d143ed1464cca40707b824942b31aa",
+        "translated_on": "2026-12-03",
         "status": "beta"
       }
     },
