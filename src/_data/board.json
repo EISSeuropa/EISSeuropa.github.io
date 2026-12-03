@@ -222,7 +222,8 @@
       "themes": "Global affairs, International Peace &amp; Security, Environmental security.",
       "country": "Netherlands",
       "position": "Research Grant Advisor",
-      "institution": "University of Amsterdam"
+      "institution": "University of Amsterdam",
+      "roleEndDate": "2026-12-03"
     },
     {
       "name": "Sarka Kolmasova",
@@ -244,7 +245,7 @@
       "position": "Team Lead and Senior Researcher",
       "institution": "ETH Zürich, Center for Security Studies",
       "country": "Switzerland",
-      "bio": "Arthur specialises in election interference, disinformation, subversion, and military cyber operations. Previously, he was the Richard Lounsbery US-France Security Fellow at Stanford CISAC, and a Research Associate in Cyber Diplomacy at the Department of War Studies at King's College London. He is a member of the Management Committee of NetSec (Networking European Security Knowledge), a European Cooperation in Science and Technology project. He also maintains affiliations with Stanford CISAC and King's College London. Arthur has a wide profesionnal experience spanning think-tanks, consulting, and government projects. He obtained his DPhil from the University of Oxford (Wolfson College), and holds an MA (London) and LLM (Leiden). He is an Associate of King's College (AKC) and Fellow of the Higher Education Academy (FHEA). For his volunteering with non-profits over two decades, notably for EISS, he received from Minister Marie Barsacq the Médaille de la jeunesse, des sports et de l'engagement associatif in 2025.",
+      "bio": "Arthur specialises in election interference, disinformation, subversion, and military cyber operations. Previously, he was the Richard Lounsbery US-France Security Fellow at Stanford CISAC, and a Research Associate in Cyber Diplomacy at the Department of War Studies at King's College London. He is a member of the Management Committee of NetSec (Networking European Security Knowledge), a European Cooperation in Science and Technology project. He also maintains affiliations with Stanford CISAC and King's College London. Arthur has a wide profesionnal experience spanning think-tanks, consulting, and government projects. He obtained his DPhil from the University of Oxford (Wolfson College), and holds an MA (London) and LLM (Leiden). He is an Associate of King's College (AKC) and Fellow of the Higher Education Academy (FHEA).",
       "themes": "election interference, disinformation, subversion",
       "links": {
         "publicEmail": "arthur.laudrain@sipo.gess.ethz.ch",
@@ -252,6 +253,8 @@
         "orcid": "https://orcid.org/0000-0002-8642-2671",
         "linkedin": "https://www.linkedin.com/in/apb-ldn/"
       },
+      "workingGroups": "None yet",
+      "socialConsent": true,
       "slug": "arthur-laudrain"
     },
     {
@@ -398,7 +401,7 @@
         "linkedin": "https://www.linkedin.com/in/astha-dhal-sxc/"
       },
       "workingGroups": "None yet",
-      "roleEndDate": "2026-12-11"
+      "roleEndDate": "2026-12-12"
     },
     {
       "name": "Francisco Ferreira",
@@ -451,7 +454,7 @@
         "linkedin": "https://www.linkedin.com/in/giovanni-guerra-526373214/"
       },
       "workingGroups": "None yet",
-      "roleEndDate": "2026-12-04"
+      "roleEndDate": "2026-12-12"
     },
     {
       "name": "Kim Hirsch-Hoffmann",
@@ -502,13 +505,15 @@
       "name": "Mr James Roughan",
       "role": "Support Staff",
       "alt": "James Roughan",
-      "photo": "",
-      "position": "Final year BA International relations student",
+      "photo": "/assets/images/board/james-roughan.jpg",
+      "position": "BA International Relations",
       "institution": "SOAS",
       "country": "United Kingdom",
-      "bio": "Final year international relations student at SOAS University of London. Aspiring towards a masters in peace studies, with particular interest in the security-development nexus in post-colonial states.",
+      "bio": "Final year international relations student at SOAS University of London. Aspiring towards a masters in Peace Studies, with particular interest in the security-development nexus in post-colonial states.",
+      "themes": "Peace Studies, Nuclear deterrence, Development-Security Nexus, Post-Colonial Security Dilemma, European Defence Integration",
       "links": {
         "publicEmail": "jamesroughan123@gmail.com",
+        "website": "https://www.linkedin.com/in/james-roughan-b2ab4730b/",
         "linkedin": "https://www.linkedin.com/in/james-roughan-b2ab4730b/"
       },
       "workingGroups": "None yet",
