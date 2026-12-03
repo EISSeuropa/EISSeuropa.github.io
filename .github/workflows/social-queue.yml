@@ -1,15 +1,19 @@
-# Quarterly #EISS10 posts for the anniversary year (#1866, #2364).
+# Monthly #EISS10 posts for the anniversary year (#1866, #2364).
 #
-# On the first of December, March, June and September this workflow renders
-# the next quarter's cards and captions with scripts/make-anniversary-posts.py
-# --schedule (#1865), with every figure read from src/_data/facts.js at that
-# moment. It writes them into data/campaign-posts.json and data/campaign-2027/
-# and opens a PR, "Social queue: 2027Qn #EISS10 posts", whose body lists every
-# post with its LinkedIn and Bluesky text. Merging the PR approves the
-# quarter: scripts/social-post.py then posts each entry on its date, at the
-# weekday run of social-post.yml. The campaign runs on LinkedIn and Bluesky
-# only. Outside 2027 the script finds no posts,
-# nothing changes and no PR is opened. A rerun updates the open PR.
+# On the 15th of each month this workflow renders the next month's cards and
+# captions with scripts/make-anniversary-posts.py --schedule (#1865), with
+# every figure read from src/_data/facts.js at that moment. It writes them
+# into data/campaign-posts.json and data/campaign-2027/ and opens a PR,
+# "Social queue: 2027-MM #EISS10 posts". The body starts with the report of
+# scripts/check-campaign-posts.py, then lists every post with its LinkedIn
+# and Bluesky text. Build sanity runs the same check strictly on the PR, so
+# a problem (a placeholder, a passed or weekend date, a stale figure, a
+# board member who left, a missing card or photo, a dead link) blocks the
+# merge. Merging the PR approves the month: scripts/social-post.py then
+# posts each entry on its date, at the weekday run of social-post.yml. The
+# campaign runs on LinkedIn and Bluesky only. Outside 2027 the script finds
+# no posts, nothing changes and no PR is opened. A rerun updates the open
+# PR, so a fixed problem is picked up by running the workflow again.
 #
 # Notifications (docs/notifications.md): a failed run is an IT alert to
 # admin@ through failure-alarm.yml. The PR is a day-to-day notice to
@@ -18,11 +22,11 @@ name: Anniversary social queue
 
 on:
   schedule:
-    - cron: "0 7 1 3,6,9,12 *"
+    - cron: "0 7 15 * *"
   workflow_dispatch:
     inputs:
-      quarter:
-        description: "Quarter to queue, e.g. 2027Q1 (default: the next one)"
+      month:
+        description: "Month to queue, e.g. 2027-01 (default: next month)"
         required: false
 
 permissions:
@@ -50,24 +54,20 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r scripts/requirements.txt
 
-      - name: Pick the quarter
+      - name: Pick the month
         id: q
         env:
-          INPUT: ${{ inputs.quarter }}
+          INPUT: ${{ inputs.month }}
         run: |
-          if [ -n "$INPUT" ]; then q="$INPUT"; else
-            y=$(date -u +%Y); m=$(date -u +%-m); n=$(( (m - 1) / 3 + 2 ))
-            if [ "$n" -gt 4 ]; then n=1; y=$((y + 1)); fi
-            q="${y}Q${n}"
-          fi
-          echo "quarter=$q" >> "$GITHUB_OUTPUT"
+          if [ -n "$INPUT" ]; then m="$INPUT"; else m=$(date -u -d "$(date -u +%Y-%m-01) +1 month" +%Y-%m); fi
+          echo "month=$m" >> "$GITHUB_OUTPUT"
 
-      - name: Render the quarter into data/
+      - name: Render the month into data/ and check it
         env:
           CHROME: /usr/bin/google-chrome
         run: |
           python3 scripts/make-anniversary-posts.py --schedule \
-            --quarter "${{ steps.q.outputs.quarter }}" --body /tmp/queue-body.md
+            --month "${{ steps.q.outputs.month }}" --body /tmp/queue-body.md
 
       - name: Find the milestone and the reviewers
         id: meta
@@ -86,22 +86,22 @@ jobs:
 
       # The PR is opened with the owner's token so the required checks run on
       # it. It is never merged by a bot: the maintainer's merge is the approval.
-      - name: Open or update the quarter's PR
+      - name: Open or update the month's PR
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
         with:
           token: ${{ secrets.AUTOPR_TOKEN || secrets.GITHUB_TOKEN }}
-          branch: social/campaign-${{ steps.q.outputs.quarter }}
+          branch: social/campaign-${{ steps.q.outputs.month }}
           base: master
           delete-branch: true
           add-paths: |
             data/campaign-posts.json
             data/campaign-2027/*.png
-          title: "Social queue: ${{ steps.q.outputs.quarter }} #EISS10 posts"
+          title: "Social queue: ${{ steps.q.outputs.month }} #EISS10 posts"
           commit-message: |
-            content(social): #EISS10 posts for ${{ steps.q.outputs.quarter }}
+            content(social): #EISS10 posts for ${{ steps.q.outputs.month }}
 
             Cards and captions from scripts/make-anniversary-posts.py
-            --schedule (#2364). Merging approves the quarter.
+            --schedule (#2364). Merging approves the month.
           body-path: /tmp/queue-body.md
           assignees: ${{ steps.meta.outputs.assignees }}
           milestone: ${{ steps.meta.outputs.milestone }}

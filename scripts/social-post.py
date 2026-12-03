@@ -20,7 +20,7 @@ Source: src/_data/news.json, the one record the News item form writes
                              on" boxes). Absent: every configured network.
 
 The #EISS10 campaign posts of 2027 (#2364) come from data/campaign-posts.json,
-which scripts/make-anniversary-posts.py --schedule writes a quarter at a time
+which scripts/make-anniversary-posts.py --schedule writes a month at a time
 in a PR whose merge approves them. Each entry has its own LinkedIn and Bluesky
 text and its card under data/campaign-2027/, and goes out with the news items
 on the weekday run of its date. Its ledger key is campaign::<date>::<slug>.
@@ -308,12 +308,35 @@ def campaign_key(e: dict) -> str:
     return f"campaign::{e['date']}::{e['slug']}"
 
 
-def read_campaign(today: dt.date | None = None) -> list[Post]:
-    """The #EISS10 campaign posts whose day has come (#2364)."""
+def _departed() -> set[str]:
+    """Names in board.json of people who have left or are leaving (formerMember,
+    or a roleEndDate from the offboarding)."""
+    try:
+        board = json.loads(BOARD_JSON.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return set()
+    current = {m.get("name") for m in board.get("members", []) if not m.get("formerMember") and not m.get("roleEndDate")}
+    everyone = {m.get("name") for m in board.get("members", [])}
+    return everyone - current
+
+
+def campaign_held(posted: set[str], today: dt.date | None = None) -> list[dict]:
+    """Campaign entries whose day has come, not posted, about a board member
+    who has left since the month was approved. They are never posted."""
     today = today or _today()
+    gone = _departed()
+    return [e for e in _campaign_entries()
+            if e["date"] <= today.isoformat() and e.get("member") in gone and campaign_key(e) not in posted]
+
+
+def read_campaign(today: dt.date | None = None) -> list[Post]:
+    """The #EISS10 campaign posts whose day has come (#2364), less a "Meet the
+    board" post about someone who has left since its month was approved."""
+    today = today or _today()
+    gone = _departed()
     posts = []
     for e in _campaign_entries():
-        if e["date"] > today.isoformat():
+        if e["date"] > today.isoformat() or e.get("member") in gone:
             continue
         image = (ROOT / e.get("image", "")).resolve()
         has_card = bool(e.get("image")) and image.is_file() and ROOT.resolve() in image.parents
@@ -1172,9 +1195,24 @@ def main() -> int:
         print(len(posts))
         return 0
 
+    held = campaign_held(set(ledger.get("posted", []))) if args.kind == "news" else []
+    for e in held:
+        note = (f"{e.get('title', e['slug'])} ({e['date']}) is not posted: {e['member']} has left the board. "
+                "Delete the entry from data/campaign-posts.json")
+        print(f"HELD: {note}")
+        print(f"::warning title=#EISS10 post held::{note}", file=sys.stderr)
+    if held:
+        _summary(["### #EISS10 posts held", ""] + [f"- {e.get('title', e['slug'])} ({e['date']}): {e['member']} "
+                                                   "has left the board. Delete the entry from "
+                                                   "`data/campaign-posts.json`." for e in held])
+
+    # A held post fails the run, so the failure alarm reports it (nothing fails
+    # silently). The other posts still go out first.
+    held_rc = 1 if held else 0
+
     if not posts:
         print("Nothing pending.")
-        return 0
+        return held_rc
 
     live = args.live and not args.dry_run
     if not live:
@@ -1208,7 +1246,7 @@ def main() -> int:
                 print(f"    [then add the {p.collaborator} LinkedIn page as collaborator by hand]")
             print()
         print("Nothing was published.")
-        return 0
+        return held_rc
 
     wanted = list(CHANNELS) if args.channel == "all" else [args.channel]
     active = [c for c in (CHANNELS[name](name) for name in wanted) if c.configured()]
@@ -1254,8 +1292,9 @@ def main() -> int:
         save_ledger(ledger)
     if notes:
         _summary(["### Collaborators to add by hand", ""] + notes)
-    if failures:
-        _summary(["### Posts that failed", ""] + failures)
+    if failures or held:
+        if failures:
+            _summary(["### Posts that failed", ""] + failures)
         out = os.environ.get("GITHUB_OUTPUT")
         if out:
             with open(out, "a", encoding="utf-8") as fh:

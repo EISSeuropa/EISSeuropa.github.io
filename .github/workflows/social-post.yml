@@ -78,13 +78,17 @@ jobs:
       - name: Compose (dry run) into the run summary
         id: compose
         run: |
+          # Exit 1 means an #EISS10 post is held (its board member has left,
+          # #2364). The count still runs, and the last step fails the job.
+          rc=0
           {
             echo "### LinkedIn and Bluesky: pending posts (preview)"
             echo ""
             echo '```'
-            python3 scripts/social-post.py --dry-run
+            python3 scripts/social-post.py --dry-run || rc=$?
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          echo "held=$([ "$rc" = 1 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           N=$(python3 scripts/social-post.py --count)
           echo "count=$N" >> "$GITHUB_OUTPUT"
           if [ "$N" = "0" ]; then
@@ -95,10 +99,18 @@ jobs:
             echo "::notice::$N post(s) pending. The publish job is waiting for approval."
           fi
 
+      # After the count, so the publish job still runs for the other posts.
+      - name: Fail when an #EISS10 post is held
+        if: steps.compose.outputs.held == 'true'
+        run: |
+          echo "::error::An #EISS10 post is held: its board member has left. The run summary names it. Delete its entry from data/campaign-posts.json."
+          exit 1
+
   publish:
     name: Approve, then post
     needs: preview
-    if: needs.preview.outputs.count != '0' && vars.SOCIAL_ENABLED == 'true'
+    # !cancelled(): the preview fails on a held #EISS10 post, and the other posts still go out.
+    if: ${{ !cancelled() && needs.preview.outputs.count != '0' && needs.preview.outputs.count != '' && vars.SOCIAL_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     environment: social
     steps:
@@ -178,5 +190,5 @@ jobs:
       - name: Fail when a network did not post
         if: steps.post.outputs.failed == 'true'
         run: |
-          echo "::error::A network did not post. The run summary names it, and the next run tries it again."
+          echo "::error::A network did not post, or an #EISS10 post is held. The run summary says which."
           exit 1
