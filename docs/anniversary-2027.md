@@ -11,9 +11,9 @@ Every related issue and PR carries the `EISS10` label.
 
 | Workflow | When | What it does |
 | --- | --- | --- |
-| `social-queue.yml` | 15th of each month, 07:00 UTC | Renders the next month's post cards and captions into `data/campaign-posts.json` and `data/campaign-2027/`, with the figures of that day, and opens a PR *Social queue: 2027-MM #EISS10 posts* with the campaign check's report and every post. Merging the PR approves the month, and a problem the check finds blocks the merge ([#2364](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2364)). |
+| `social-queue.yml` | 15th of each month, 07:00 UTC | Renders the next month's post cards and captions into `data/campaign-posts.json` and `data/campaign-2027/`, with the figures of that day, and opens a PR *Social queue: 2027-MM campaign posts* with the campaign check's report and every post, for #EISS10 and ESSC 2027 (`docs/social-campaigns.md`). Merging the PR approves the month, and a problem the check finds blocks the merge ([#2364](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2364)). |
 | `campaign-metrics.yml` | 1st of each month, 07:00 UTC | Opens *Campaign metrics: YYYY-MM* with last month's figures filled in where they can be read (news items and Belvedere posts from `/feed.xml`, Bluesky followers, Anthology abstract coverage, alumni count) and rows to type in by hand (LinkedIn followers, newsletter subscribers). Reports January to December 2027 only. |
-| `social-post.yml` | After a change to the news or campaign data on `master`, and weekday mornings at 07:41 UTC | Posts each new news item to the EISS LinkedIn page and to Bluesky (`eissnetwork.bsky.social`), and each #EISS10 campaign post on its date. Skipped while `vars.SOCIAL_ENABLED` is not `true`. See `docs/news-publishing.md` ([#2056](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2056)). |
+| `social-post.yml` | After a change to the news or campaign data on `master`, and weekday mornings at 07:41 UTC | Posts each new news item to the EISS LinkedIn page and to Bluesky (`eissnetwork.bsky.social`), and each campaign post (#EISS10, ESSC 2027) on its date. Skipped while `vars.SOCIAL_ENABLED` is not `true`. See `docs/news-publishing.md` ([#2056](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2056)). |
 
 All three are on the failure alarm list, with `linkedin-version-check.yml`, which keeps the LinkedIn API version current (`failure-alarm.yml`). Every issue they
 open is labelled `automated`, gets the nearest open release milestone and is
@@ -25,7 +25,7 @@ The campaign runs on LinkedIn and Bluesky only. X gets no campaign posts
 (decided 3 December 2026, #2364). Freezing the X account itself is #2057.
 
 1. On the 15th of each month, `social-queue.yml` runs
-   `make-anniversary-posts.py --schedule` for the next month and opens its
+   `make-campaign-posts.py --schedule` for the next month and opens its
    PR, assigned to the maintainer and `SOCIAL_ASSIGNEE`. A rerun (by hand,
    with the month as input, for example `2027-01`) updates the open PR.
 2. The PR body opens with the report of `scripts/check-campaign-posts.py`.
@@ -84,7 +84,7 @@ tracked in [#1883](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/188
   already renders. Posts, captions and the press release read their numbers
   from here, so none is typed twice. The Anthology counts papers (511 in
   October 2026), not contributions.
-- `scripts/make-anniversary-posts.py`: the 37 post cards and captions of 2027
+- `scripts/campaigns/eiss10.py`, rendered by `scripts/make-campaign-posts.py`: the post cards and captions of 2027
   (launch, ten throwbacks, *Meet the board*, nine Anthology themes), with the
   schedule (throwback on the second Tuesday, board members on Thursdays from
   4 February, a theme on the fourth Tuesday, nothing in June or August).
@@ -107,12 +107,12 @@ python3 scripts/derive-anniversary-logo.py <export-dir>
 ```
 
 ```bash
-python3 scripts/make-anniversary-posts.py <export-dir>/posts-2027
+python3 scripts/make-campaign-posts.py <export-dir>/posts-2027 --campaign eiss10
 ```
 
 That writes the export set for the shared folder. With `--schedule` in place
 of the folder, it writes the month into `data/` for posting, as the
-monthly workflow does. `make-anniversary-posts.py` takes `--month 2027-02`
+monthly workflow does. `make-campaign-posts.py` takes `--month 2027-02`
 for one month, `--quarter 2027Q2` for one quarter and `--no-images` to rewrite only the captions. Rerun it after a
 board change or a large Anthology update so the figures stay current. The
 export set lives off-repo, in the shared *EISS-10-years* folder, with a README
@@ -134,10 +134,9 @@ Plan this for January 2028:
 
 - The queue and metrics workflows go quiet on their own: the post schedule
   ends in December 2027, and the metrics report stops after December 2027.
-  Delete `social-queue.yml`, `campaign-metrics.yml`, `make-anniversary-posts.py`,
-  `data/campaign-posts.json` and
-  `data/campaign-2027/` at leisure, and the campaign reader in
-  `social-post.py` with them.
+  Delete `campaign-metrics.yml` and `scripts/campaigns/eiss10.py` at
+  leisure. The campaign pipeline itself (`docs/social-campaigns.md`) stays
+  for later campaigns.
 - Revert profile pictures and banners to the regular logo on 1 January 2028.
   Keep the anniversary marks in `src/assets/images/brand/` as an archive.
 - Keep `facts.js`: the press kit and future releases can use it.

@@ -15,6 +15,7 @@ cc = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cc)
 
 TODAY = dt.date(2027, 1, 4)
+ACCOUNTS = {"NetSec": {"linkedin": "urn:li:organization:120343970"}, "COST": {"linkedin": None}}
 
 
 def _entry(**kw) -> dict:
@@ -28,7 +29,7 @@ def _entry(**kw) -> dict:
 def _plan(e: dict, **kw) -> dict:
     p = {"caption": e["linkedin"], "bluesky": e["bluesky"], "card": {}}
     p.update(kw)
-    return {(e["date"], e["kind"], e["slug"]): p}
+    return {(e.get("campaign") or "eiss10", e["date"], e["kind"], e["slug"]): p}
 
 
 def _problems(entries, plan=None, posted=frozenset(), card=True):
@@ -45,7 +46,7 @@ def _problems(entries, plan=None, posted=frozenset(), card=True):
         old_root, old_site = cc.ROOT, cc.SITE_DIR
         cc.ROOT, cc.SITE_DIR = root, root / "_site"
         try:
-            return [what for _, what in cc.check(entries, plan, set(posted), TODAY)]
+            return [what for _, what in cc.check(entries, plan, set(posted), TODAY, accounts=ACCOUNTS)]
         finally:
             cc.ROOT, cc.SITE_DIR = old_root, old_site
 
@@ -101,10 +102,32 @@ def test_wrong_card_size_fails():
         old = cc.ROOT
         cc.ROOT = root
         try:
-            found = [w for _, w in cc.check([e], _plan(e), set(), TODAY)]
+            found = [w for _, w in cc.check([e], _plan(e), set(), TODAY, accounts=ACCOUNTS)]
         finally:
             cc.ROOT = old
     assert any("800 x 800" in w for w in found), found
+
+
+def test_two_campaigns_on_one_day_fail():
+    a = _entry()
+    b = _entry(campaign="essc2027", kind="panel", slug="closed-1", title="ESSC 2027 call, closed panel 1")
+    plan = {**_plan(a), **_plan(b)}
+    found = _problems([a, b], plan)
+    assert sum("another campaign" in p for p in found) == 2, found
+    assert _problems([a, dict(b, date="2027-01-14")], {**_plan(a), **_plan(dict(b, date="2027-01-14"))}) == []
+
+
+def test_reshare_page_must_be_known():
+    e = _entry(campaign="essc2027", reshare=["NetSec"])
+    assert _problems([e], _plan(e)) == []
+    assert any("reshare page" in p for p in _problems([dict(e, reshare=["COST"])], _plan(e)))
+    assert any("reshare page" in p for p in _problems([dict(e, reshare=["Nobody"])], _plan(e)))
+
+
+def test_entry_without_campaign_is_eiss10():
+    e = _entry()
+    assert _problems([e], {("eiss10", e["date"], e["kind"], e["slug"]): {"caption": e["linkedin"], "bluesky": e["bluesky"], "card": {}}}) == []
+    assert any("no longer in" in p for p in _problems([e], {("essc2027", e["date"], e["kind"], e["slug"]): {}}))
 
 
 def test_missing_field_fails():

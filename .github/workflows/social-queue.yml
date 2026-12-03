@@ -1,19 +1,21 @@
-# Monthly #EISS10 posts for the anniversary year (#1866, #2364).
+# Monthly social media campaign posts (#1866, #2364, #2374).
 #
 # On the 15th of each month this workflow renders the next month's cards and
-# captions with scripts/make-anniversary-posts.py --schedule (#1865), with
-# every figure read from src/_data/facts.js at that moment. It writes them
-# into data/campaign-posts.json and data/campaign-2027/ and opens a PR,
-# "Social queue: 2027-MM #EISS10 posts". The body starts with the report of
-# scripts/check-campaign-posts.py, then lists every post with its LinkedIn
-# and Bluesky text. Build sanity runs the same check strictly on the PR, so
-# a problem (a placeholder, a passed or weekend date, a stale figure, a
-# board member who left, a missing card or photo, a dead link) blocks the
-# merge. Merging the PR approves the month: scripts/social-post.py then
-# posts each entry on its date, at the weekday run of social-post.yml. The
-# campaign runs on LinkedIn and Bluesky only. Outside 2027 the script finds
-# no posts, nothing changes and no PR is opened. A rerun updates the open
-# PR, so a fixed problem is picked up by running the workflow again.
+# captions of every campaign (#EISS10, ESSC 2027: scripts/campaigns/) with
+# scripts/make-campaign-posts.py --schedule, with every figure read from the
+# site's data at that moment. It writes them into data/campaign-posts.json
+# and data/campaign-2027/ and opens a PR,
+# "Social queue: 2027-MM campaign posts", one section per campaign. The body
+# starts with the report of scripts/check-campaign-posts.py, then lists every
+# post with its LinkedIn and Bluesky text. Build sanity runs the same check
+# strictly on the PR, so a problem (a placeholder, a passed or weekend date,
+# a stale figure, a board member who left, a missing card or photo, a dead
+# link, two campaigns on one day) blocks the merge. Merging the PR approves
+# the month: scripts/social-post.py then posts each entry on its date, at the
+# weekday run of social-post.yml, and NetSec's LinkedIn page reshares the
+# ESSC posts. The campaigns run on LinkedIn and Bluesky only. A month with no
+# post changes nothing and opens no PR. A rerun updates the open PR, so a
+# fixed problem is picked up by running the workflow again.
 #
 # Notifications (docs/notifications.md): a failed run is an IT alert to
 # admin@ through failure-alarm.yml. The PR is a day-to-day notice to
@@ -66,7 +68,7 @@ jobs:
         env:
           CHROME: /usr/bin/google-chrome
         run: |
-          python3 scripts/make-anniversary-posts.py --schedule \
+          python3 scripts/make-campaign-posts.py --schedule \
             --month "${{ steps.q.outputs.month }}" --body /tmp/queue-body.md
 
       - name: Find the milestone and the reviewers
@@ -96,12 +98,12 @@ jobs:
           add-paths: |
             data/campaign-posts.json
             data/campaign-2027/*.png
-          title: "Social queue: ${{ steps.q.outputs.month }} #EISS10 posts"
+          title: "Social queue: ${{ steps.q.outputs.month }} campaign posts"
           commit-message: |
-            content(social): #EISS10 posts for ${{ steps.q.outputs.month }}
+            content(social): campaign posts for ${{ steps.q.outputs.month }}
 
-            Cards and captions from scripts/make-anniversary-posts.py
-            --schedule (#2364). Merging approves the month.
+            Cards and captions from scripts/make-campaign-posts.py
+            --schedule (#2364, #2374). Merging approves the month.
           body-path: /tmp/queue-body.md
           assignees: ${{ steps.meta.outputs.assignees }}
           milestone: ${{ steps.meta.outputs.milestone }}
