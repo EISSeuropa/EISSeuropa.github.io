@@ -11,13 +11,32 @@ Every related issue and PR carries the `EISS10` label.
 
 | Workflow | When | What it does |
 | --- | --- | --- |
-| `social-queue.yml` | 1 March, June, September and December, 07:00 UTC | Renders the next quarter's post cards, uploads them as a 90-day run artifact, and opens an issue *Social queue: 2027Qn #EISS10 posts* with every caption and a checkbox per platform. |
-| `campaign-metrics.yml` | 1st of each month, 07:00 UTC | Opens *Campaign metrics: YYYY-MM* with last month's figures filled in where they can be read (news items and Belvedere posts from `/feed.xml`, Anthology abstract coverage, alumni count) and rows to type in by hand (LinkedIn and X followers, newsletter subscribers). Reports January to December 2027 only. |
-| `social-post.yml` | After a change to `src/_data/news.json` on `master` | Posts each new news item to the EISS LinkedIn page and to Bluesky (`eissnetwork.bsky.social`) as soon as the item merges. Skipped while `vars.SOCIAL_ENABLED` is not `true`. See `docs/news-publishing.md` ([#2056](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2056)). |
+| `social-queue.yml` | 1 March, June, September and December, 07:00 UTC | Renders the next quarter's post cards and captions into `data/campaign-posts.json` and `data/campaign-2027/`, with the figures of that day, and opens a PR *Social queue: 2027Qn #EISS10 posts* listing every post. Merging the PR approves the quarter ([#2364](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2364)). |
+| `campaign-metrics.yml` | 1st of each month, 07:00 UTC | Opens *Campaign metrics: YYYY-MM* with last month's figures filled in where they can be read (news items and Belvedere posts from `/feed.xml`, Bluesky followers, Anthology abstract coverage, alumni count) and rows to type in by hand (LinkedIn followers, newsletter subscribers). Reports January to December 2027 only. |
+| `social-post.yml` | After a change to the news or campaign data on `master`, and weekday mornings at 07:41 UTC | Posts each new news item to the EISS LinkedIn page and to Bluesky (`eissnetwork.bsky.social`), and each #EISS10 campaign post on its date. Skipped while `vars.SOCIAL_ENABLED` is not `true`. See `docs/news-publishing.md` ([#2056](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2056)). |
 
 All three are on the failure alarm list, with `linkedin-version-check.yml`, which keeps the LinkedIn API version current (`failure-alarm.yml`). Every issue they
 open is labelled `automated`, gets the nearest open release milestone and is
 assigned to the maintainer accounts. A rerun never files the same issue twice.
+
+## How a campaign post goes out
+
+The campaign runs on LinkedIn and Bluesky only. X gets no campaign posts
+(decided 3 December 2026, #2364). Freezing the X account itself is #2057.
+
+1. On the first of the quarter's preceding month, `social-queue.yml` runs
+   `make-anniversary-posts.py --schedule` for the next quarter and opens its
+   PR, assigned to the maintainer and `SOCIAL_ASSIGNEE`. A rerun (by hand,
+   with the quarter as input) updates the open PR.
+2. Merging the PR approves every post in it.
+3. `social-post.py` reads `data/campaign-posts.json` with the news items.
+   An entry goes out on the weekday run (07:41 UTC) of its date, with its
+   own LinkedIn and Bluesky text and its card, and is recorded in
+   `data/social-posted.json` as `campaign::<date>::<slug>`.
+
+To withdraw a post before its date, delete its entry from
+`data/campaign-posts.json` in a PR. To change a caption, edit the entry. The
+ledger key depends on the date and slug only.
 
 The monthly newsletter is not in the repository. Its eleven 2027 issues are
 drafted off-repo in the shared *EISS-10-years* folder (`newsletter-2027/`,
@@ -33,8 +52,8 @@ saves the result in EISS Team > Communications and sends nothing
 
 | Setting | Where | Value |
 | --- | --- | --- |
-| `SOCIAL_ASSIGNEE` | Repository variable | The social media owner's GitHub handle (Eugenio Sanchez). The queue and metrics issues are then also assigned to him. |
-| `BLUESKY_HANDLE` | Repository variable | `eissnetwork.bsky.social`, for the follower count in the metrics issue. Posting uses the secrets of the `social` environment instead (`docs/news-publishing.md`). |
+| `SOCIAL_ASSIGNEE` | Repository variable | The social media owner's GitHub handle (Eugenio Sanchez). The quarterly PR and the metrics issues are then also assigned to him. |
+| `BLUESKY_HANDLE` | Repository variable | Optional. The Bluesky account whose followers the metrics issue counts, `eissnetwork.bsky.social` when unset. Posting uses the secrets of the `social` environment instead (`docs/news-publishing.md`). |
 
 Set `SOCIAL_ASSIGNEE` only once the person has accepted repository access
 (Triage role is enough). `gh issue create --assignee` fails for a handle
@@ -53,7 +72,8 @@ tracked in [#1883](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/188
   (launch, ten throwbacks, *Meet the board*, nine Anthology themes), with the
   schedule (throwback on the second Tuesday, board members on Thursdays from
   4 February, a theme on the fourth Tuesday, nothing in June or August).
-  English captions only.
+  English captions only, one for LinkedIn and one for Bluesky (300
+  characters at most).
 - `scripts/derive-anniversary-logo.py`: the two marks
   (`src/assets/images/brand/eiss-10-lockup.svg`, the anniversary logo, and
   `eiss-10-roundel.svg`, the profile picture) and the export set of logos,
@@ -74,8 +94,10 @@ python3 scripts/derive-anniversary-logo.py <export-dir>
 python3 scripts/make-anniversary-posts.py <export-dir>/posts-2027
 ```
 
-`make-anniversary-posts.py` takes `--quarter 2027Q2` for one quarter and
-`--no-images` to rewrite only the captions (`queue.md`). Rerun it after a
+That writes the export set for the shared folder. With `--schedule` in place
+of the folder, it writes the quarter into `data/` for posting, as the
+quarterly workflow does. `make-anniversary-posts.py` takes `--quarter 2027Q2`
+for one quarter and `--no-images` to rewrite only the captions. Rerun it after a
 board change or a large Anthology update so the figures stay current. The
 export set lives off-repo, in the shared *EISS-10-years* folder, with a README
 saying where each file goes.
@@ -96,8 +118,10 @@ Plan this for January 2028:
 
 - The queue and metrics workflows go quiet on their own: the post schedule
   ends in December 2027, and the metrics report stops after December 2027.
-  Delete `social-queue.yml`, `campaign-metrics.yml` and `make-anniversary-posts.py`
-  at leisure.
+  Delete `social-queue.yml`, `campaign-metrics.yml`, `make-anniversary-posts.py`,
+  `data/campaign-posts.json` and
+  `data/campaign-2027/` at leisure, and the campaign reader in
+  `social-post.py` with them.
 - Revert profile pictures and banners to the regular logo on 1 January 2028.
   Keep the anniversary marks in `src/assets/images/brand/` as an archive.
 - Keep `facts.js`: the press kit and future releases can use it.

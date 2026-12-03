@@ -5,8 +5,11 @@ Fills in what an open API allows and leaves the rest for a person:
 
     automatic   Anthology papers and abstracts (src/_data/facts.js), news
                 items and Belvedere posts published last month (/feed.xml),
-                Bluesky followers ($BLUESKY_HANDLE, public API)
-    by hand     LinkedIn and X followers, newsletter subscribers
+                Bluesky followers ($BLUESKY_HANDLE, default eissnetwork.bsky.social,
+                public API)
+    by hand     LinkedIn followers, newsletter subscribers
+
+The campaign runs on LinkedIn and Bluesky only (#2364): X is not measured.
 
 A source that is not configured or does not answer prints "not set up" or
 "unavailable" rather than failing the run.
@@ -50,9 +53,7 @@ def feed_counts(month: str) -> tuple[int, int]:
 
 
 def bluesky() -> str:
-    handle = os.environ.get("BLUESKY_HANDLE")
-    if not handle:
-        return "not set up (#1856)"
+    handle = os.environ.get("BLUESKY_HANDLE") or "eissnetwork.bsky.social"
     data = json.loads(get(f"https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor={handle}"))
     return str(data["followersCount"])
 
@@ -73,15 +74,13 @@ def main() -> None:
     news, blog = counts if isinstance(counts, tuple) else (counts, counts)
     rows = [
         ("LinkedIn followers", "_type it in_"),
-        ("X followers", "_type it in_"),
+        ("Bluesky followers", safe(bluesky)),
         ("Newsletter subscribers", "_type it in_"),
         (f"News items published in {month}", news),
         (f"Belvedere posts published in {month}", blog),
         ("Anthology papers with an abstract", f"{a['abstracts']} of {a['abstractsEligible']}"),
         ("Alumni (past board and staff)", facts["people"]["alumni"]),
     ]
-    if os.environ.get("BLUESKY_HANDLE"):  # Bluesky is put aside (#1856)
-        rows.insert(2, ("Bluesky followers", safe(bluesky)))
     print("| Measure | Value |\n| --- | --- |")
     for name, value in rows:
         print(f"| {name} | {value} |")

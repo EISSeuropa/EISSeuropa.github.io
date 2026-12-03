@@ -19,6 +19,11 @@ sys.modules["social_post"] = sp
 _spec.loader.exec_module(sp)
 
 
+# Tests see no #EISS10 campaign file unless they write one (#2364).
+_REPO_CAMPAIGN = sp.CAMPAIGN_JSON
+sp.CAMPAIGN_JSON = Path("/nonexistent/campaign-posts.json")
+
+
 def _news(monkeypatch, tmp_path, items):
     f = tmp_path / "news.json"
     f.write_text(json.dumps(items), encoding="utf-8")
@@ -718,6 +723,77 @@ def test_a_welcome_run_never_picks_up_a_leaver(monkeypatch, tmp_path):
 def test_the_goodbye_go_live_date_in_the_repository_is_a_date_or_null():
     since = json.loads((sp.ROOT / "data" / "goodbye.json").read_text(encoding="utf-8"))["since"]
     assert since is None or _dt.date.fromisoformat(since)
+
+
+# --------------------------------------------------------------------------
+# #EISS10 campaign posts (#2364)
+# --------------------------------------------------------------------------
+def _campaign(monkeypatch, tmp_path, entries):
+    f = tmp_path / "campaign-posts.json"
+    f.write_text(json.dumps(entries), encoding="utf-8")
+    monkeypatch.setattr(sp, "CAMPAIGN_JSON", f)
+
+
+_LAUNCH = {"date": "2027-01-13", "kind": "launch", "slug": "eiss-at-ten", "title": "EISS turns ten",
+           "linkedin": "Ten years. #EISS10\nhttps://eiss-europa.com/",
+           "bluesky": "Ten years. #EISS10 https://eiss-europa.com/",
+           "image": "data/campaign-2027/missing.png", "imageAlt": "Card"}
+_BOARD = {"date": "2027-02-04", "kind": "board", "slug": "dr-a-b", "title": "Meet the board: Dr A B",
+          "linkedin": "#EISS10 Meet the board: Dr A B.\nhttps://eiss-europa.com/board.html",
+          "bluesky": "#EISS10 Meet the board: Dr A B. https://eiss-europa.com/board.html"}
+
+
+def test_campaign_post_waits_for_its_day_and_keeps_its_texts(monkeypatch, tmp_path):
+    _campaign(monkeypatch, tmp_path, [_LAUNCH])
+    assert sp.read_campaign(sp.dt.date(2027, 1, 12)) == []
+    [p] = sp.read_campaign(sp.dt.date(2027, 1, 13))
+    assert p.key == "campaign::2027-01-13::eiss-at-ten"
+    assert p.link == "https://eiss-europa.com/"
+    assert p.render("bluesky") == "Ten years. #EISS10 https://eiss-europa.com/"
+    assert p.render("linkedin").startswith("Ten years. #EISS10")
+    assert not p.own_image, "a missing card falls back to the site card"
+
+
+def test_campaign_post_uses_its_card(monkeypatch, tmp_path):
+    card = sp.ROOT / "data" / "campaign-2027" / "test-card.png"
+    card.parent.mkdir(parents=True, exist_ok=True)
+    card.write_bytes(b"png")
+    try:
+        _campaign(monkeypatch, tmp_path, [dict(_LAUNCH, image="data/campaign-2027/test-card.png")])
+        [p] = sp.read_campaign(sp.dt.date(2027, 1, 13))
+        assert p.own_image and p.image == card.resolve() and p.image_alt == "Card"
+    finally:
+        card.unlink()
+        if not any(card.parent.iterdir()):
+            card.parent.rmdir()
+
+
+def test_board_post_goes_out_on_its_day(monkeypatch, tmp_path):
+    _campaign(monkeypatch, tmp_path, [_BOARD])
+    assert sp.read_campaign(sp.dt.date(2027, 2, 3)) == []
+    assert [p.title for p in sp.read_campaign(sp.dt.date(2027, 2, 4))] == ["Meet the board: Dr A B"]
+
+
+def test_campaign_posts_join_the_news_run_and_respect_the_ledger(monkeypatch, tmp_path):
+    _news(monkeypatch, tmp_path, [{"date": "2026-11-10", "title": "A"}])
+    _campaign(monkeypatch, tmp_path, [dict(_LAUNCH, date="2026-11-11")])
+    assert [p.key for p in sp.pending({"posted": []})] == ["news::2026-11-10::a", "campaign::2026-11-11::eiss-at-ten"]
+    assert [p.key for p in sp.pending({"posted": ["campaign::2026-11-11::eiss-at-ten"]})] == ["news::2026-11-10::a"]
+
+
+def test_campaign_preview_shows_a_later_date(monkeypatch, tmp_path):
+    _campaign(monkeypatch, tmp_path, [_LAUNCH])
+    monkeypatch.setenv("SHOW_FUTURE", "1")
+    assert [p.key for p in sp.read_campaign()] == ["campaign::2027-01-13::eiss-at-ten"]
+
+
+def test_campaign_bluesky_texts_fit_and_cards_exist_in_the_repository():
+    f = _REPO_CAMPAIGN
+    if not f.exists():
+        return
+    for e in json.loads(f.read_text(encoding="utf-8")):
+        assert len(e["bluesky"]) <= sp.BLUESKY_LIMIT, e["slug"]
+        assert (sp.ROOT / e["image"]).is_file(), e["image"]
 
 
 def _standalone() -> int:

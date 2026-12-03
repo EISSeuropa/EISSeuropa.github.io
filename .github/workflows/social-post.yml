@@ -1,5 +1,8 @@
 # Post EISS news to LinkedIn and Bluesky once a news PR merges (#2056).
 #
+# It also posts the #EISS10 campaign entries of data/campaign-posts.json on
+# their dates, once the quarterly PR from social-queue.yml has merged (#2364).
+#
 # It also runs on weekday mornings. A news item dated after the day of its
 # merge waits, and goes out on the first weekday run on or after its date,
 # with the blog post the daily deploy releases that morning (#2349). A run
@@ -39,6 +42,7 @@ on:
     branches: [master]
     paths:
       - 'src/_data/news.json'
+      - 'data/campaign-posts.json'
   schedule:
     # 07:41 UTC on weekdays: 08:41 in Paris in winter, 09:41 in summer, after
     # the 04:15 UTC deploy. Off the hour, as GitHub delays runs at :00.
