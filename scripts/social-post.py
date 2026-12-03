@@ -19,11 +19,15 @@ Source: src/_data/news.json, the one record the News item form writes
   {"networks": ["linkedin"]} post on these networks only (the form's "Post
                              on" boxes). Absent: every configured network.
 
-The #EISS10 campaign posts of 2027 (#2364) come from data/campaign-posts.json,
-which scripts/make-anniversary-posts.py --schedule writes a month at a time
-in a PR whose merge approves them. Each entry has its own LinkedIn and Bluesky
-text and its card under data/campaign-2027/, and goes out with the news items
-on the weekday run of its date. Its ledger key is campaign::<date>::<slug>.
+The campaign posts of 2027 (#EISS10, ESSC 2027: #2364, #2374) come from
+data/campaign-posts.json, which scripts/make-campaign-posts.py --schedule
+writes a month at a time in a PR whose merge approves them. Each entry has its
+own LinkedIn and Bluesky text and its card under data/campaign-2027/, and goes
+out with the news items on the weekday run of its date. Its ledger key is
+campaign::<date>::<slug>. An entry with `reshare` (keys of
+data/social-accounts.json) is then reshared on LinkedIn by those pages,
+recorded as <key>#linkedin-<page>, with the EISS post's URN kept in the
+ledger's linkedin_urns so a failed reshare is retried alone.
 
 An item dated after today waits for that day. social-post.yml also runs on
 weekday mornings, so a news item merged ahead of its date goes out on the
@@ -140,6 +144,9 @@ class Post:
     # recorded in the ledger with `key` once the post goes out.
     texts: dict = dataclass_field(default_factory=dict)
     member_keys: tuple[str, ...] = ()
+    # Campaign posts only: the pages (keys of data/social-accounts.json) that
+    # reshare the LinkedIn post once it is up (#2374).
+    reshare: tuple[str, ...] = ()
 
     def wants(self, channel: str) -> bool:
         return not self.networks or channel in self.networks
@@ -351,6 +358,7 @@ def read_campaign(today: dt.date | None = None) -> list[Post]:
             linkedin_text=str(e.get("linkedin") or "").strip(),
             bluesky_text=str(e.get("bluesky") or "").strip(),
             own_image=has_card,
+            reshare=tuple(e.get("reshare") or ()),
         ))
     return posts
 
@@ -1122,9 +1130,37 @@ class LinkedInChannel(Channel):
         _, headers, _ = _li_request(f"{self.API}/rest/posts", method="POST",
                                     headers=self._headers(), json_body=body)
         pid = headers.get("x-restli-id", "")
+        self.last_urn = pid
         # No first comment: comment creation needs a partner-tier product
         # (NetSec #1630).
         return f"https://www.linkedin.com/feed/update/{pid}/" if pid else "posted"
+
+    def _do_reshare(self, parent: str, org_urn: str) -> str:
+        """Reshare the post `parent` (urn:li:share or urn:li:ugcPost) as the
+        page `org_urn`. The token's member administers both pages, and
+        w_organization_social covers every page they administer (#2374)."""
+        body = {
+            "author": org_urn,
+            "commentary": "",
+            "visibility": "PUBLIC",
+            "distribution": {"feedDistribution": "MAIN_FEED", "targetEntities": [],
+                             "thirdPartyDistributionChannels": []},
+            "lifecycleState": "PUBLISHED",
+            "isReshareDisabledByAuthor": False,
+            "reshareContext": {"parent": parent},
+        }
+        _, headers, _ = _li_request(f"{self.API}/rest/posts", method="POST",
+                                    headers=self._headers(), json_body=body)
+        pid = headers.get("x-restli-id", "")
+        return f"https://www.linkedin.com/feed/update/{pid}/" if pid else "reshared"
+
+    def reshare(self, parent: str, org_urn: str) -> str:
+        try:
+            return self._do_reshare(parent, org_urn)
+        except _Unauthorized:
+            if self._refresh():
+                return self._do_reshare(parent, org_urn)
+            raise SystemExit("LinkedIn returned 401 on the reshare and no usable refresh token.")
 
     def publish(self, post: Post) -> str:
         try:
@@ -1244,6 +1280,8 @@ def main() -> int:
                 print(f"    [{note}]")
             if p.collaborator and p.wants("linkedin"):
                 print(f"    [then add the {p.collaborator} LinkedIn page as collaborator by hand]")
+            for page in p.reshare:
+                print(f"    [then reshared on LinkedIn by the {page} page]")
             print()
         print("Nothing was published.")
         return held_rc
@@ -1283,6 +1321,30 @@ def main() -> int:
             done.append(c.name)
             if c.name == "linkedin" and p.collaborator:
                 notes.append(f"- {p.title}: {url} Add the {p.collaborator} LinkedIn page as collaborator.")
+            if c.name == "linkedin" and p.reshare and getattr(c, "last_urn", ""):
+                ledger.setdefault("linkedin_urns", {})[p.key] = c.last_urn
+        # Reshares by other pages (#2374), each recorded as <key>#linkedin-<page>,
+        # so a failed one is retried on its own and the EISS post never twice.
+        li = next((c for c in active if c.name == "linkedin"), None)
+        for page in p.reshare if li and "linkedin" in done else ():
+            name = f"linkedin-{page.lower()}"
+            if f"{p.key}#{name}" in posted:
+                done.append(name)
+                continue
+            try:
+                parent = (ledger.get("linkedin_urns") or {}).get(p.key)
+                org = (load_accounts().get(page.lower()) or {}).get("linkedin") or ""
+                if not parent or not org.startswith("urn:li:organization:"):
+                    raise ValueError(f"no LinkedIn post or no organisation for {page}")
+                url = li.reshare(parent, org)
+            except (SystemExit, Exception) as e:  # noqa: BLE001 (a failed reshare stays on its own)
+                msg = str(e) or e.__class__.__name__
+                print(f"::error title=Social post::{page} did not reshare {p.title}: {msg}")
+                failures.append(f"- {p.title}: the {page} reshare failed ({msg}). The next run tries it again.")
+                failed.append(name)
+                continue
+            print(f"reshared on linkedin by {page}: {p.title}: {url}")
+            done.append(name)
         if failed:
             ledger.setdefault("posted", []).extend(
                 f"{p.key}#{n}" for n in done if f"{p.key}#{n}" not in posted)

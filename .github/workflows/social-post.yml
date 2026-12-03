@@ -1,7 +1,8 @@
 # Post EISS news to LinkedIn and Bluesky once a news PR merges (#2056).
 #
 # It also posts the #EISS10 campaign entries of data/campaign-posts.json on
-# their dates, once the quarterly PR from social-queue.yml has merged (#2364).
+# their dates, once the monthly PR from social-queue.yml has merged (#2364),
+# and has NetSec's LinkedIn page reshare the ESSC 2027 posts (#2374).
 #
 # It also runs on weekday mornings. A news item dated after the day of its
 # merge waits, and goes out on the first weekday run on or after its date,

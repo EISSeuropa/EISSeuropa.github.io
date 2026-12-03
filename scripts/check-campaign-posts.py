@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the #EISS10 campaign posts before they are approved (#2364).
+"""Check the social media campaign posts before they are approved (#2364, #2374).
 
 Reads data/campaign-posts.json and reports every entry not yet posted that
 cannot go out as it is. An entry fails when:
@@ -12,10 +12,16 @@ cannot go out as it is. An entry fails when:
     its card is missing or is not 1200 x 1200 pixels;
     a link to eiss-europa.com points to no page in the built site (_site/,
       checked when it exists);
-    it is no longer in the campaign plan, or its text differs from what
-      scripts/make-anniversary-posts.py writes today from the site's data
+    it is no longer in its campaign's plan, or its text differs from what
+      scripts/make-campaign-posts.py writes today from the site's data
       (a figure changed, a board member left or changed title);
-    a "Meet the board" card has no photo on file.
+    a "Meet the board" card has no photo on file;
+    it shares its date with a post of another campaign (one campaign a day
+      on each account);
+    a page it is to be reshared by (`reshare`) is missing from
+      data/social-accounts.json or has no LinkedIn organisation.
+
+An entry with no `campaign` field is #EISS10's.
 
 Usage:
     python3 scripts/check-campaign-posts.py               # report, exit 1 on a failure
@@ -49,7 +55,7 @@ URL = re.compile(r"https?://[^\s\]\)]+")
 
 
 def _generator():
-    spec = importlib.util.spec_from_file_location("make_anniversary_posts", ROOT / "scripts" / "make-anniversary-posts.py")
+    spec = importlib.util.spec_from_file_location("make_campaign_posts", ROOT / "scripts" / "make-campaign-posts.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -84,10 +90,25 @@ def _card_size(path: Path) -> tuple[int, int] | None:
         return (0, 0)
 
 
+def _campaign(e: dict) -> str:
+    return e.get("campaign") or "eiss10"
+
+
+def _accounts() -> dict:
+    path = ROOT / "data" / "social-accounts.json"
+    return json.loads(path.read_text(encoding="utf-8")).get("accounts", {}) if path.exists() else {}
+
+
 def check(entries: list[dict], plan: dict | None, posted: set[str], today: dt.date,
-          start: str = "", end: str = "") -> list[tuple[str, str]]:
-    """(entry label, problem) for each problem found."""
+          start: str = "", end: str = "", accounts: dict | None = None) -> list[tuple[str, str]]:
+    """(entry label, problem) for each problem found. plan maps (campaign,
+    date, kind, slug) to the generator's post. None skips that comparison."""
     problems = []
+    accounts = _accounts() if accounts is None else accounts
+    by_day: dict[str, set[str]] = {}
+    for e in entries:
+        if e.get("date") and not _was_posted(f"campaign::{e['date']}::{e.get('slug')}", posted):
+            by_day.setdefault(e["date"], set()).add(_campaign(e))
     for e in entries:
         label = f"{e.get('date', '?')} {e.get('title') or e.get('slug', '?')}"
         if start and str(e.get("date", "")) < start or end and str(e.get("date", "")) > end:
@@ -129,8 +150,15 @@ def check(entries: list[dict], plan: dict | None, posted: set[str], today: dt.da
             for url in {u.rstrip(".,;") for u in URL.findall(e["linkedin"] + " " + e["bluesky"])}:
                 if url.startswith(SITE) and not _page_exists(url):
                     problems.append((label, f"link {url} points to no page on the site"))
+        others = by_day.get(e["date"], set()) - {_campaign(e)}
+        if others:
+            problems.append((label, f"another campaign ({', '.join(sorted(others))}) posts on the same day. "
+                                    "Move one of them"))
+        for page in e.get("reshare") or []:
+            if not str((accounts.get(page) or {}).get("linkedin") or "").startswith("urn:li:organization:"):
+                problems.append((label, f"reshare page {page!r} has no LinkedIn organisation in data/social-accounts.json"))
         if plan is not None:
-            p = plan.get((e["date"], e["kind"], e["slug"]))
+            p = plan.get((_campaign(e), e["date"], e["kind"], e["slug"]))
             if p is None:
                 problems.append((label, "no longer in the campaign plan (a board member left, or the schedule changed). "
                                         "Regenerate the month or delete the entry"))
@@ -157,7 +185,9 @@ def main() -> int:
     plan = None
     if not args.no_plan:
         gen = _generator()
-        plan = {(p["date"].isoformat(), p["kind"], p["slug"]): p for p in gen.posts(gen.load())}
+        plan = {}
+        for cid in sorted({_campaign(e) for e in entries}):   # only the campaigns with entries
+            plan.update({(cid, p["date"].isoformat(), p["kind"], p["slug"]): p for p in gen.plan(cid)})
     today = dt.datetime.now(dt.timezone.utc).date()
     problems = check(entries, plan, _posted(), today, args.start, args.end)
 
@@ -172,7 +202,7 @@ def main() -> int:
     else:
         for label, what in problems:
             print(f"{label}: {what}")
-        print(f"#EISS10 campaign check: {len(entries)} entries, {len(problems)} problem(s).")
+        print(f"Campaign check: {len(entries)} entries, {len(problems)} problem(s).")
     return 1 if problems and not args.warn_only else 0
 
 
