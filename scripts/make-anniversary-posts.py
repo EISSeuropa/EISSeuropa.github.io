@@ -171,10 +171,11 @@ CSS = """
 body { width: 1200px; height: 1200px; font-family: Inter, sans-serif; color: hsl(222 28%% 12%%);
   background: radial-gradient(900px circle at 12%% 8%%, hsl(203 88%% 70%% / .22), transparent 55%%),
               radial-gradient(800px circle at 92%% 4%%, hsl(190 80%% 65%% / .18), transparent 55%%),
+              radial-gradient(900px circle at 50%% 100%%, hsl(203 80%% 70%% / .12), transparent 60%%),
               hsl(210 33%% 98%%);
   padding: 96px; display: flex; flex-direction: column; }
-.eyebrow { font-size: 30px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #0071b8; }
-h1 { font-size: 104px; font-weight: 800; letter-spacing: -.03em; line-height: 1.02; margin-top: 28px; text-wrap: balance; }
+.eyebrow { font-size: 30px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #0071b8; }
+h1 { font-size: 104px; font-weight: 700; letter-spacing: -.03em; line-height: 1.02; margin-top: 28px; text-wrap: balance; }
 .lines { margin-top: 40px; display: grid; gap: 14px; font-size: 40px; line-height: 1.25; color: hsl(222 16%% 34%%); }
 .photo { width: 300px; height: 300px; border-radius: 50%%; object-fit: cover; object-position: top; margin-bottom: 48px;
   border: 6px solid #73caff; }
@@ -184,7 +185,7 @@ h1 { font-size: 104px; font-weight: 800; letter-spacing: -.03em; line-height: 1.
 .bar i { display: block; width: 100%%; background: #73caff; border-radius: 6px 6px 0 0; }
 footer { margin-top: auto; padding-top: 48px; display: flex; justify-content: space-between; align-items: flex-end; }
 footer svg { height: 120px; width: auto; color: #007bc6; }
-footer span { font-size: 30px; font-weight: 600; color: #007bc6; }
+footer span { font-size: 30px; font-weight: 600; color: #0071b8; }
 """ % FONT
 
 
