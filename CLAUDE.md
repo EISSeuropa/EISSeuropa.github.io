@@ -207,7 +207,7 @@ text is changed only when it is being edited anyway.
 - Never carry a dirty tree across PRs. When a script (`sync-board.py`,
   `sync-indico.py`, `derive-logo-variants.py`) changes tracked files
   during a check, include the change in the PR or revert it.
-- The weekly `sync-board.yml` produces no PR when nobody changed their
+- `sync-board.yml` (every second day) produces no PR when nobody changed their
   entry. An apparently empty bios-sync PR is a regression: open an issue
   before silencing it.
 - Delete scratch and probe files before staging, and read `git status`
