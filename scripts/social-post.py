@@ -19,6 +19,15 @@ Source: src/_data/news.json, the one record the News item form writes
   {"networks": ["linkedin"]} post on these networks only (the form's "Post
                              on" boxes). Absent: every configured network.
 
+The #EISS10 campaign posts of 2027 (#2364) come from data/campaign-posts.json,
+which scripts/make-anniversary-posts.py --schedule writes a quarter at a time
+in a PR whose merge approves them. Each entry has its own LinkedIn and Bluesky
+text and its card under data/campaign-2027/, and goes out with the news items
+on the weekday run of its date. Its ledger key is campaign::<date>::<slug>. A
+"Meet the board" entry (`confirm`: the member's slug) is held until
+data/campaign-confirmations.json records the member's reply, and the run
+summary lists every held entry whose day has come.
+
 An item dated after today waits for that day. social-post.yml also runs on
 weekday mornings, so a news item merged ahead of its date goes out on the
 morning of its date (#2349).
@@ -68,6 +77,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 NEWS_JSON = ROOT / "src" / "_data" / "news.json"
 LEDGER = ROOT / "data" / "social-posted.json"
+CAMPAIGN_JSON = ROOT / "data" / "campaign-posts.json"
+CONFIRMATIONS_JSON = ROOT / "data" / "campaign-confirmations.json"
 LINKEDIN_VERSION_FILE = ROOT / "data" / "linkedin-api-version.json"
 ACCOUNTS_JSON = ROOT / "data" / "social-accounts.json"
 BOARD_JSON = ROOT / "src" / "_data" / "board.json"
@@ -282,6 +293,65 @@ def read_news(today: dt.date | None = None) -> list[Post]:
 
 
 NETWORKS = ("linkedin", "bluesky")
+
+
+def _today() -> dt.date:
+    if os.environ.get("SHOW_FUTURE"):
+        return dt.date.max
+    return dt.datetime.now(dt.timezone.utc).date()
+
+
+def _campaign_entries() -> list[dict]:
+    if not CAMPAIGN_JSON.exists():
+        return []
+    data = json.loads(CAMPAIGN_JSON.read_text(encoding="utf-8"))
+    return [e for e in data if isinstance(e, dict) and e.get("date") and e.get("slug")]
+
+
+def _confirmed() -> dict:
+    if not CONFIRMATIONS_JSON.exists():
+        return {}
+    data = json.loads(CONFIRMATIONS_JSON.read_text(encoding="utf-8"))
+    return {k: v for k, v in data.items() if not k.startswith("_")} if isinstance(data, dict) else {}
+
+
+def campaign_key(e: dict) -> str:
+    return f"campaign::{e['date']}::{e['slug']}"
+
+
+def read_campaign(today: dt.date | None = None) -> list[Post]:
+    """The #EISS10 campaign posts whose day has come (#2364), less the
+    "Meet the board" posts still waiting for the member's confirmation."""
+    today = today or _today()
+    confirmed = _confirmed()
+    posts = []
+    for e in _campaign_entries():
+        if e["date"] > today.isoformat() or (e.get("confirm") and e["confirm"] not in confirmed):
+            continue
+        image = (ROOT / e.get("image", "")).resolve()
+        has_card = bool(e.get("image")) and image.is_file() and ROOT.resolve() in image.parents
+        link = (URL_RE.findall(e.get("linkedin", "")) or [SITE + "/"])[-1]
+        posts.append(Post(
+            key=campaign_key(e),
+            title=e.get("title", e["slug"]),
+            summary="",
+            link=link,
+            image=image if has_card else (SITE_OG if SITE_OG.exists() else None),
+            image_alt=(e.get("imageAlt") or e.get("title", "")) if has_card else SITE_OG_ALT,
+            linkedin_text=str(e.get("linkedin") or "").strip(),
+            bluesky_text=str(e.get("bluesky") or "").strip(),
+            own_image=has_card,
+        ))
+    return posts
+
+
+def campaign_held(posted: set[str], today: dt.date | None = None) -> list[dict]:
+    """Campaign entries whose day has come but which wait for a confirmation."""
+    today = today or _today()
+    confirmed = _confirmed()
+    return [e for e in _campaign_entries()
+            if e["date"] <= today.isoformat() and e.get("confirm") and e["confirm"] not in confirmed
+            and campaign_key(e) not in posted]
 
 URL_RE = re.compile(r"https?://[^\s\]\)]+")
 
@@ -788,7 +858,7 @@ def pending(ledger: dict, kind: str = "news", since: str | None = None) -> list[
     if kind in ("welcome", "goodbye"):
         wp = (read_welcome if kind == "welcome" else read_goodbye)(posted, since)
         return [wp] if wp else []
-    return [p for p in read_news() if p.key not in posted]
+    return [p for p in read_news() + read_campaign() if p.key not in posted]
 
 
 # --------------------------------------------------------------------------
@@ -1124,6 +1194,17 @@ def main() -> int:
         print(len(posts))
         return 0
 
+    held = campaign_held(set(ledger.get("posted", []))) if args.kind == "news" else []
+    for e in held:
+        note = f"{e.get('title', e['slug'])} ({e['date']}) waits for {e['confirm']} in data/campaign-confirmations.json"
+        print(f"HELD: {note}")
+        print(f"::warning title=#EISS10 post held::{note}", file=sys.stderr)
+    if held and args.live:
+        _summary(["### #EISS10 posts held for a confirmation", ""] + [
+            f"- {e.get('title', e['slug'])} ({e['date']}): add `{e['confirm']}` and the date of the reply "
+            "to `data/campaign-confirmations.json`, or delete the entry from `data/campaign-posts.json`."
+            for e in held])
+
     if not posts:
         print("Nothing pending.")
         return 0
@@ -1135,7 +1216,7 @@ def main() -> int:
         today = dt.datetime.now(dt.timezone.utc).date().isoformat()
         for p in posts:
             print(f"* {p.title}  (key: {p.key})")
-            day = p.key.split("::")[1] if p.key.startswith("news::") else ""
+            day = p.key.split("::")[1] if p.key.startswith(("news::", "campaign::")) else ""
             if day > today:
                 print(f"  Dated {day}: posted on the weekday morning run of that day, not at the merge.\n")
             if not p.own_image:

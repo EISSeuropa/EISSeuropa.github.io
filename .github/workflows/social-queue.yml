@@ -1,18 +1,20 @@
-# Quarterly social queue for the anniversary year (#1866).
+# Quarterly #EISS10 posts for the anniversary year (#1866, #2364).
 #
-# The #EISS10 posts are campaign cards with their own schedule, so they are
-# scheduled by hand in each platform's own scheduler, a quarter at a time.
-# News items reach LinkedIn and Bluesky on their own through social-post.yml
-# (#2056). X gets no automation. On the first of December, March, June
-# and September this workflow renders the next quarter's cards and
-# captions with scripts/make-anniversary-posts.py (#1865), uploads the
-# cards as a run artifact and opens an issue holding every caption with a
-# checkbox per platform. Ticking them all and closing the issue means the
-# quarter is queued. Outside 2027 the script finds no posts and no issue
-# is opened.
+# On the first of December, March, June and September this workflow renders
+# the next quarter's cards and captions with scripts/make-anniversary-posts.py
+# --schedule (#1865), with every figure read from src/_data/facts.js at that
+# moment. It writes them into data/campaign-posts.json and data/campaign-2027/
+# and opens a PR, "Social queue: 2027Qn #EISS10 posts", whose body lists every
+# post with its LinkedIn and Bluesky text. Merging the PR approves the
+# quarter: scripts/social-post.py then posts each entry on its date, at the
+# weekday run of social-post.yml. The campaign runs on LinkedIn and Bluesky
+# only. A "Meet the board" post also waits for the member's confirmation in
+# data/campaign-confirmations.json. Outside 2027 the script finds no posts,
+# nothing changes and no PR is opened. A rerun updates the open PR.
 #
-# Issues carry the `automated` label and the nearest open release
-# milestone (rule §10), and are assigned to the maintainer accounts.
+# Notifications (docs/notifications.md): a failed run is an IT alert to
+# admin@ through failure-alarm.yml. The PR is a day-to-day notice to
+# NOTICE_ASSIGNEES (arthur.laudrain@) and SOCIAL_ASSIGNEE.
 name: Anniversary social queue
 
 on:
@@ -25,8 +27,12 @@ on:
         required: false
 
 permissions:
-  contents: read
-  issues: write
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: social-queue
+  cancel-in-progress: false
 
 jobs:
   queue:
@@ -57,41 +63,49 @@ jobs:
           fi
           echo "quarter=$q" >> "$GITHUB_OUTPUT"
 
-      - name: Render cards and captions
+      - name: Render the quarter into data/
         env:
           CHROME: /usr/bin/google-chrome
-        run: python3 scripts/make-anniversary-posts.py queue-out --quarter "${{ steps.q.outputs.quarter }}"
+        run: |
+          python3 scripts/make-anniversary-posts.py --schedule \
+            --quarter "${{ steps.q.outputs.quarter }}" --body /tmp/queue-body.md
 
-      - name: Upload the cards
-        id: upload
-        if: hashFiles('queue-out/*.png') != ''
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: eiss10-${{ steps.q.outputs.quarter }}
-          path: queue-out/
-          retention-days: 90
-
-      - name: Open the queue issue
-        if: steps.upload.outcome == 'success'
+      - name: Find the milestone and the reviewers
+        id: meta
         env:
           GH_TOKEN: ${{ github.token }}
-          QUARTER: ${{ steps.q.outputs.quarter }}
-          CARDS: ${{ steps.upload.outputs.artifact-url }}
           # vars.SOCIAL_ASSIGNEE: the social media owner's GitHub handle (#1884), added to the maintainers.
           # vars.NOTICE_ASSIGNEES: the account whose notification email is arthur.laudrain@ (docs/notifications.md).
           ASSIGNEES: "${{ vars.NOTICE_ASSIGNEES || 'EISSeuropa,APB-LDN' }}${{ vars.SOCIAL_ASSIGNEE && format(',{0}', vars.SOCIAL_ASSIGNEE) || '' }}"
         run: |
           set -euo pipefail
-          title="Social queue: ${QUARTER} #EISS10 posts"
-          if gh issue list --state all --search "\"${title}\" in:title" --json number --jq '.[0].number' | grep -q .; then
-            echo "Queue for ${QUARTER} already exists"; exit 0
-          fi
           ms=$(gh api "repos/${GITHUB_REPOSITORY}/milestones?state=open&sort=due_on&direction=asc" \
-            --jq '[.[] | select(.due_on != null and .due_on >= (now | todate))][0].title // "Backlog — Under watch"')
-          {
-            echo "Cards for this quarter: [download the zip](${CARDS}) (kept 90 days). Campaign tracker: #1871."
-            echo
-            cat queue-out/queue.md
-          } > /tmp/body.md
-          gh issue create --title "$title" --label automated --milestone "$ms" \
-            --assignee "$ASSIGNEES" --body-file /tmp/body.md
+            --jq '([.[] | select(.due_on != null and .due_on >= (now | todate))][0].number)
+                   // ([.[] | select(.title | startswith("Backlog"))][0].number)')
+          echo "milestone=$ms" >> "$GITHUB_OUTPUT"
+          echo "assignees=$ASSIGNEES" >> "$GITHUB_OUTPUT"
+
+      # The PR is opened with the owner's token so the required checks run on
+      # it. It is never merged by a bot: the maintainer's merge is the approval.
+      - name: Open or update the quarter's PR
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
+        with:
+          token: ${{ secrets.AUTOPR_TOKEN || secrets.GITHUB_TOKEN }}
+          branch: social/campaign-${{ steps.q.outputs.quarter }}
+          base: master
+          delete-branch: true
+          add-paths: |
+            data/campaign-posts.json
+            data/campaign-2027/*.png
+          title: "Social queue: ${{ steps.q.outputs.quarter }} #EISS10 posts"
+          commit-message: |
+            content(social): #EISS10 posts for ${{ steps.q.outputs.quarter }}
+
+            Cards and captions from scripts/make-anniversary-posts.py
+            --schedule (#2364). Merging approves the quarter.
+          body-path: /tmp/queue-body.md
+          assignees: ${{ steps.meta.outputs.assignees }}
+          milestone: ${{ steps.meta.outputs.milestone }}
+          labels: |
+            automated
+            EISS10

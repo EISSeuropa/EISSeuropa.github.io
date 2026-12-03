@@ -314,6 +314,14 @@ same rule, and a Belvedere post's news item takes the post's date (checked
 by Build sanity from 2027). To see a scheduled item or post on a local
 build: `SHOW_FUTURE=1 npm run serve`.
 
+### #EISS10 campaign posts (#2364)
+
+The same runs post the 2027 anniversary campaign from
+`data/campaign-posts.json`, a quarter at a time once its PR merges. Those
+entries are not news items: they appear on no page and in no feed. Each has
+its own LinkedIn and Bluesky text and a card, and its ledger key is
+`campaign::<date>::<slug>`. See `docs/anniversary-2027.md`.
+
 ### What each item can say
 
 The optional `social` field of a news item:
