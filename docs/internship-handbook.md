@@ -56,8 +56,9 @@ The code is the `intern-lifecycle` project in the private
 1. The applicant fills in the volunteer application form. Answers land
    in the "Volunteer applications" Sheet in EISS Restricted > Interns
    and staff.
-2. A reviewer sets Status: Shortlisted, Accepted, Declined or Withdrawn.
-   A blank Status counts as New. Every applicant gets a reply within a
+2. A reviewer sets Status: Shortlisted, Accepted, Deferred, Declined or
+   Withdrawn. Deferred also needs the later cohort, picked in Deferred
+   to. A blank Status counts as New. Every applicant gets a reply within a
    week of the closing date. After that week, applications still New
    turn the Applications tile on `/internal.html` orange.
 3. For an Accepted application the lifecycle script makes a Gmail draft
@@ -67,7 +68,14 @@ The code is the `intern-lifecycle` project in the private
    what the applicant's university needs. A person signs and sends the
    draft. The script never sends it, and a withdrawn application gets
    none (#2273).
-4. The applicant fills in the Joining Form, and the approval, the
+4. A Deferred application gets a deferral draft the same way. It tells
+   the applicant there is no place in the cohort they hoped for, that
+   their application is kept for the cohort in Deferred to without a new
+   application, and the date of the reply. The day after that cohort's
+   applications close, Status turns back to New, Arthur gets one list,
+   and the application is reviewed with that call. Its offer or decline
+   then names the later cohort (workspace-ops#81).
+5. The applicant fills in the Joining Form, and the approval, the
    account and the Intern roster row follow as for any volunteer. The
    roster's Track comes from the areas named in the application.
 
@@ -82,6 +90,10 @@ flowchart TD
   X2 --> D
   C -->|"Withdrawn"| D["Closed on is stamped"]
   D --> E["Row and form answer deleted<br/>60 days later"]
+  C -->|"Deferred, with a later cohort<br/>in Deferred to"| Y["Deferral draft in admin@,<br/>Arthur emailed"]
+  Y --> Y2["A person checks, signs and sends it"]
+  Y2 --> Y3["The day after the later cohort's<br/>applications close: Status New,<br/>Arthur emailed"]
+  Y3 -.-> C
   C -->|"Accepted"| F["Gmail draft in admin@ with a<br/>pre-filled Joining Form link,<br/>Arthur emailed"]
   F --> G["A person checks, signs and sends it"]
   G --> H["Applicant fills in the Joining Form"]
@@ -111,14 +123,16 @@ sequenceDiagram
   Applicant->>Form: Applies before the closing date
   Form->>Sheet: New row, Status blank (counts as New)
   Script->>Dash: Counts: applications, to review, accepted
-  Reviewer->>Sheet: Sets Status: Shortlisted, Accepted, Declined or Withdrawn
+  Reviewer->>Sheet: Sets Status: Shortlisted, Accepted, Deferred (with Deferred to), Declined or Withdrawn
   Note over Reviewer,Dash: Reply within a week of the closing date. Applications still New after that turn the tile and the tab dot orange.
-  Script->>Sheet: Reads Accepted and Declined rows (hourly)
-  Script->>Drafts: One draft per row: an offer with a pre-filled Joining Form link, or a decline
-  Script->>Sheet: Writes the date in Joining Form draft or Decline draft
+  Script->>Sheet: Reads Accepted, Declined and Deferred rows (hourly)
+  Script->>Drafts: One draft per row: an offer with a pre-filled Joining Form link, a decline, or a deferral naming the later cohort
+  Script->>Sheet: Writes the date in Joining Form draft, Decline draft or Deferral draft
   Script->>Reviewer: Emails Arthur that a draft is waiting, with the university's needs for an offer
   Reviewer->>Drafts: Checks, signs and sends the draft
-  Drafts->>Applicant: Offer with the Joining Form link, or decline
+  Drafts->>Applicant: Offer with the Joining Form link, decline or deferral
+  Script->>Sheet: The day after the later cohort's applications close, Deferred turns New (daily)
+  Script->>Reviewer: Emails Arthur the applications back for review
   Note over Applicant,Sheet: Applicants send questions to internship@eiss-europa.com
 ```
 
@@ -143,7 +157,7 @@ flowchart TB
     direction LR
     A1["Declined or Withdrawn<br/>(Closed on stamped)"] -->|"60 days"| A2["Row and form answer deleted"]
     A3["Accepted"] --> A4["Placement ends"] -->|"3 months"| A5["Row and form answer deleted"]
-    A6["New or Shortlisted"] --> A7["Kept until the Status changes"]
+    A6["New, Shortlisted or Deferred"] --> A7["Kept until the Status changes"]
   end
   App ~~~ Acc ~~~ Rec
 ```
