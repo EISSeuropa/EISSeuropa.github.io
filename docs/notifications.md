@@ -64,7 +64,7 @@ list in `failure-alarm.yml`.
 | `sanity-check.yml` | PRs | Failure alarm (bot PRs only) | None |
 | `social-post.yml` | Push to the news or campaign data, weekday mornings | Failure alarm, also for a held #EISS10 post | None |
 | `social-queue.yml` | Monthly, on the 15th | Failure alarm | PR to `NOTICE_ASSIGNEES` and `SOCIAL_ASSIGNEE` |
-| `sync-board.yml` | Mondays | Failure alarm | PR to the profile approvers |
+| `sync-board.yml` | Every second day | Failure alarm | PR to the profile approvers |
 | `sync-conference-pace.yml` | Daily | Failure alarm | None (auto-merged) |
 | `sync-indico.yml` | Daily | Failure alarm | Data PR |
 | `sync-netsec-directory.yml` | Schedule | Failure alarm | None (auto-merged) |
