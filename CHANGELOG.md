@@ -190,6 +190,8 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 - Internal dashboard: the volunteer's leaving step says the account stays open for 14 days after the end date before it is suspended (EN, FR, DE).
 - Volunteers no longer show functional responsibility tags, such as Conference Coordinator, on /board. The tags are for staff, board members and management.
 - James Roughan's profile on /board is back at /board/james-roughan.html, in English, French and German. Adding "Mr" to his name in the bios form had moved it to a new address and left the old one returning "page not found".
+- A /board profile keeps its address when a title is added to or dropped from the name in the bios form. Every card now has a fixed address, set when the person first appears ([#2284](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2284)).
+- The weekly welcome post keeps a volunteer with their cohort when their end date comes from the people lifecycle sheet, as it does after an extension ([#2305](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2305)).
 - Hugo Meijer's entry on /board no longer has a LinkedIn link that opened his website.
 - The internal dashboard asks the EISS status web app a second time when its first answer fails or is too slow, for the Belvedere tab, the workspace checks and the dates calendar. A single slow answer during a build had left the Belvedere tab reading "The tracker could not be read".
 - The Winter 2027 volunteer call opens on 13 November 2026 in `cohorts.json`, as in the Volunteer handbook. It read 1 November, which the internal dashboard's cohort timeline showed.

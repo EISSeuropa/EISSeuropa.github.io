@@ -149,6 +149,16 @@ The sync also stamps `joined`, the UTC date a person first lands in
 everyone listed before the field existed has none. The weekly welcome
 post reads both fields (`docs/news-publishing.md`, *Weekly welcome*).
 
+### The profile address
+
+Every entry carries a `slug`, the person's address on `/board`
+(`/board/<slug>.html` and the card's `#<slug>` anchor). The sync sets it
+once, when the person first appears, from the name as the site writes
+it, title included ("Dr Jane Doe" gives `dr-jane-doe`). After that it
+never changes, so adding or dropping a title in the Form leaves the
+address where it was (#2284). Edit `slug` by hand only to move a
+profile on purpose, and expect the old address to return the 404 page.
+
 ## Step 1 · Create the Form
 
 1. Go to <https://forms.google.com> and create a new blank form.
@@ -291,7 +301,11 @@ date* (#1986). Its description reads:
 > week after your cohort ends.
 
 The sync looks the answer up in `cohorts.json` and writes the
-cohort's `end` to `board.json` as `roleEndDate` (ISO `YYYY-MM-DD`).
+cohort's `end` to `board.json` as `roleEndDate` (ISO `YYYY-MM-DD`), and
+its `key` as `cohort` (`winter-2027`). A blank answer keeps the `cohort`
+already in `board.json`, and a Staff answer drops it. The weekly welcome
+and goodbye read `cohort`, so a volunteer whose end date later comes
+from the lifecycle sheet stays with their cohort (#2305).
 
 When the person has an Active row in the EISS people lifecycle sheet
 with an End date, that date wins over the cohort and the old answer
