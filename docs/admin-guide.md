@@ -474,7 +474,7 @@ How a member leaves depends on which kind they are.
   asking to be taken off. Replies reach the coordinator. Staff,
   management and board leavers also send the coordinator the leaver
   checklist: accounts, groups, shared drives and apps outside Google
-  (Proton Pass among them) (#1986). A person with no End date in the
+  (Bitwarden among them) (#1986). A person with no End date in the
   sheet gets neither, and shows in the sheet's Website check column.
   After the End date, the Thursday run of
   [`team-welcome.yml`](../.github/workflows/team-welcome.yml) thanks the
