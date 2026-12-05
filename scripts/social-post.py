@@ -42,8 +42,8 @@ The welcome (#2219) names the people in src/_data/board.json who agreed to
 appear in EISS's social media posts (`socialConsent`, from the bios form)
 and whose `joined` date is on or after data/welcome.json
 `since`, the go-live date. A person waits WELCOME_WAIT_DAYS after `joined`,
-and a volunteer whose roleEndDate is a cohort's end waits for that cohort's
-start. Each person named is recorded as welcome::<slug>. Ported from
+and a volunteer waits for their cohort's start (the entry's `cohort` key, or
+for older entries the cohort whose end is the roleEndDate). Each person named is recorded as welcome::<slug>. Ported from
 EISSeuropa/netsec.github.io's weekly welcome (#2236).
 
 The goodbye (#2324) thanks the people in board.json with `socialConsent` whose
@@ -523,13 +523,15 @@ def person_slug(p: dict) -> str:
 
 
 def person_cohort(p: dict, cohorts: list[dict]) -> dict | None:
-    """The volunteer cohort a Support Staff entry belongs to: the one whose
-    end is the entry's roleEndDate (sync-board.py writes it from the cohort
-    answer)."""
-    end = p.get("roleEndDate")
-    if p.get("_section") != "support" or not end:
+    """The volunteer cohort a Support Staff entry belongs to: the one named by
+    its `cohort` key (#2305), or else, for entries older than the key, the one
+    whose end is the entry's roleEndDate."""
+    if p.get("_section") != "support":
         return None
-    return next((c for c in cohorts if c.get("end") == end), None)
+    if p.get("cohort"):
+        return next((c for c in cohorts if c.get("key") == p["cohort"]), None)
+    end = p.get("roleEndDate")
+    return next((c for c in cohorts if c.get("end") == end), None) if end else None
 
 
 def welcome_due(p: dict, cohorts: list[dict]) -> str:

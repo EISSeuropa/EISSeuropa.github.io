@@ -252,6 +252,26 @@ def test_the_pr_body_lists_end_dates_from_the_sheet():
     assert "lifecycle sheet" not in sb.compose_rich_body(_board(), _board(), [], [], [])
 
 
+def test_a_title_added_in_the_form_keeps_the_address():
+    """#2284: the slug is fixed when a person first appears."""
+    prior = {"name": "Ada Example", "role": "Support Staff"}
+    row = _row(**{COLS["title"]: "Mr"})
+    assert sb.build_from_row(row, COLS, ROLE, prior)["slug"] == "ada-example"
+    assert sb.build_from_row(row, COLS, ROLE, {**prior, "slug": "pinned"})["slug"] == "pinned"
+    assert sb.build_from_row(row, COLS, ROLE, None)["slug"] == "mr-ada-example"
+    assert sb.carry_over(prior, {})[0]["slug"] == "ada-example"
+
+
+def test_the_cohort_key_is_written_and_kept():
+    """#2305: the cohort survives an end date taken from the lifecycle sheet."""
+    label = "Winter 2027 (4 January to 26 February 2027)"
+    vol = sb.build_from_row(_row(**{COLS["role"]: "Volunteer", COLS["cohort"]: label}), COLS, ROLE, None)
+    assert vol["cohort"] == "winter-2027" and vol["roleEndDate"] == "2027-02-26"
+    prior = {**vol, "roleEndDate": "2027-03-31"}
+    assert sb.build_from_row(_row(**{COLS["role"]: "Volunteer"}), COLS, ROLE, prior)["cohort"] == "winter-2027"
+    assert "cohort" not in sb.build_from_row(_row(**{COLS["role"]: "Staff"}), COLS, ROLE, prior)
+
+
 def _standalone() -> int:
     failures = 0
     tests = [(n, f) for n, f in sorted(globals().items())

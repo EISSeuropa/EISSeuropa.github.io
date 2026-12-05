@@ -134,6 +134,15 @@ def slugify(name: str) -> str:
     return s or "member"
 
 
+def page_slug(name: str) -> str:
+    """The /board address rule of slugify() in src/_data/boardSorted.js,
+    which keeps titles ("Mr Jane Doe" -> "mr-jane-doe"). Only used to fix
+    a person's `slug` the first time they appear (#2284)."""
+    s = unicodedata.normalize("NFKD", (name or "").lower())
+    s = re.sub(r"[\u0300-\u036f]", "", s)
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+
+
 def identity_key(name: str) -> str:
     """First-token + last-token identity key for cross-format matching.
     Collapses middle initials and middle names so 'Dr Arthur PB Laudrain'
@@ -331,17 +340,23 @@ _DATE_PATTERNS = [
 ]
 
 
-def _cohort_end(label: str) -> str:
-    """roleEndDate for the Form's volunteer cohort answer, such as
-    "Winter 2027 (4 January to 26 February 2027)". The choices are written
-    by cohortLabel_ in workspace-ops/intern-lifecycle/Code.gs, so the text
-    is built the same way here."""
+def _cohort(label: str) -> dict:
+    """The cohorts.json entry for the Form's volunteer cohort answer, such as
+    "Winter 2027 (4 January to 26 February 2027)", or {} when none matches.
+    The choices are written by cohortLabel_ in
+    workspace-ops/intern-lifecycle/Code.gs, so the text is built the same way
+    here."""
     for c in json.loads(COHORTS.read_text(encoding="utf-8")):
         s, e = (datetime.strptime(c[k], "%Y-%m-%d") for k in ("start", "end"))
         if label == f"{c['name']['en']} {e.year} ({s.day} {s:%B} to {e.day} {e:%B %Y})":
-            return c["end"]
-    print(f"  ⚠ unknown cohort {label!r}, keeping the previous end date.")
-    return ""
+            return c
+    print(f"  ⚠ unknown cohort {label!r}, keeping the previous cohort and end date.")
+    return {}
+
+
+def _cohort_end(label: str) -> str:
+    """roleEndDate for the Form's volunteer cohort answer."""
+    return _cohort(label).get("end", "")
 
 
 # ──────────── end dates from the lifecycle sheet (#2300) ────────────
@@ -776,6 +791,14 @@ def build_from_row(row: dict, cols: dict, role_info: dict, prior: dict | None) -
         role_end = (prior or {}).get("roleEndDate", "")
     if role_end:
         person["roleEndDate"] = role_end
+    # The cohort key itself, so the weekly welcome finds the cohort when the
+    # lifecycle sheet's End date differs from the cohort's end (#2305). A blank
+    # answer keeps the prior key, and a "Staff" answer drops it.
+    cohort_key = _cohort(cohort).get("key", "") if cohort else ""
+    if not cohort_key and role_answer != "staff":
+        cohort_key = (prior or {}).get("cohort", "")
+    if cohort_key:
+        person["cohort"] = cohort_key
 
     # `joined` is the UTC date a person first lands in board.json. Only a new
     # entry is stamped, so a returning person keeps theirs and everyone listed
@@ -804,9 +827,11 @@ def build_from_row(row: dict, cols: dict, role_info: dict, prior: dict | None) -
     # board.json would otherwise be reinstated as active on the next sync while
     # their Form response still exists. boardSorted.js reads it to drop them
     # from the active sections immediately (no roleEndDate / grace needed).
+    # Every entry carries a `slug`, fixed when the person first appears, so
+    # adding or dropping a title in the form never moves their /board
+    # address (#2284).
+    person["slug"] = (prior.get("slug") or page_slug(prior["name"])) if prior else page_slug(name)
     if prior:
-        if prior.get("slug"):
-            person["slug"] = prior["slug"]
         if prior.get("alt"):
             person["alt"] = prior["alt"]
         if prior.get("photoOverride"):
@@ -822,7 +847,9 @@ def carry_over(prior: dict, roles_map: dict[str, dict]) -> tuple[dict, dict]:
     unchanged, paired with a synthesised role_info for sorting (looked
     up from the roles table by the entry's existing `role` string)."""
     role_info = roles_map.get(prior.get("role", ""), DEFAULT_ROLE)
-    return dict(prior), role_info
+    entry = dict(prior)
+    entry.setdefault("slug", page_slug(prior["name"]))
+    return entry, role_info
 
 
 # ──────────────────────────── orchestration ────────────────────────────

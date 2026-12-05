@@ -574,6 +574,15 @@ def test_a_volunteer_waits_for_the_cohort_start(monkeypatch, tmp_path):
         "Welcome to Dr Example Person01, who joined the winter cohort of EISS volunteers.")
 
 
+def test_an_extended_volunteer_keeps_the_cohort(monkeypatch, tmp_path):
+    """#2305: the lifecycle sheet's End date differs from the cohort's end."""
+    vol = _person(1, joined="2026-12-01", role="Support Staff", roleEndDate="2027-03-31", cohort="winter-2027")
+    _board(monkeypatch, tmp_path, support=[vol])
+    assert sp.read_welcome(set(), today=_dt.date(2027, 1, 3)) is None
+    assert sp.read_welcome(set(), today=TODAY).texts["bluesky"].startswith(
+        "Welcome to Dr Example Person01, who joined the winter cohort of EISS volunteers.")
+
+
 def test_welcome_groups_cohort_board_and_team(monkeypatch, tmp_path):
     vols = [_person(i, role="Support Staff", roleEndDate="2027-02-26") for i in (1, 2)]
     staff = _person(3, role="Support Staff")

@@ -426,11 +426,12 @@ EISSeuropa/netsec.github.io#2236).
   `data/welcome.json`. The welcome is not retroactive: `since` is the
   go-live date, and while it is `null` the welcome is off.
 - **When.** Seven days after `joined`, so a newcomer has time to add a
-  photo. A volunteer whose `roleEndDate` is a cohort's `end` in
-  `src/_data/cohorts.json` waits for that cohort's `start`, so a whole
-  cohort is welcomed together on its first Thursday. Since #2300 a
-  volunteer's `roleEndDate` can come from the lifecycle sheet, and a date
-  that differs from the cohort's end is not matched to a cohort (#2305).
+  photo. A volunteer waits for their cohort's `start` in
+  `src/_data/cohorts.json`, so a whole cohort is welcomed together on its
+  first Thursday. The cohort is the entry's `cohort` key, which the bios
+  sync writes from the cohort answer (#2305). An entry older than the key
+  is matched by its `roleEndDate` against the cohort's `end`, so a date
+  taken from the lifecycle sheet (#2300) matches no cohort there.
 - **The text.** On LinkedIn, "Welcome to EISS", the number of people, and
   one line per person (name, title for leadership roles, position and
   institution, country) under a heading per group: each cohort, the
@@ -482,8 +483,8 @@ EISS community now go out from the lifecycle script in `workspace-ops`
   `data/goodbye.json`. The goodbye has its own go-live date, and while it
   is `null` each run is a preview. Consent given on the bios Form counts
   for the goodbye as it does for the welcome.
-- Everyone due in the same week shares one post. Volunteers whose
-  `roleEndDate` is the same cohort's end are thanked together under that
+- Everyone due in the same week shares one post. Volunteers of the same
+  cohort (found as for the welcome) are thanked together under that
   cohort's heading, or under "The team" once the cohort has left
   `cohorts.json`.
 - On LinkedIn the post reads "Thank you", the number of people who left
