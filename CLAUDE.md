@@ -249,6 +249,11 @@ text is changed only when it is being edited anyway.
 - After a change, ask whether it changed how something works (repo doc,
   same PR), how someone operates it (DevOps handbook or staff guide) or
   who holds access (the handbook's access map, same day).
+- The Drive handbooks and guides are editable from a session. Change a
+  Doc's text with the Google Docs connector (`update_doc`). The Drive
+  connector's `canEdit: false` covers only Drive's own actions (rename,
+  move, trash, share) and says nothing about the Docs connector. Never
+  report a Doc as read-only before an `update_doc` call has failed.
 - A PR that adds or renames a workflow lists it in `failure-alarm.yml`
   and in `docs/notifications.md`. `scripts/check-notification-map.py`
   fails Build sanity until both are done.

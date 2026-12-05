@@ -68,6 +68,16 @@ both scripts itself. The dashboard data moved to the same run after
 computing it at build used up the Actions token's hourly API allowance
 (#2047, #2083).
 
+## §11 Editing the Drive handbooks
+
+On 4 December 2026 a session checked the Drive handbooks against the
+repositories and reported that it could not edit the Volunteer handbook,
+because the Drive connector returned `canEdit: false` for it. That flag
+applies only to Drive's own actions (rename, move, trash, share), and the
+Drive connector allows these mostly on files it created. The Google Docs
+connector edits a Doc's text separately, and the same session edited the
+DevOps handbook and the Joining Guide with it.
+
 ## §14 Ship-completeness
 
 - The press kit and the site-search modal shipped with every class name
