@@ -2,15 +2,6 @@
   "features": [
     {
       "kind": "feature",
-      "site": "EISS",
-      "n": 2010,
-      "title": "French and German versions of the dashboard",
-      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2010",
-      "at": "2026-11-04",
-      "lines": 2871
-    },
-    {
-      "kind": "feature",
       "site": "NetSec",
       "n": 2167,
       "title": "Section bar, collapsible closed panels, key dates first",
@@ -44,9 +35,27 @@
       "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2148",
       "at": "2026-11-11",
       "lines": 1455
+    },
+    {
+      "kind": "feature",
+      "site": "EISS",
+      "n": 2220,
+      "title": "Weekly welcome to people who join EISS",
+      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2220",
+      "at": "2026-11-18",
+      "lines": 1401
     }
   ],
   "fixes": [
+    {
+      "kind": "fix",
+      "site": "EISS",
+      "n": 2380,
+      "title": "/board addresses survive a title change, and volunteers keep their cohort in the welcome",
+      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2380",
+      "at": "2026-12-05",
+      "lines": 273
+    },
     {
       "kind": "fix",
       "site": "EISS",
@@ -82,16 +91,7 @@
       "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2200",
       "at": "2026-11-16",
       "lines": 234
-    },
-    {
-      "kind": "fix",
-      "site": "NetSec",
-      "n": 2229,
-      "title": "The credentials check renews an expired LinkedIn access token before calling it a failure",
-      "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2229",
-      "at": "2026-11-18",
-      "lines": 210
     }
   ],
-  "since": "2026-11-04"
+  "since": "2026-11-05"
 }
