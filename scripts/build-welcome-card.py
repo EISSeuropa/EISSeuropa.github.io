@@ -23,10 +23,17 @@ SVG with headless Chrome, as for the other cards.
 The goodbye card is the same card with "Thank you" for its heading. Its people
 come from goodbye_pending(), and its file is goodbye-<hash>.jpg.
 
+When the welcome and the goodbye both have people on a Thursday, they go out
+as one post (#2390, read_weekly() in social-post.py) with one card, --kind
+weekly: "Welcome and thank you", the people who joined, then a rule and the
+people who left, with a label over each group. Its file is weekly-<hash>.jpg.
+With only one group, --kind weekly renders that group's own card.
+
 Usage:
     python3 scripts/build-welcome-card.py                    # the next live welcome
     python3 scripts/build-welcome-card.py --since 2026-11-01 # a preview window
     python3 scripts/build-welcome-card.py --kind goodbye     # the next live goodbye
+    python3 scripts/build-welcome-card.py --kind weekly      # the Thursday post when both are live
 """
 from __future__ import annotations
 
@@ -160,6 +167,43 @@ def more_tile(i: int, n: int) -> str:
             + _caption(x, ["more member" if n == 1 else "more members"]))
 
 
+def weekly_faces(joined: list[dict], left: list[dict]) -> tuple[list[dict], list[dict], int]:
+    """The joiners and the leavers pictured on the combined card, and how many
+    are not. Seven tiles in all. When everyone does not fit, the last tile
+    counts the rest, and each group keeps at least two tiles when it has two
+    people."""
+    if len(joined) + len(left) <= 7:
+        return joined, left, 0
+    keep_left = min(len(left), max(2, 6 - len(joined)))
+    keep_joined = min(len(joined), 6 - keep_left)
+    keep_left = min(len(left), 6 - keep_joined)
+    return joined[:keep_joined], left[:keep_left], len(joined) + len(left) - keep_joined - keep_left
+
+
+def weekly_svg(joined: list[dict], left: list[dict]) -> str:
+    """One card for both groups (#2390)."""
+    js, ls, rest = weekly_faces(joined, left)
+    clips, tiles = [], []
+    for i, p in enumerate(js + ls):
+        c, t = tile(i, p)
+        clips.append(c)
+        tiles.append(t)
+    if rest:
+        tiles.append(more_tile(len(js) + len(ls), rest))
+    x_left = X0 + len(js) * (TILE + GAP)
+    labels = (f'<text x="{X0}" y="{TILE_Y - 9}" font-size="17" font-weight="600" fill="#007bc6">Joined</text>'
+              f'<text x="{x_left}" y="{TILE_Y - 9}" font-size="17" font-weight="600" fill="#007bc6">Thank you</text>'
+              f'<rect x="{x_left - GAP // 2 - 1}" y="{TILE_Y - 34}" width="2" height="{TILE + 90}" fill="#B9D3EC"/>')
+    view_box, inner = msc.brand_svg_inner("logo-lockup.svg")
+    lockup = (f'<svg x="80" y="318" width="210" height="95" viewBox="{view_box}" '
+              f'preserveAspectRatio="xMinYMid meet" style="color:#007bc6">{inner}</svg>')
+    count = (sp._count_words(len(joined), "new member", "new members").capitalize()
+             + ", " + sp._count_words(len(left), "person", "people") + " who left")
+    return TEMPLATE.format(font_face=msc.inter_face(), clips="".join(clips), motif=msc.build_motif(),
+                           lockup=lockup, heading=escape("Welcome and thank you"), count=escape(count),
+                           tiles=labels + "".join(tiles))
+
+
 def card_svg(people: list[dict], kind: str = "welcome") -> str:
     faces = sp.welcome_card_faces(people)
     clips, tiles = [], []
@@ -184,7 +228,7 @@ def card_svg(people: list[dict], kind: str = "welcome") -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Render the weekly welcome or goodbye post's image card (#2219, #2324).")
-    ap.add_argument("--kind", choices=["welcome", "goodbye"], default="welcome")
+    ap.add_argument("--kind", choices=["welcome", "goodbye", "weekly"], default="welcome")
     ap.add_argument("--since", metavar="YYYY-MM-DD",
                     help="preview: people who joined (or left) on or after this date, in place of the go-live file's `since`")
     args = ap.parse_args()
@@ -194,6 +238,16 @@ def main() -> int:
         except ValueError:
             ap.error(f"--since must be a date as YYYY-MM-DD, not {args.since!r}")
     posted = set(sp.load_ledger().get("posted", []))
+    if args.kind == "weekly":
+        if args.since:
+            ap.error("--since is for a welcome or goodbye preview")
+        joined, left = sp.welcome_pending(posted), sp.goodbye_pending(posted)
+        if joined and left:
+            out = sp.welcome_card_path(joined + left, "weekly")
+            card_raster.rasterize(weekly_svg(joined, left), 1200, 630, out)
+            print(f"wrote {out.relative_to(ROOT)} for {len(joined)} joiner(s) and {len(left)} leaver(s)")
+            return 0
+        args.kind = "welcome" if joined else "goodbye"
     people = (sp.goodbye_pending if args.kind == "goodbye" else sp.welcome_pending)(posted, args.since)
     if not people:
         print(f"Nobody for the {args.kind} post, so no card.")

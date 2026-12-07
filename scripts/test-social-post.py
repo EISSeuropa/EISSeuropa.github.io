@@ -791,6 +791,32 @@ def test_live_goodbye_records_every_person(monkeypatch, tmp_path):
     assert saved["posted"] == ["goodbye::2027-W01", "goodbye::dr-example-person01", "goodbye::dr-example-person02"]
 
 
+def test_weekly_post_names_joiners_and_leavers_once(monkeypatch, tmp_path):
+    _leavers(monkeypatch, tmp_path, [_person(1), _leaver(2)])
+    post = sp.read_weekly(set(), today=TODAY)
+    assert post.key == "weekly::2027-W01" and post.title == "Welcome and thank you"
+    assert post.member_keys == ("welcome::dr-example-person01", "goodbye::dr-example-person02")
+    li, bs = post.render("linkedin"), post.render("bluesky")
+    assert "joined EISS" in li and "left EISS" in li and li.count("Welcome and thank you") == 1
+    assert "Welcome to Dr Example Person01." in bs and "Thank you to Dr Example Person02, who left EISS." in bs
+    assert len(bs) <= sp.BLUESKY_LIMIT
+
+
+def test_weekly_post_is_the_welcome_or_the_goodbye_alone(monkeypatch, tmp_path):
+    _leavers(monkeypatch, tmp_path, [_leaver(2)])
+    assert sp.read_weekly(set(), today=TODAY).key == "goodbye::2027-W01"
+    _leavers(monkeypatch, tmp_path, [_person(1)])
+    assert sp.read_weekly(set(), today=TODAY).key == "welcome::2027-W01"
+    _leavers(monkeypatch, tmp_path, [])
+    assert sp.read_weekly(set(), today=TODAY) is None
+
+
+def test_weekly_bluesky_fits_many_names(monkeypatch, tmp_path):
+    _leavers(monkeypatch, tmp_path, [_person(i) for i in range(1, 15)] + [_leaver(i) for i in range(20, 34)])
+    bs = sp.read_weekly(set(), today=TODAY).render("bluesky")
+    assert len(bs) <= sp.BLUESKY_LIMIT and "more" in bs
+
+
 def test_a_welcome_run_never_picks_up_a_leaver(monkeypatch, tmp_path):
     _leavers(monkeypatch, tmp_path, [_leaver(1)])
     assert sp.read_welcome(set(), today=TODAY) is None, "joined before the welcome's go-live date"
@@ -855,8 +881,30 @@ def test_board_post_goes_out_on_its_day(monkeypatch, tmp_path):
 def test_campaign_posts_join_the_news_run_and_respect_the_ledger(monkeypatch, tmp_path):
     _news(monkeypatch, tmp_path, [{"date": "2026-11-10", "title": "A"}])
     _campaign(monkeypatch, tmp_path, [dict(_LAUNCH, date="2026-11-11")])
-    assert [p.key for p in sp.pending({"posted": []})] == ["news::2026-11-10::a", "campaign::2026-11-11::eiss-at-ten"]
+    monkeypatch.setattr(sp, "_today", lambda: sp.dt.date(2026, 11, 11))
+    # The campaign day: its post goes out, and the news item waits (#2390).
+    assert [p.key for p in sp.pending({"posted": []})] == ["campaign::2026-11-11::eiss-at-ten"]
+    assert [p.key for p in sp.pending({"posted": ["campaign::2026-11-11::eiss-at-ten"]})] == []
+    # The next day has no campaign post: the news item goes out.
+    monkeypatch.setattr(sp, "_today", lambda: sp.dt.date(2026, 11, 12))
     assert [p.key for p in sp.pending({"posted": ["campaign::2026-11-11::eiss-at-ten"]})] == ["news::2026-11-10::a"]
+
+
+def test_urgent_news_posts_on_a_campaign_day(monkeypatch, tmp_path):
+    _news(monkeypatch, tmp_path, [{"date": "2026-11-10", "title": "A", "social": {"urgent": True}}])
+    _campaign(monkeypatch, tmp_path, [dict(_LAUNCH, date="2026-11-11")])
+    monkeypatch.setattr(sp, "_today", lambda: sp.dt.date(2026, 11, 11))
+    assert [p.key for p in sp.pending({"posted": []})] == ["news::2026-11-10::a", "campaign::2026-11-11::eiss-at-ten"]
+
+
+def test_a_missed_campaign_post_is_not_caught_up(monkeypatch, tmp_path):
+    _campaign(monkeypatch, tmp_path, [dict(_LAUNCH, date="2026-11-11"), dict(_LAUNCH, date="2026-11-12", slug="next")])
+    monkeypatch.setattr(sp, "_today", lambda: sp.dt.date(2026, 11, 12))
+    assert [p.key for p in sp.pending({"posted": []})] == ["campaign::2026-11-12::next"]
+    assert [e["slug"] for e in sp.campaign_missed(set(), sp.dt.date(2026, 11, 12))] == ["eiss-at-ten"]
+    # Posted on one network only counts as missed too: no second post the next day.
+    assert [e["slug"] for e in sp.campaign_missed({"campaign::2026-11-11::eiss-at-ten#linkedin"}, sp.dt.date(2026, 11, 12))] == ["eiss-at-ten"]
+    assert sp.campaign_missed({"campaign::2026-11-11::eiss-at-ten"}, sp.dt.date(2026, 11, 12)) == []
 
 
 def test_board_post_about_someone_who_left_is_held(monkeypatch, tmp_path):

@@ -75,10 +75,19 @@ skipping Thursdays and #EISS10's days. In January 2027 that gives panels on
 last-day countdown keeps its date, and the check lets it through on a
 Thursday.
 
+The ESSC panels and countdowns also skip the first Tuesday of a month, the
+day a Belvedere post goes out. News items, Belvedere's among them, may not
+share a day with a campaign post: Build sanity fails the news PR, and
+`social-post.py` holds an item merged on a campaign day until the next free
+day, unless its `social.urgent` is set. A campaign post missed on its day is
+not caught up with the next day's: the run fails and the maintainer gives it
+a free weekday. The welcome and goodbye share one Thursday post. Details in
+`docs/news-publishing.md` ("One post a day").
+
 What the rule does not cover: NetSec's reshares of ESSC posts (NetSec posts
-its own Directory welcome on Tuesdays and member spotlight on Wednesdays),
-and news items, which post on their own date. The Co-Directors' Belvedere
-message on 13 January, the #EISS10 launch day, is kept on purpose.
+its own Directory welcome on Tuesdays and member spotlight on Wednesdays).
+The Co-Directors' Belvedere message on 13 January, the #EISS10 launch day,
+is kept on purpose with `social.urgent`.
 
 The Training School runs from 8 to 11 June and its participants attend the
 conference on 10 and 11 June, as the 7 June post says.
