@@ -971,7 +971,8 @@ def pending(ledger: dict, kind: str = "news", since: str | None = None) -> list[
     if kind in ("welcome", "goodbye"):
         wp = (read_welcome if kind == "welcome" else read_goodbye)(posted, since)
         return [wp] if wp else []
-    return [p for p in news_today(read_news(), read_campaign()) + read_campaign() if p.key not in posted]
+    news = [p for p in read_news() if p.key not in posted]
+    return news_today(news, read_campaign()) + [p for p in read_campaign() if p.key not in posted]
 
 
 def news_today(news: list[Post], campaign: list[Post], today: dt.date | None = None) -> list[Post]:

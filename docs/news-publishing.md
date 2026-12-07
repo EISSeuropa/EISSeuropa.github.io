@@ -305,7 +305,8 @@ The pipeline is a port of NetSec's (`EISSeuropa/netsec.github.io`,
 An item whose `date` is after the day of its merge is scheduled. Until that
 date it is on no page and in no feed (`src/_data/releaseDay.js`), and
 `social-post.py` leaves it out. On its date the daily deploy (04:15 UTC)
-shows it, and the weekday morning run of `social-post.yml` (07:41 UTC)
+shows it, and the first weekday run of `social-post.yml` that starts that day
+(07:41 UTC, then 10:41, 13:41 and 16:41 as fallbacks, #2395)
 posts it. A date on a Saturday or a Sunday waits for the Monday run. The
 preview comment on the news PR shows it with its date. Blog posts follow the
 same rule, and a Belvedere post's news item takes the post's date (checked
@@ -493,7 +494,9 @@ python3 scripts/build-welcome-card.py --since 2026-12-01
 The same Thursday run of `team-welcome.yml` thanks the people who left EISS
 (#2324). With both posts live, a week with joiners and leavers gets one post,
 "Welcome and thank you", and one card with the two groups side by side
-(`--kind weekly`, #2390). A week with only one group gets that group's post. It replaced the Offboarding prompt
+(`--kind weekly`, #2390). A week with only one group gets that group's post.
+The gate posts on a Thursday only: a run GitHub starts on the Friday skips,
+and its people are named the next Thursday (#2395). It replaced the Offboarding prompt
 (`offboarding.yml`), whose issues asked a person to thank each leaver. The
 thank-you email, the alumni group link and the note about the card under
 EISS community now go out from the lifecycle script in `workspace-ops`

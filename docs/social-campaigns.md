@@ -30,7 +30,8 @@ campaigns run in 2027:
    organisation. Fix the data on master, rerun the workflow for the month,
    and the PR is rebuilt.
 3. Merging the PR approves the month. `scripts/social-post.py` posts each
-   entry on the weekday run (07:41 UTC) of its date, with its own LinkedIn and
+   entry on the first weekday run of its date (07:41 UTC, with fallback runs
+   at 10:41, 13:41 and 16:41 UTC, as GitHub starts scheduled runs late, #2395), with its own LinkedIn and
    Bluesky text and its card, and records it in `data/social-posted.json` as
    `campaign::<date>::<slug>`.
 4. An entry with `reshare` (keys of `data/social-accounts.json`) is then
