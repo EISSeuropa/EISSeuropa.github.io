@@ -12,6 +12,13 @@ campaigns run in 2027:
 
 ## The pipeline
 
+![The social campaign pipeline: site data, the monthly queue run, the Social queue pull request, approved posts on master, the daily posting runs, and the Drive copies outside the flow](images/social-campaign-pipeline.png)
+
+> [!WARNING]
+> The cards and captions in the EISS Team shared drive (Communications > ESSC27 > Social Media Campaign, and Communications > #EISS10 > Q1 2027 material) are copies made by hand for reading. Nothing reads them back. Editing a card or a caption there changes no post, and the copies are not updated when the repository changes. To change a post, change the site data or the templates in `scripts/campaigns/`, then rerun the month's queue.
+
+The diagram's source is `images/social-campaign-pipeline.svg`. The DevOps handbook and the Volunteer handbook embed the PNG.
+
 1. On the 15th of each month, `social-queue.yml` runs
    `scripts/make-campaign-posts.py --schedule --month <next month>` for every
    campaign. Each module's `posts()` writes the month's posts from the site's
