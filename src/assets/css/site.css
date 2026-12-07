@@ -2175,6 +2175,38 @@ a.apps-belvedere-title:hover { color: var(--accent); text-decoration: underline;
   height: 56px;
 }
 
+/* Anniversary logo (site.anniversaryLogo in src/_data/site.js, until
+   ESSC 2027). eiss-10-lockup.svg is 4.9 times as wide as it is tall: 138 px
+   at the header's 28 px. Below 430 px (phones) and between 881 and 1039 px
+   (the desktop menu at its tightest) the header has less room than that,
+   so those widths show the standard lockup. In the footer the logo
+   shrinks with its column (224 px wide at 1024 px). Delete this block when
+   the switch goes back to false. */
+.brand-logo--anniversary-fallback {
+  display: none;
+}
+
+@media (max-width: 429px), (min-width: 881px) and (max-width: 1039px) {
+  .nav-brand .brand-logo--anniversary {
+    display: none;
+  }
+  .nav-brand .brand-logo--anniversary-fallback {
+    display: inline-flex;
+  }
+}
+
+.brand-logo--footer.brand-logo--anniversary {
+  flex: 0 1 auto;
+  height: auto;
+  width: 277px;
+  max-width: 100%;
+}
+
+.brand-logo--footer.brand-logo--anniversary svg {
+  width: 100%;
+  height: auto;
+}
+
 .nav-links {
   list-style: none;
   margin: 0;
@@ -3389,6 +3421,11 @@ a.apps-belvedere-title:hover { color: var(--accent); text-decoration: underline;
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
+}
+
+/* The anniversary logo shrinks with the column (see "anniversary logo"). */
+.footer-brand--anniversary {
+  display: flex;
 }
 
 .footer h2 {

@@ -49,6 +49,10 @@ module.exports = {
   // doesn't set its own `metaImage` in front-matter. 1200×630, lives
   // at src/assets/images/index-meta.jpg.
   defaultMetaImage: "/assets/images/index-meta.jpg",
+  // 10th-anniversary logo switch (#1852). True puts eiss-10-lockup.svg in
+  // the site header, the footer and the /initiative hero. Set to false
+  // after ESSC 2027 to bring back the standard EISS logo everywhere.
+  anniversaryLogo: true,
 
   // The Anthology corpus as a citable dataset on Zenodo (#1221).
   //

@@ -2,11 +2,12 @@
    (eiss-10-lockup.svg, from scripts/derive-anniversary-logo.py). Shared by
    the three locale files. The lockup is hidden from screen readers and
    the localised "10 years, 2017–2027" (aboutImpact.js) is read instead.
-   Swap back to logo-full.svg after ESSC 2027. #}
+   site.anniversaryLogo (src/_data/site.js) switches back to logo-full.svg. #}
 {%- set a = aboutImpact.t[lang or "en"] -%}
+{%- set heroLogo = "assets/images/brand/eiss-10-lockup.svg" if site.anniversaryLogo else "assets/images/brand/logo-full.svg" -%}
 <div class="about-hero-brand">
   <div class="about-hero-lockup" aria-hidden="true">
-    {% inlineSvg "assets/images/brand/eiss-10-lockup.svg" %}
+    {% inlineSvg heroLogo %}
   </div>
-  <p class="sr-only">{{ a.badge }}, {{ a.badgeYears }}</p>
+  <p class="sr-only">{% if site.anniversaryLogo %}{{ a.badge }}, {{ a.badgeYears }}{% else %}{{ site.fullName }}{% endif %}</p>
 </div>

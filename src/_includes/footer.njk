@@ -12,11 +12,18 @@
            + EiSS + tagline) as a polished sign-off. The site.fullName
            text is redundant (already in the SVG) so it's dropped here;
            the visually-hidden caption keeps the brand accessible to
-           screen readers without doubling the on-screen text. #}
-        <div class="footer-brand">
+           screen readers without doubling the on-screen text.
+           site.anniversaryLogo swaps in the 10th-anniversary lockup. #}
+        <div class="footer-brand{% if site.anniversaryLogo %} footer-brand--anniversary{% endif %}">
+          {%- if site.anniversaryLogo %}
+          <span class="brand-logo brand-logo--footer brand-logo--anniversary" aria-hidden="true">
+            {% inlineSvg "assets/images/brand/eiss-10-lockup.svg" %}
+          </span>
+          {%- else %}
           <span class="brand-logo brand-logo--footer" aria-hidden="true">
             {% inlineSvg "assets/images/brand/logo-full.svg" %}
           </span>
+          {%- endif %}
           <span class="sr-only">{{ site.fullName }}</span>
         </div>
         <p class="text-subtle">
