@@ -890,6 +890,18 @@ def test_campaign_posts_join_the_news_run_and_respect_the_ledger(monkeypatch, tm
     assert [p.key for p in sp.pending({"posted": ["campaign::2026-11-11::eiss-at-ten"]})] == ["news::2026-11-10::a"]
 
 
+def test_posted_news_is_not_reported_as_waiting(monkeypatch, tmp_path, capsys=None):
+    import contextlib
+    import io
+    _news(monkeypatch, tmp_path, [{"date": "2026-11-10", "title": "A"}])
+    _campaign(monkeypatch, tmp_path, [dict(_LAUNCH, date="2026-11-11")])
+    monkeypatch.setattr(sp, "_today", lambda: sp.dt.date(2026, 11, 11))
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        sp.pending({"posted": ["news::2026-11-10::a"]})
+    assert "WAITING" not in out.getvalue()
+
+
 def test_urgent_news_posts_on_a_campaign_day(monkeypatch, tmp_path):
     _news(monkeypatch, tmp_path, [{"date": "2026-11-10", "title": "A", "social": {"urgent": True}}])
     _campaign(monkeypatch, tmp_path, [dict(_LAUNCH, date="2026-11-11")])

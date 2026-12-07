@@ -47,7 +47,14 @@ on:
   schedule:
     # 07:41 UTC on weekdays: 08:41 in Paris in winter, 09:41 in summer, after
     # the 04:15 UTC deploy. Off the hour, as GitHub delays runs at :00.
+    # GitHub starts scheduled runs hours late, at times the next day (#2395),
+    # and a run posts only the campaign post dated that day (#2390). The later
+    # runs post the day's post when an earlier one did not start. The ledger
+    # (social/ledger, folded in by each run) keeps each post to one run.
     - cron: "41 7 * * 1-5"
+    - cron: "41 10 * * 1-5"
+    - cron: "41 13 * * 1-5"
+    - cron: "41 16 * * 1-5"
   workflow_dispatch:
 
 permissions:

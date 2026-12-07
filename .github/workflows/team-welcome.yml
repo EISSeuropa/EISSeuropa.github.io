@@ -44,7 +44,8 @@
 # post falls on a Thursday (scripts/campaigns/common.py QUIET_WEEKDAYS).
 #
 # Cron can't follow DST, so two UTC triggers (08:00 + 09:00) fire and the gate
-# lets through the one that lands at 10:00 Europe/Paris.
+# lets through the one that lands at 10:00 Europe/Paris, on a Thursday only:
+# a run GitHub starts on the Friday skips (#2395).
 #
 # Secrets on the `social` environment: the same as social-post.yml.
 # Set-up: docs/news-publishing.md, Weekly welcome.
@@ -87,8 +88,14 @@ jobs:
           SCHEDULE: ${{ github.event.schedule }}
         run: |
           offset=$(TZ='Europe/Paris' date +%z)   # +0200 in summer (CEST), +0100 in winter (CET)
+          weekday=$(TZ='Europe/Paris' date +%u)  # 4 is Thursday
           if [ "${{ github.event_name }}" != "schedule" ]; then
             echo "go=true" >> "$GITHUB_OUTPUT"
+          elif [ "$weekday" != 4 ]; then
+            # GitHub can start a Thursday run the next day (#2395). Friday may
+            # have a campaign post: skip, and the people wait for next Thursday.
+            echo "go=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::This Thursday run started on day ${weekday} in Europe/Paris; skipped. Its people are named next Thursday."
           elif { [ "$offset" = "+0200" ] && [[ "$SCHEDULE" == "0 8 "* ]]; } \
             || { [ "$offset" = "+0100" ] && [[ "$SCHEDULE" == "0 9 "* ]]; }; then
             echo "go=true" >> "$GITHUB_OUTPUT"
