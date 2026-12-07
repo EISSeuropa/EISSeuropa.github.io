@@ -1,6 +1,5 @@
 {
-  "_documentation": "Written by scripts/make-campaign-posts.py --plan-json, refreshed by social-queue.yml each month. Read by src/_data/socialCalendar.js for the Social media tab of /internal.html (#2392). Do not edit by hand.",
-  "generated": "2026-12-07",
+  "_documentation": "Written by scripts/make-campaign-posts.py --plan-json, refreshed by social-queue.yml each month. Read by src/_data/socialCalendar.js for the Social media tab of /internal.html (#2392). Do not edit by hand. No date in it, so a monthly run that changes nothing opens no PR.",
   "campaigns": [
     {
       "id": "eiss10",

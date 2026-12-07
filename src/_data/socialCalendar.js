@@ -121,7 +121,7 @@ module.exports = function () {
     const done = posted(`news::${it.date}::${slugify(it.title)}`);
     posts.push({
       date: it.date, kind: "news", slug: slugify(it.title), title: it.title, campaign: "news", source: "News",
-      status: done ? "posted" : it.date <= today ? "missed" : "approved",
+      status: done ? "posted" : it.date < today ? "missed" : "approved",
       card: null, folder: null, doc: null, reshare: [], link: it.url || `/news.html#news-${slugify(it.title)}`,
     });
   }
@@ -171,7 +171,6 @@ module.exports = function () {
 
   return {
     today,
-    generated: plan.generated || null,
     campaigns: plan.campaigns.map((c) => ({ id: c.id, name: c.name, tag: c.tag, tracker: c.tracker, reshare: c.reshare, count: c.posts.length, folder: MATERIAL[c.id] ? MATERIAL[c.id].folder : null, docs: MATERIAL[c.id] ? MATERIAL[c.id].docs : [] })),
     counts: { planned: count("planned"), approved: count("approved"), posted: count("posted"), missed: count("missed") },
     next: upcoming || null,

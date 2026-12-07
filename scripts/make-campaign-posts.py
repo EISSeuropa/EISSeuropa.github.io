@@ -235,8 +235,9 @@ def plan_json(path: Path) -> None:
     """Every campaign's plan and open items, for the dashboard (#2392)."""
     out = {"_documentation": "Written by scripts/make-campaign-posts.py --plan-json, refreshed by social-queue.yml "
                              "each month. Read by src/_data/socialCalendar.js for the Social media tab of "
-                             "/internal.html (#2392). Do not edit by hand.",
-           "generated": dt.date.today().isoformat(), "campaigns": []}
+                             "/internal.html (#2392). Do not edit by hand. No date in it, so a monthly run "
+                             "that changes nothing opens no PR.",
+           "campaigns": []}
     for cid in CAMPAIGN_IDS:
         mod = campaign(cid)
         data = mod.load()

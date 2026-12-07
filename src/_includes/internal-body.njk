@@ -634,7 +634,6 @@
             {% endfor %}
             <li><a href="{{ SC.links.guide }}">{{ SD.guide }}</a> <a href="{{ SC.links.queue }}">{{ SD.queueRun }}</a> <a href="{{ SC.links.check }}">{{ SD.credentials }}</a> <a href="{{ SC.links.composer }}">{{ SD.composer }}</a></li>
           </ul>
-          {% if SC.generated %}<p class="apps-note">{{ SD.planDate | replace("{date}", SC.generated | newsDate(lang)) }}</p>{% endif %}
         </div>
       </section>
     {% endif %}

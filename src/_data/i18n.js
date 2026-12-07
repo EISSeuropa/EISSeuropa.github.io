@@ -336,7 +336,6 @@ const locales = {
         credentials: "Check the LinkedIn and Bluesky credentials",
         composer: "File a news item",
         weekly: "Every week, outside this calendar: the EISS welcome and goodbye on Thursdays, the NetSec welcome on Tuesdays and the NetSec member spotlight on Wednesdays, at 10:00 Paris time.",
-        planDate: "Plan refreshed {date}",
       },
       counts: {
         issues: ["open issue", "open issues"],
@@ -1573,7 +1572,6 @@ const locales = {
         credentials: "Vérifier les identifiants LinkedIn et Bluesky",
         composer: "Déposer une actualité",
         weekly: "Chaque semaine, hors de ce calendrier : l'accueil et l'au revoir de l'EISS le jeudi, l'accueil de NetSec le mardi et le portrait d'un membre de NetSec le mercredi, à 10 h, heure de Paris.",
-        planDate: "Plan mis à jour le {date}",
       },
       counts: {
         issues: ["ticket ouvert", "tickets ouverts"],
@@ -2686,7 +2684,6 @@ const locales = {
         credentials: "LinkedIn- und Bluesky-Zugangsdaten prüfen",
         composer: "Eine Meldung einreichen",
         weekly: "Jede Woche, außerhalb dieses Kalenders: Begrüßung und Verabschiedung der EISS donnerstags, die NetSec-Begrüßung dienstags und das NetSec-Mitgliederporträt mittwochs, jeweils um 10 Uhr Pariser Zeit.",
-        planDate: "Plan aktualisiert am {date}",
       },
       counts: {
         issues: ["offenes Issue", "offene Issues"],

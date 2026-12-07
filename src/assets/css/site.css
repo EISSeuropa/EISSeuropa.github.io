@@ -1691,7 +1691,7 @@ a.apps-belvedere-title:hover { color: var(--accent); text-decoration: underline;
 .apps-social-count span { color: var(--text-muted); font-size: 0.8125rem; }
 .apps-social-count-empty strong { color: var(--text-muted); }
 .apps-social-count-missed:not(.apps-social-count-empty) strong { color: var(--atlas-prize); }
-/* Planned, approved and published counts keep the accent colour of the strip. */
+/* One class per count, for the sanity check. Only "missed" changes colour. */
 .apps-social-count-planned, .apps-social-count-approved, .apps-social-count-posted { min-width: 0; }
 .apps-social-next { margin: 0; color: var(--text-muted); font-size: 0.875rem; }
 .apps-social-next strong { color: var(--text); }
