@@ -15,10 +15,11 @@ written from the site's data:
     training-school the day before the NetSec Training School opens
                     (netsec-cost.eu/data/training-school.json)
 
-One post a day across all campaigns (decided 7 December 2026): the
-countdowns and the Training School post are placed first, and the panels
-fill the free weekdays before the call closes, skipping the days of the
-other campaigns' posts (OTHER_CAMPAIGNS).
+One post a day across all campaigns, and none on a Thursday, the weekly
+welcome's day (decided 7 December 2026): the countdowns and the Training
+School post are placed first, and the panels fill the free weekdays before
+the call closes, skipping Thursdays and the days of the other campaigns'
+posts (OTHER_CAMPAIGNS). A last-day countdown keeps its date.
 
 Phase 2, the open panels once the programme is known, and practical
 information for participants, follow when their data exists (#2374).
@@ -31,7 +32,7 @@ import re
 import subprocess
 import urllib.request
 
-from campaigns.common import REPO, SITE, long_date, previous_weekday
+from campaigns.common import REPO, SITE, is_free_weekday, long_date, previous_weekday
 
 ID = "essc2027"
 NAME = "ESSC 2027"
@@ -99,7 +100,7 @@ def _weekdays_before(day: dt.date, n: int, taken: set[dt.date] = frozenset()) ->
     out, d = [], day
     while len(out) < n:
         d -= dt.timedelta(days=1)
-        if d.weekday() < 5 and d not in taken:
+        if is_free_weekday(d) and d not in taken:
             out.append(d)
     return sorted(out)
 
@@ -107,7 +108,7 @@ def _weekdays_before(day: dt.date, n: int, taken: set[dt.date] = frozenset()) ->
 def _free_weekday(d: dt.date, taken: set[dt.date]) -> dt.date:
     """d, or the nearest free weekday before it."""
     d = previous_weekday(d)
-    while d in taken:
+    while d in taken or not is_free_weekday(d):
         d = previous_weekday(d - dt.timedelta(days=1))
     return d
 

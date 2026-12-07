@@ -27,6 +27,24 @@ def nth_weekday(year: int, month: int, weekday: int, n: int) -> dt.date:
     return d + dt.timedelta(weeks=n - 1)
 
 
+# Weekdays no campaign post takes (decided 7 December 2026): Thursday is the
+# EISS weekly welcome and goodbye (team-welcome.yml). NetSec's reshares of
+# ESSC posts do not count against its own Tuesday and Wednesday posts.
+QUIET_WEEKDAYS = frozenset({3})
+
+
+def is_free_weekday(d: dt.date) -> bool:
+    """A weekday a campaign post may take: not a weekend, not a quiet day."""
+    return d.weekday() < 5 and d.weekday() not in QUIET_WEEKDAYS
+
+
+def next_free_weekday(d: dt.date) -> dt.date:
+    """d, or the first free weekday after it."""
+    while not is_free_weekday(d):
+        d += dt.timedelta(days=1)
+    return d
+
+
 def previous_weekday(d: dt.date) -> dt.date:
     """d, or the Friday before it when d falls on a weekend."""
     while d.weekday() >= 5:

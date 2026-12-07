@@ -17,7 +17,9 @@ cannot go out as it is. An entry fails when:
       (a figure changed, a board member left or changed title);
     a "Meet the board" card has no photo on file;
     it shares its date with another post, of the same campaign or another
-      (one post a day on each account, decided 7 December 2026);
+      (one post a day on each account, decided 7 December 2026), or falls
+      on a Thursday, the EISS weekly welcome's day (a last-day countdown,
+      tied to its deadline, is let through);
     a page it is to be reshared by (`reshare`) is missing from
       data/social-accounts.json or has no LinkedIn organisation.
 
@@ -127,6 +129,9 @@ def check(entries: list[dict], plan: dict | None, posted: set[str], today: dt.da
             continue
         if day.weekday() >= 5:
             problems.append((label, "falls on a weekend: the weekday run would post it on the Monday"))
+        if day.weekday() == 3 and not str(e.get("slug", "")).startswith("today-"):
+            problems.append((label, "falls on a Thursday, the day of the EISS weekly welcome and goodbye. "
+                                    "Move it to another weekday"))
         if day < today:
             problems.append((label, "its date has passed: it would go out at once. Regenerate the month or delete the entry"))
         for field in ("linkedin", "bluesky", "title", "imageAlt"):
