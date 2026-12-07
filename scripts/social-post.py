@@ -147,6 +147,9 @@ class Post:
     # Campaign posts only: the pages (keys of data/social-accounts.json) that
     # reshare the LinkedIn post once it is up (#2374).
     reshare: tuple[str, ...] = ()
+    # News items only: social.urgent, which posts on a campaign day all the
+    # same (one post a day, #2390).
+    urgent: bool = False
 
     def wants(self, channel: str) -> bool:
         return not self.networks or channel in self.networks
@@ -291,6 +294,7 @@ def read_news(today: dt.date | None = None) -> list[Post]:
             bluesky_text=str(social.get("bluesky") or "").strip(),
             networks=tuple(n for n in (social.get("networks") or []) if n in NETWORKS),
             own_image=image is not None and image != SITE_OG,
+            urgent=bool(social.get("urgent")),
         ))
     return posts
 
@@ -336,14 +340,34 @@ def campaign_held(posted: set[str], today: dt.date | None = None) -> list[dict]:
             if e["date"] <= today.isoformat() and e.get("member") in gone and campaign_key(e) not in posted]
 
 
+def campaign_days() -> set[str]:
+    """The days with an approved campaign post (data/campaign-posts.json)."""
+    return {e["date"] for e in _campaign_entries()}
+
+
+def campaign_missed(posted: set[str], today: dt.date | None = None) -> list[dict]:
+    """Approved campaign entries whose day has passed without the post going
+    out on every network (a failed run, an outage). One campaign post a run
+    (#2390): they are not caught up with the next day's post. The run fails so
+    the failure alarm reports them, and the maintainer gives each a free day
+    in data/campaign-posts.json, or deletes it."""
+    today = today or _today()
+    gone = _departed()
+    return [e for e in _campaign_entries()
+            if e["date"] < today.isoformat() and e.get("member") not in gone and campaign_key(e) not in posted]
+
+
 def read_campaign(today: dt.date | None = None) -> list[Post]:
-    """The #EISS10 campaign posts whose day has come (#2364), less a "Meet the
-    board" post about someone who has left since its month was approved."""
+    """Today's campaign post (#2364, #2374), less a "Meet the board" post about
+    someone who has left since its month was approved. Only the post dated
+    today: a missed one waits (campaign_missed), so no day has two (#2390)."""
     today = today or _today()
     gone = _departed()
     posts = []
     for e in _campaign_entries():
-        if e["date"] > today.isoformat() or e.get("member") in gone:
+        # A preview (SHOW_FUTURE) lists every approved post. A live run only today's.
+        due = e["date"] <= today.isoformat() if os.environ.get("SHOW_FUTURE") else e["date"] == today.isoformat()
+        if not due or e.get("member") in gone:
             continue
         image = (ROOT / e.get("image", "")).resolve()
         has_card = bool(e.get("image")) and image.is_file() and ROOT.resolve() in image.parents
@@ -700,7 +724,8 @@ def welcome_card_path(people: list[dict], kind: str = "welcome") -> Path:
     name hashes their slugs, so a card left over from another week is never
     attached. A goodbye card's name starts with "goodbye-"."""
     digest = hashlib.sha256(",".join(person_slug(p) for p in people).encode("utf-8")).hexdigest()[:12]
-    return WELCOME_CARDS / (f"goodbye-{digest}.jpg" if kind == "goodbye" else f"{digest}.jpg")
+    prefix = {"goodbye": "goodbye-", "weekly": "weekly-"}.get(kind, "")
+    return WELCOME_CARDS / f"{prefix}{digest}.jpg"
 
 
 def welcome_card_alt(people: list[dict]) -> str:
@@ -850,6 +875,80 @@ def read_goodbye(posted: set[str], since: str | None = None,
 
 
 # --------------------------------------------------------------------------
+# One Thursday post (#2390): welcome and goodbye together
+# --------------------------------------------------------------------------
+WEEKLY_TITLE = "Welcome and thank you"
+
+
+def weekly_linkedin(joined: list[dict], left: list[dict]) -> str:
+    """The welcome, then the thanks, each as people_linkedin() writes it.
+    Over LinkedIn's limit, two sentences with the counts and the link."""
+    welcome = people_linkedin(joined, WEEKLY_TITLE,
+                              f"{_count_words(len(joined), 'person', 'people').capitalize()} joined EISS:", "")
+    thanks = people_linkedin(left, "",
+                             f"{_count_words(len(left), 'person', 'people').capitalize()} left EISS. "
+                             "Thank you for your work:", f"Meet them all at {BOARD_LINK}")
+    text = f"{welcome.rstrip()}\n\n{thanks.lstrip()}"
+    if len(li_little_text(text)) <= LINKEDIN_LIMIT:
+        return text
+    return (f"{WEEKLY_TITLE}\n\n{_count_words(len(joined), 'person', 'people').capitalize()} joined EISS, and "
+            f"{_count_words(len(left), 'person', 'people')} left it. Thank you for your work.\n\n"
+            f"Meet them all at {BOARD_LINK}")
+
+
+def weekly_bluesky(joined: list[dict], left: list[dict]) -> str:
+    """Two sentences, the welcome and the thanks, with as many names as fit
+    in 300 graphemes, then the link."""
+    def names(people, shown):
+        listed = [p["name"].strip() for p in people[:shown]]
+        if shown < len(people):
+            listed.append(f"{_number_word(len(people) - shown)} more")
+        return _join_and(listed)
+    for a in range(len(joined), -1, -1):
+        for b in range(len(left), -1, -1):
+            w = f"Welcome to {names(joined, a)}." if a else f"Welcome to the {_count_words(len(joined), 'person', 'people')} who joined EISS."
+            t = f"Thank you to {names(left, b)}, who left EISS." if b else f"Thank you to the {_count_words(len(left), 'person', 'people')} who left EISS."
+            text = f"{w} {t}\n\n{BOARD_LINK}"
+            if len(text) <= BLUESKY_LIMIT:
+                return text
+    return f"Welcome to those who joined EISS, and thank you to those who left.\n\n{BOARD_LINK}"
+
+
+def weekly_card_alt(joined: list[dict], left: list[dict]) -> str:
+    return (f"Welcome and thank you from EISS: {_count_words(len(joined), 'person', 'people')} who joined, "
+            f"{_join_and([p['name'].strip() for p in joined])}, and {_count_words(len(left), 'person', 'people')} "
+            f"who left, {_join_and([p['name'].strip() for p in left])}")
+
+
+def read_weekly(posted: set[str], today: dt.date | None = None) -> Post | None:
+    """The Thursday post when both the welcome and the goodbye are live: one
+    post naming both when both have people, else the one that has any.
+    Each person's welcome:: or goodbye:: key is recorded with it."""
+    today = today or dt.datetime.now(dt.timezone.utc).date()
+    joined = welcome_pending(posted, None, today)
+    left = goodbye_pending(posted, None, today)
+    if not (joined and left):
+        if joined:
+            return read_welcome(posted, None, today)
+        return read_goodbye(posted, None, today) if left else None
+    y, w, _ = today.isocalendar()
+    card = welcome_card_path(joined + left, "weekly")
+    return Post(
+        key=f"weekly::{y}-W{w:02d}",
+        title=WEEKLY_TITLE,
+        summary=_join_and([p["name"].strip() for p in joined + left]),
+        link=BOARD_LINK,
+        image=card if card.exists() else (SITE_OG if SITE_OG.exists() else None),
+        image_alt=weekly_card_alt(joined, left) if card.exists() else SITE_OG_ALT,
+        hashtags="",
+        own_image=card.exists(),
+        texts={"bluesky": weekly_bluesky(joined, left), "linkedin": weekly_linkedin(joined, left)},
+        member_keys=tuple(f"welcome::{person_slug(p)}" for p in joined)
+        + tuple(f"goodbye::{person_slug(p)}" for p in left),
+    )
+
+
+# --------------------------------------------------------------------------
 # Ledger
 # --------------------------------------------------------------------------
 def load_ledger() -> dict:
@@ -866,10 +965,28 @@ def pending(ledger: dict, kind: str = "news", since: str | None = None) -> list[
     """The posts still to go out: the news items, or the week's welcome or
     goodbye. `since` applies to the welcome and the goodbye only."""
     posted = set(ledger.get("posted", []))
+    if kind == "weekly":
+        wp = read_weekly(posted)
+        return [wp] if wp else []
     if kind in ("welcome", "goodbye"):
         wp = (read_welcome if kind == "welcome" else read_goodbye)(posted, since)
         return [wp] if wp else []
-    return [p for p in read_news() + read_campaign() if p.key not in posted]
+    return [p for p in news_today(read_news(), read_campaign()) + read_campaign() if p.key not in posted]
+
+
+def news_today(news: list[Post], campaign: list[Post], today: dt.date | None = None) -> list[Post]:
+    """The news items that may post now. On a day with a campaign post, a news
+    item waits for the next day without one (one post a day, #2390), unless
+    its social.urgent is set. The PR check (check-campaign-posts.py) already
+    refuses an item dated on a campaign day, so this catches a merge on one."""
+    today = (today or _today()).isoformat()
+    if today not in campaign_days() and not campaign:
+        return news
+    waiting = [p for p in news if not p.urgent]
+    for p in waiting:
+        print(f"WAITING: {p.title}: {today} has a campaign post, so the news item posts on the next day without one. "
+              "Set social.urgent to post it today.")
+    return [p for p in news if p.urgent]
 
 
 # --------------------------------------------------------------------------
@@ -1201,14 +1318,17 @@ def main() -> int:
     ap.add_argument("--channel", choices=["bluesky", "linkedin", "all"], default="all")
     ap.add_argument("--count", action="store_true", help="print the number of pending items only")
     ap.add_argument("--seed", action="store_true", help="record every current item as posted")
-    ap.add_argument("--kind", choices=["news", "welcome", "goodbye"], default="news",
-                    help="news items (default), the weekly welcome (#2219) or the weekly goodbye (#2324)")
+    ap.add_argument("--kind", choices=["news", "welcome", "goodbye", "weekly"], default="news",
+                    help="news items (default), the weekly welcome (#2219), the weekly goodbye (#2324), "
+                         "or both in one Thursday post when both are live (#2390)")
     ap.add_argument("--since", metavar="YYYY-MM-DD",
                     help="welcome and goodbye previews only: people who joined (or whose roleEndDate is) "
                          "on or after this date, in place of the go-live file's `since`. Refused with --live")
     args = ap.parse_args()
     # The welcome is not retroactive: a live post names only people who joined
     # on or after data/welcome.json `since`, the go-live date.
+    if args.since and args.kind == "weekly":
+        ap.error("--since is for a welcome or goodbye preview. --kind weekly uses both go-live files")
     if args.since and (args.live or args.seed):
         ap.error("--since is for dry-run previews. A live welcome or goodbye uses its go-live file's `since`")
     if args.since:
@@ -1244,9 +1364,20 @@ def main() -> int:
                                                    "has left the board. Delete the entry from "
                                                    "`data/campaign-posts.json`." for e in held])
 
-    # A held post fails the run, so the failure alarm reports it (nothing fails
-    # silently). The other posts still go out first.
-    held_rc = 1 if held else 0
+    missed = campaign_missed(set(ledger.get("posted", []))) if args.kind == "news" else []
+    for e in missed:
+        note = (f"{e.get('title', e['slug'])} ({e['date']}) did not go out on its day. It is not caught up with "
+                "another day's post (one post a day). Give it a free weekday in data/campaign-posts.json, or delete it")
+        print(f"MISSED: {note}")
+        print(f"::warning title=Campaign post missed::{note}", file=sys.stderr)
+    if missed:
+        _summary(["### Campaign posts missed", ""] + [f"- {e.get('title', e['slug'])} ({e['date']}): give it a "
+                                                       "free weekday in `data/campaign-posts.json`, or delete it."
+                                                       for e in missed])
+
+    # A held or missed post fails the run, so the failure alarm reports it
+    # (nothing fails silently). The other posts still go out first.
+    held_rc = 1 if held or missed else 0
 
     if not posts:
         print("Nothing pending.")

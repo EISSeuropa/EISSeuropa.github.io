@@ -3,8 +3,11 @@
 Every 2027 #EISS10 post that can be written from data:
 
     launch       13 January: the anniversary itself
-    throwback    one past edition a month, no post in June or August (#1853)
-    board        "Meet the board", one member each Thursday, February to May
+    throwback    one past edition a month, no post in June or August (#1853),
+                 on the second Tuesday, and in January on the first free
+                 weekday after the launch (15 January)
+    board        "Meet the board", one member each Wednesday, from February
+                 (Thursday is the weekly welcome's day, common.QUIET_WEEKDAYS)
     theme        "From the Anthology", one research theme a month
 
 Figures come from src/_data/facts.js (#1864), never typed here. Captions are
@@ -16,7 +19,7 @@ import datetime as dt
 import json
 import subprocess
 
-from campaigns.common import MONTHS, REPO, SITE, long_date, nth_weekday, slugify  # noqa: F401
+from campaigns.common import MONTHS, REPO, SITE, long_date, next_free_weekday, nth_weekday, slugify  # noqa: F401
 
 ID = "eiss10"
 NAME = "#EISS10"
@@ -84,7 +87,9 @@ def posts(data: dict) -> list[dict]:
     ))
 
     for month, year in THROWBACKS.items():
-        date = LAUNCH if month == 1 else nth_weekday(2027, month, 1, 2)   # second Tuesday
+        # Second Tuesday. In January the first free weekday after the launch:
+        # one post a day, and no campaign post on a Thursday (decided 7 December 2026).
+        date = next_free_weekday(LAUNCH + dt.timedelta(days=1)) if month == 1 else nth_weekday(2027, month, 1, 2)
         if year == 2020:
             out.append(dict(
                 date=date, kind="throwback", slug="2020", title="Throwback: 2020, deferred",
@@ -117,7 +122,7 @@ def posts(data: dict) -> list[dict]:
     # Board members have no end date otherwise. The later members move up a week.
     board = [m for m in data["members"] if not m.get("formerMember") and not m.get("roleEndDate")][LEADERSHIP:]
     for i, m in enumerate(board):
-        date = nth_weekday(2027, 2, 3, 1) + dt.timedelta(weeks=i)   # Thursdays from 4 February
+        date = nth_weekday(2027, 2, 2, 1) + dt.timedelta(weeks=i)   # Wednesdays from 3 February
         where = ", ".join(x for x in (m.get("position"), m.get("institution")) if x)
         out.append(dict(
             date=date, kind="board", slug=m.get("slug") or slugify(m["name"]), title=f"Meet the board: {m['name']}",

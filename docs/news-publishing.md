@@ -30,14 +30,12 @@ Ready:
   ESSC 2027 call, to LinkedIn only, with the NetSec page added as
   collaborator by hand (#2210, run 6). It went through NetSec's LinkedIn app
   ([#2207](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2207)).
+- Bluesky posting works again. The app password for `eissnetwork.bsky.social`
+  was refused on 18 November 2026. The maintainer confirmed on 7 December 2026
+  that Bluesky is operational. Tick both networks under Post on.
 
 Not yet done:
 
-- Bluesky: `BSKY_APP_PASSWORD` does not sign in to `eissnetwork.bsky.social`
-  (credentials check, 18 November). It needs a new app password from whoever
-  holds that login (Set-up, step 3). Until then, tick LinkedIn only under
-  Post on. An item that goes to Bluesky fails there on every run and is
-  retried.
 - The Seville workshop item (11 November) merged before `SOCIAL_ENABLED` was
   set. It carries `"social": "skip"`, so the next run does not post it.
 - The newsletter does not use the pipeline yet. The form has no Newsletter box
@@ -323,6 +321,26 @@ its own LinkedIn and Bluesky text and a card, and its ledger key is
 `campaign::<date>::<slug>`. An ESSC post is then reshared by NetSec's
 LinkedIn page. See `docs/social-campaigns.md`.
 
+### One post a day (#2390)
+
+Decided on 7 December 2026: the EISS accounts get one post a day.
+
+- **A news item on a campaign day waits.** Build sanity fails a news PR whose
+  item is dated on a day with a campaign post, or dated today or earlier
+  (so it posts at the merge) while today has one. If the item is merged on a
+  campaign day all the same, `social-post.py` holds it and posts it on the
+  next run of a day without a campaign post. `"social": {"urgent": true}`
+  posts it on a campaign day all the same.
+- **One campaign post a run.** A run posts only the campaign post dated
+  today. A post missed on its day (a failed run, an outage, a network that
+  failed) is not caught up with the next day's post. The run fails, the
+  failure alarm reports it, and the maintainer gives it a free weekday in
+  `data/campaign-posts.json`, or deletes it.
+- **One Thursday post.** When the weekly welcome and the weekly goodbye both
+  have people, they go out as one post with one card (below).
+- No campaign post falls on a Thursday or on the first Tuesday of a month
+  (Belvedere's day).
+
 ### What each item can say
 
 The optional `social` field of a news item:
@@ -334,6 +352,7 @@ The optional `social` field of a news item:
 | `{"text": "..."}` | Posted, with this caption (items filed before the post boxes) |
 | `"skip"` or `{"skip": true}` | Never posted |
 | `{"networks": ["linkedin"]}` | Posted on the networks listed only. The form's Post on boxes write it. The preview shows `not posted to bluesky`, and the item is recorded by its key once LinkedIn has posted |
+| `{"urgent": true}` | Posted on a day with a campaign post all the same (#2390). Without it, the item waits for the next day without one |
 | `{"collaborator": "netsec"}` | Posted from the EISS page. The run summary lists the LinkedIn post with a reminder to add the NetSec page as collaborator by hand. LinkedIn's API cannot do it |
 
 **One network only.** A new item says so with `social.networks`, from the
@@ -471,8 +490,10 @@ python3 scripts/build-welcome-card.py --since 2026-12-01
 
 ### Weekly goodbye
 
-The same Thursday run of `team-welcome.yml` composes a second post, thanking
-the people who left EISS (#2324). It replaced the Offboarding prompt
+The same Thursday run of `team-welcome.yml` thanks the people who left EISS
+(#2324). With both posts live, a week with joiners and leavers gets one post,
+"Welcome and thank you", and one card with the two groups side by side
+(`--kind weekly`, #2390). A week with only one group gets that group's post. It replaced the Offboarding prompt
 (`offboarding.yml`), whose issues asked a person to thank each leaver. The
 thank-you email, the alumni group link and the note about the card under
 EISS community now go out from the lifecycle script in `workspace-ops`
