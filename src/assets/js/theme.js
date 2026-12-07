@@ -280,8 +280,10 @@
 
 /* What's New banner — sparingly-used site-wide announcement.
    ──────────────────────────────────────────────────────────
-   Reads /data/whats-new.json. If `active: true` and the visitor
-   hasn't dismissed this exact `version`, renders a dismissible
+   Reads /data/whats-new.json. If `active: true`, today (UTC) falls
+   within the optional `from` and `until` dates (YYYY-MM-DD, both
+   inclusive) and the visitor hasn't dismissed this exact `version`,
+   renders a dismissible
    banner fixed at the top of the viewport. Dismissal is saved to
    localStorage so the visitor sees each version at most once.
    See CLAUDE.md §12 for the discipline rules (use 3-4× per year
@@ -292,6 +294,9 @@
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (data) {
       if (!data || !data.active || !data.version) return;
+      var today = new Date().toISOString().slice(0, 10);
+      if (data.from && today < data.from) return;
+      if (data.until && today > data.until) return;
       var dismissed = null;
       try { dismissed = localStorage.getItem("eiss-whats-new-dismissed-" + data.version); } catch (e) {}
       if (dismissed) return;
