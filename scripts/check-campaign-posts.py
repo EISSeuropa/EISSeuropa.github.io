@@ -25,6 +25,13 @@ cannot go out as it is. An entry fails when:
 
 An entry with no `campaign` field is #EISS10's.
 
+It also checks the news items in src/_data/news.json not yet posted (one post
+a day, #2390). An item fails when its date has a campaign post (an approved
+entry, or a post in a campaign's plan), or when it is dated today or earlier,
+so posts at its merge, and today has a campaign post. Set social.urgent on an
+item to post it on a campaign day all the same. social-post.py holds a news
+item on a campaign day too, so a merge on one waits for the next free day.
+
 Usage:
     python3 scripts/check-campaign-posts.py               # report, exit 1 on a failure
     python3 scripts/check-campaign-posts.py --warn-only   # report, always exit 0
@@ -90,6 +97,36 @@ def _card_size(path: Path) -> tuple[int, int] | None:
             return im.size
     except Exception:  # noqa: BLE001 (any unreadable file is a problem to report)
         return (0, 0)
+
+
+def _social_post():
+    spec = importlib.util.spec_from_file_location("social_post_for_check", ROOT / "scripts" / "social-post.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod   # @dataclass resolves its module through sys.modules
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def news_problems(news: list[dict], days: dict[str, str], posted: set[str], today: dt.date) -> list[tuple[str, str]]:
+    """(label, problem) for each news item not yet posted that would share a
+    day with a campaign post. `days` maps a date to the campaign post on it."""
+    sp = _social_post()
+    out = []
+    for it in news:
+        if not (it.get("date") and it.get("title")):
+            continue
+        social = sp._social(it)
+        if social.get("skip") or social.get("urgent") or _was_posted(sp.item_key(it), posted):
+            continue
+        label = f"news {it['date']} {it['title']}"
+        if it["date"] > today.isoformat():
+            if it["date"] in days:
+                out.append((label, f"its date has a campaign post ({days[it['date']]}). One post a day: date it to "
+                                   "another weekday, or set social.urgent"))
+        elif today.isoformat() in days:
+            out.append((label, f"it posts at its merge, and today has a campaign post ({days[today.isoformat()]}). "
+                               "Merge it another day, date it to a free weekday, or set social.urgent"))
+    return out
 
 
 def _campaign(e: dict) -> str:
@@ -189,13 +226,19 @@ def main() -> int:
 
     entries = json.loads(CAMPAIGN_JSON.read_text(encoding="utf-8")) if CAMPAIGN_JSON.exists() else []
     plan = None
+    days = {e["date"]: f"{_campaign(e)} {e.get('slug')}" for e in entries if e.get("date")}
     if not args.no_plan:
         gen = _generator()
         plan = {}
-        for cid in sorted({_campaign(e) for e in entries}):   # only the campaigns with entries
-            plan.update({(cid, p["date"].isoformat(), p["kind"], p["slug"]): p for p in gen.plan(cid)})
+        for cid in gen.CAMPAIGN_IDS:
+            for p in gen.plan(cid):
+                plan[(cid, p["date"].isoformat(), p["kind"], p["slug"])] = p
+                days.setdefault(p["date"].isoformat(), f"{cid} {p['slug']}")
     today = dt.datetime.now(dt.timezone.utc).date()
     problems = check(entries, plan, _posted(), today, args.start, args.end)
+    news_file = ROOT / "src" / "_data" / "news.json"
+    news = json.loads(news_file.read_text(encoding="utf-8")) if news_file.exists() else []
+    problems += news_problems(news if isinstance(news, list) else [], days, _posted(), today)
 
     if args.markdown:
         if problems:

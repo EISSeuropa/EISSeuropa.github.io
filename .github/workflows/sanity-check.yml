@@ -157,13 +157,15 @@ jobs:
       # problem blocks the merge. A warning on every other PR. Needs the
       # built _site/ for the link check, Node for the plan, Pillow for the
       # card size.
-      - name: Check the #EISS10 campaign posts
+      - name: Check the campaign posts and the news days
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
         run: |
+          # Strict also on a news PR: a news item may not share a day with a
+          # campaign post (one post a day, #2390).
           if gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR}/files" --paginate --jq '.[].filename' \
-              | grep -qx 'data/campaign-posts.json'; then
+              | grep -qx -e 'data/campaign-posts.json' -e 'src/_data/news.json'; then
             python3 scripts/check-campaign-posts.py
           else
             python3 scripts/check-campaign-posts.py --warn-only

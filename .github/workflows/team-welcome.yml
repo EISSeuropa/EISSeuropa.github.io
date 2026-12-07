@@ -37,6 +37,12 @@
 # end dates in the last 13 days. It replaced the Offboarding prompt
 # (offboarding.yml), with the leaver email in workspace-ops.
 #
+# One post a day (#2390): when both are live and both have people, the
+# welcome and the goodbye go out as one post, "Welcome and thank you", with
+# one card (social-post.py --kind weekly, build-welcome-card.py --kind
+# weekly). Each person keeps their welcome:: or goodbye:: key. No campaign
+# post falls on a Thursday (scripts/campaigns/common.py QUIET_WEEKDAYS).
+#
 # Cron can't follow DST, so two UTC triggers (08:00 + 09:00) fire and the gate
 # lets through the one that lands at 10:00 Europe/Paris.
 #
@@ -190,6 +196,14 @@ jobs:
             echo '```'
             python3 scripts/social-post.py --dry-run "${GARGS[@]}"
             echo '```'
+            if [ "$MODE" = live ] && [ "$GOODBYE_MODE" = live ]; then
+              echo ""
+              echo "### What goes out: one Thursday post (#2390)"
+              echo ""
+              echo '```'
+              python3 scripts/social-post.py --dry-run --kind weekly
+              echo '```'
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$MODE" != live ] || [ "$GOODBYE_MODE" != live ]; then
             echo "::notice::Preview (welcome ${MODE}, goodbye ${GOODBYE_MODE}): a preview post is in the run summary and its card in the artifacts. Nothing was posted for it."
@@ -248,8 +262,14 @@ jobs:
           GOODBYE_MODE: ${{ needs.gate.outputs.goodbye_mode }}
         run: |
           pip install --quiet -r scripts/requirements.txt
-          if [ "$MODE" = live ]; then python3 scripts/build-welcome-card.py; fi
-          if [ "$GOODBYE_MODE" = live ]; then python3 scripts/build-welcome-card.py --kind goodbye; fi
+          # Both live: one Thursday post, so one card (#2390), for both
+          # groups or for the one that has people.
+          if [ "$MODE" = live ] && [ "$GOODBYE_MODE" = live ]; then
+            python3 scripts/build-welcome-card.py --kind weekly
+          else
+            if [ "$MODE" = live ]; then python3 scripts/build-welcome-card.py; fi
+            if [ "$GOODBYE_MODE" = live ]; then python3 scripts/build-welcome-card.py --kind goodbye; fi
+          fi
 
       # A network that fails does not stop the other. The script records what
       # posted, sets failed=true and exits 0, so the ledger steps still run,
@@ -266,10 +286,16 @@ jobs:
           LINKEDIN_REFRESH_TOKEN: ${{ secrets.LINKEDIN_REFRESH_TOKEN }}
           LINKEDIN_CLIENT_ID: ${{ secrets.LINKEDIN_CLIENT_ID }}
           LINKEDIN_CLIENT_SECRET: ${{ secrets.LINKEDIN_CLIENT_SECRET }}
-        # Only a kind past its go-live date posts. A kind with nobody due posts nothing.
+        # Only a kind past its go-live date posts. A kind with nobody due posts
+        # nothing. With both live, one post a day (#2390): --kind weekly names
+        # the joiners and the leavers in one post, or the one group that has people.
         run: |
-          if [ "$MODE" = live ]; then python3 scripts/social-post.py --live --channel all --kind welcome; fi
-          if [ "$GOODBYE_MODE" = live ]; then python3 scripts/social-post.py --live --channel all --kind goodbye; fi
+          if [ "$MODE" = live ] && [ "$GOODBYE_MODE" = live ]; then
+            python3 scripts/social-post.py --live --channel all --kind weekly
+          else
+            if [ "$MODE" = live ]; then python3 scripts/social-post.py --live --channel all --kind welcome; fi
+            if [ "$GOODBYE_MODE" = live ]; then python3 scripts/social-post.py --live --channel all --kind goodbye; fi
+          fi
 
       - name: Move the ledger onto the current master
         # The approval can hold this job for a day. Reset to master's tip and

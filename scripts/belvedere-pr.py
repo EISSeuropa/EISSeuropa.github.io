@@ -364,8 +364,23 @@ def write_image(doc: dict, day: str, slug: str) -> Path:
 
 # --- The run ---------------------------------------------------------------
 
+def campaign_on(day: str) -> str:
+    """The approved campaign post on `day` (data/campaign-posts.json), or ""."""
+    try:
+        entries = json.loads((ROOT / "data" / "campaign-posts.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    hit = next((e for e in entries if isinstance(e, dict) and e.get("date") == day), None)
+    return hit.get("title", hit.get("slug", "")) if hit else ""
+
+
 def pr_body(row: dict, doc: dict, day: str, slug: str) -> str:
-    return f"""Belvedere post by {doc['author']}, booked for **Tuesday {long_date(day)}** (#2349). Set to Ready in the tracker (row {row['row']}).
+    clash = campaign_on(day)
+    warning = (f"""> [!WARNING]
+> {long_date(day)} has a campaign post: "{clash}". One post a day (#2390): Build sanity fails this PR, and the LinkedIn post would wait for the next day without a campaign post. To post both that day, add `"urgent": true` to the item's `social` in `src/_data/news.json` on this branch. Otherwise book another Tuesday in the tracker.
+
+""" if clash else "")
+    return warning + f"""Belvedere post by {doc['author']}, booked for **Tuesday {long_date(day)}** (#2349). Set to Ready in the tracker (row {row['row']}).
 
 Merging this pull request with the `publish` label approves the post and its LinkedIn post. Both wait for {long_date(day)}: the site shows the post at the 04:15 UTC deploy, and LinkedIn posts it at the 07:41 UTC weekday run. Not merged by then, nothing is published, and the tracker reminds the editor.
 

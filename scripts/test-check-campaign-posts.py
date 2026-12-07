@@ -131,6 +131,20 @@ def test_thursday_fails_except_a_last_day_countdown():
     assert not any("Thursday" in p for p in _problems([last], _plan(last)))
 
 
+def test_news_on_a_campaign_day_fails():
+    days = {"2027-01-13": "eiss10 eiss-at-ten"}
+    later = [{"date": "2027-01-13", "title": "Co-Directors"}]
+    assert any("campaign post" in w for _, w in cc.news_problems(later, days, set(), TODAY))
+    assert cc.news_problems([dict(later[0], date="2027-01-14")], days, set(), TODAY) == []
+    assert cc.news_problems([dict(later[0], social={"urgent": True})], days, set(), TODAY) == []
+    assert cc.news_problems([dict(later[0], social="skip")], days, set(), TODAY) == []
+    # Dated today or earlier: it posts at the merge, so today counts.
+    now = [{"date": "2026-11-01", "title": "Old"}]
+    assert cc.news_problems(now, {TODAY.isoformat(): "essc2027 x"}, set(), TODAY)
+    assert cc.news_problems(now, {}, set(), TODAY) == []
+    assert cc.news_problems(now, {TODAY.isoformat(): "essc2027 x"}, {"news::2026-11-01::old"}, TODAY) == []
+
+
 def test_reshare_page_must_be_known():
     e = _entry(campaign="essc2027", reshare=["NetSec"])
     assert _problems([e], _plan(e)) == []
