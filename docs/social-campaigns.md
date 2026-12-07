@@ -8,7 +8,7 @@ campaigns run in 2027:
 | Campaign | Module | Tag | Window | Tracker |
 | --- | --- | --- | --- | --- |
 | #EISS10, the anniversary year | `scripts/campaigns/eiss10.py` | #EISS10 | 13 January to 28 December 2027 | #1871, `docs/anniversary-2027.md` |
-| ESSC 2027 in Belgrade | `scripts/campaigns/essc2027.py` | #ESSC2027 | 11 January to 9 June 2027 | #2374 |
+| ESSC 2027 in Belgrade | `scripts/campaigns/essc2027.py` | #ESSC2027 | 6 January to 9 June 2027 | #2374 |
 
 ## The pipeline
 
@@ -26,7 +26,7 @@ campaigns run in 2027:
    merge: a placeholder, a passed or weekend date, a Bluesky text over 300
    characters, a missing or wrongly sized card, a dead link, a board card
    without a photo, text that differs from what the site's data gives today,
-   two posts on the same day, or a reshare page with no LinkedIn
+   two posts on the same day, a post on a Thursday, or a reshare page with no LinkedIn
    organisation. Fix the data on master, rerun the workflow for the month,
    and the PR is rebuilt.
 3. Merging the PR approves the month. `scripts/social-post.py` posts each
@@ -58,18 +58,27 @@ the conference (from 8 June) are made by hand. All from the site's data:
 
 | Kind | When | Source |
 | --- | --- | --- |
-| `panel` | one closed panel a weekday, on the eight free weekdays before proposals close (11 to 25 January) | `cfp.themes` in `src/_data/conferences.js` |
+| `panel` | one closed panel a weekday, on the eight free weekdays before proposals close (6 to 25 January) | `cfp.themes` in `src/_data/conferences.js` |
 | `countdown` | one week before and on the day of each public deadline in the EISS dates (proposals due, registration), and one week before the conference (3 June) | `keyDates` in `src/_data/site.js`, matched by `PUBLIC_DEADLINE` |
 | `training-school` | the weekday before the NetSec Training School opens (7 June) | NetSec's published `data/training-school.json` |
 
-One post a day across all campaigns (decided 7 December 2026). The
-countdowns and the Training School post are placed first, on the weekday
-before their date when that day is taken. The panels then fill the free
-weekdays before the call closes, skipping the days of #EISS10's posts. In
-January 2027 that gives panels on 11, 12, 15, 18, 20, 21, 22 and 25 January,
-with #EISS10 on 13 (launch) and 14 January (Paris 2017 throwback) and the
-countdowns on 19 and 26 January. A last-day countdown keeps its date, and
-the check reports a clash.
+One post a day across all campaigns, and no campaign post on a Thursday
+(decided 7 December 2026). Thursday is the day of the EISS weekly welcome
+and goodbye (`team-welcome.yml`), set in `QUIET_WEEKDAYS` in
+`scripts/campaigns/common.py`. The countdowns and the Training School post
+are placed first, on the free weekday before their date when that day is
+taken. The panels then fill the free weekdays before the call closes,
+skipping Thursdays and #EISS10's days. In January 2027 that gives panels on
+6, 8, 11, 12, 18, 20, 22 and 25 January, with #EISS10 on 13 (launch) and
+15 January (Paris 2017 throwback) and the countdowns on 19 and 26 January.
+"One week to Belgrade" moves from Thursday 3 June to Wednesday 2 June. A
+last-day countdown keeps its date, and the check lets it through on a
+Thursday.
+
+What the rule does not cover: NetSec's reshares of ESSC posts (NetSec posts
+its own Directory welcome on Tuesdays and member spotlight on Wednesdays),
+and news items, which post on their own date. The Co-Directors' Belvedere
+message on 13 January, the #EISS10 launch day, is kept on purpose.
 
 The Training School runs from 8 to 11 June and its participants attend the
 conference on 10 and 11 June, as the 7 June post says.
