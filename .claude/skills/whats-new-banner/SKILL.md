@@ -41,6 +41,10 @@ trains visitors to ignore it.
 2. The `version` string is the dismissal key. Bump it for each new
    activation so returning visitors see the new banner even if they
    dismissed the previous one.
-3. Flip `active` back to `false` when the announcement is stale.
+3. Give the dates. `from` and `until` (`YYYY-MM-DD`, both inclusive,
+   in UTC) switch the banner on and off on their own, so a banner for a
+   launch day can merge weeks ahead. Both are optional. Set `until` to
+   the end of the 4-6 weeks.
+4. Flip `active` back to `false` to end the banner at once.
 
 No automation touches this file. The friction is intentional.

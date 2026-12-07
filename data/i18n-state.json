@@ -200,14 +200,14 @@
     "src/press-kit.njk": {
       "fr": {
         "file": "src/press-kit.fr.njk",
-        "source_sha1": "244399d4359c96b4e0451e0b3db55d637ef1443e",
-        "translated_on": "2026-10-08",
+        "source_sha1": "8d77926149da933f976eccc2a9006c259b3ea803",
+        "translated_on": "2026-12-07",
         "status": "beta"
       },
       "de": {
         "file": "src/press-kit.de.njk",
-        "source_sha1": "244399d4359c96b4e0451e0b3db55d637ef1443e",
-        "translated_on": "2026-10-08",
+        "source_sha1": "8d77926149da933f976eccc2a9006c259b3ea803",
+        "translated_on": "2026-12-07",
         "status": "beta"
       }
     },
