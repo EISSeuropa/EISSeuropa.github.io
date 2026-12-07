@@ -13,8 +13,10 @@
 # link, two posts on one day) blocks the merge. Merging the PR approves
 # the month: scripts/social-post.py then posts each entry on its date, at the
 # weekday run of social-post.yml, and NetSec's LinkedIn page reshares the
-# ESSC posts. The campaigns run on LinkedIn and Bluesky only. A month with no
-# post changes nothing and opens no PR. A rerun updates the open PR, so a
+# ESSC posts. The campaigns run on LinkedIn and Bluesky only. The PR also
+# refreshes src/data/social-plan.json, the plan behind the Social media tab of
+# /internal.html (#2392). A month with no post and no change to the plan opens
+# no PR. A rerun updates the open PR, so a
 # fixed problem is picked up by running the workflow again.
 #
 # Notifications (docs/notifications.md): a failed run is an IT alert to
@@ -71,6 +73,11 @@ jobs:
           python3 scripts/make-campaign-posts.py --schedule \
             --month "${{ steps.q.outputs.month }}" --body /tmp/queue-body.md
 
+      # The whole plan and each campaign's open items, for the Social media
+      # tab of /internal.html (#2392). Refreshed in the same PR.
+      - name: Refresh the campaign plan for the dashboard
+        run: python3 scripts/make-campaign-posts.py --plan-json src/data/social-plan.json
+
       - name: Find the milestone and the reviewers
         id: meta
         env:
@@ -98,6 +105,7 @@ jobs:
           add-paths: |
             data/campaign-posts.json
             data/campaign-2027/*.png
+            src/data/social-plan.json
           title: "Social queue: ${{ steps.q.outputs.month }} campaign posts"
           commit-message: |
             content(social): campaign posts for ${{ steps.q.outputs.month }}

@@ -194,3 +194,19 @@ def posts(data: dict) -> list[dict]:
 
     first = min((p["date"] for p in out if p["kind"] == "panel"), default=closes)
     return sorted((p for p in out if first <= p["date"] <= LAST_DAY), key=lambda p: (p["date"], p["kind"]))
+
+
+def todos(data: dict) -> list[dict]:
+    """Open items for the dashboard's Social media tab (#2392): what the plan
+    cannot write yet, and the posts made by hand. Each is {key, date, dates?}:
+    the tab words each key in English, French and German, and the date is
+    when it matters (None when it has none)."""
+    out = []
+    if not any("registration" in k.get("label", "").lower() for k in data["keyDates"]):
+        out.append(dict(key="essc-registration", date=None))
+    decisions = next((k["date"] for k in data["keyDates"] if k.get("label", "").lower().startswith("decisions")), None)
+    out.append(dict(key="essc-phase2", date=decisions))
+    school = data.get("school") or {}
+    out.append(dict(key="essc-by-hand", date=school.get("start") or data["conf"]["startDate"],
+                    end=data["conf"]["endDate"]))
+    return out

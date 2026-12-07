@@ -14,6 +14,7 @@ Usage
 -----
     python3 scripts/make-campaign-posts.py --schedule --month 2027-02 [--campaign all] [--body FILE]
     python3 scripts/make-campaign-posts.py <out-dir> [--campaign eiss10] [--month 2027-02 | --quarter 2027Q1]
+    python3 scripts/make-campaign-posts.py --plan-json src/data/social-plan.json
 
 --schedule writes the month into the repository: its cards under
 data/campaign-2027/ and its entries in data/campaign-posts.json, replacing
@@ -23,6 +24,11 @@ Bluesky on its date. --body writes the monthly PR's body
 (.github/workflows/social-queue.yml), headed by the report of
 scripts/check-campaign-posts.py: merging that PR approves the month, and a
 failing check blocks it.
+
+--plan-json writes every planned post of every campaign (date, campaign,
+kind, slug, title), and each campaign's open items (a module's todos()),
+for the Social media tab of /internal.html (#2392). No card is rendered.
+social-queue.yml refreshes it in each monthly PR.
 
 With an <out-dir>, the cards and queue.md go there instead, for a shared
 export set. With no --month or --quarter, the whole of 2027.
@@ -225,6 +231,28 @@ def pr_body(todo: list[dict], start: dt.date, end: dt.date, report: str = "") ->
     return "\n".join(out)
 
 
+def plan_json(path: Path) -> None:
+    """Every campaign's plan and open items, for the dashboard (#2392)."""
+    out = {"_documentation": "Written by scripts/make-campaign-posts.py --plan-json, refreshed by social-queue.yml "
+                             "each month. Read by src/_data/socialCalendar.js for the Social media tab of "
+                             "/internal.html (#2392). Do not edit by hand. No date in it, so a monthly run "
+                             "that changes nothing opens no PR.",
+           "campaigns": []}
+    for cid in CAMPAIGN_IDS:
+        mod = campaign(cid)
+        data = mod.load()
+        posts = sorted(mod.posts(data), key=lambda p: (p["date"], p["kind"]))
+        todos = mod.todos(data) if hasattr(mod, "todos") else []
+        out["campaigns"].append({
+            "id": cid, "name": mod.NAME, "tag": mod.TAG, "tracker": mod.TRACKER, "reshare": list(mod.RESHARE),
+            "posts": [{"date": p["date"].isoformat(), "kind": p["kind"], "slug": p["slug"], "title": p["title"]}
+                      for p in posts],
+            "todos": [dict(t, date=str(t["date"]) if t.get("date") else None) for t in todos],
+        })
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("out", type=Path, nargs="?", help="export folder (cards and queue.md)")
@@ -235,7 +263,11 @@ def main() -> None:
     period.add_argument("--month", help="e.g. 2027-02")
     period.add_argument("--quarter", help="e.g. 2027Q1; default the whole year")
     ap.add_argument("--no-images", action="store_true", help="captions only")
+    ap.add_argument("--plan-json", type=Path, help="write every campaign's plan and open items here, and stop")
     args = ap.parse_args()
+    if args.plan_json:
+        plan_json(args.plan_json)
+        return
     if bool(args.out) == args.schedule:
         ap.error("give either an export folder or --schedule")
 

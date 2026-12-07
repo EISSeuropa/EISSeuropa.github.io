@@ -97,6 +97,22 @@ at the next monthly run. Phase 2, the open panels once the programme is
 known, and practical information for participants follow when their data
 exists (#2374).
 
+## On the dashboard
+
+The Social media tab of `/internal.html` (#2392) shows the publication
+calendar, each post's status (planned, approved, published, missed), its card
+and Drive material, and what is left to do. It reads
+`src/data/social-plan.json`, written by
+`python3 scripts/make-campaign-posts.py --plan-json src/data/social-plan.json`
+and refreshed in each monthly queue PR. A campaign module may define
+`todos(data)`, open items as `{key, date}` that the tab words in English,
+French and German (`dash.social.todos` in `src/_data/i18n.js`). The Drive
+folders and captions docs are listed in `src/_data/socialCalendar.js`
+(`MATERIAL`). Add a captions doc there when a month's doc is created.
+A post's Card link (its PNG on GitHub) shows on builds of `master` only. A
+pull request build, a month's queue PR among them, would link cards that
+`master` does not have yet, and the link check would fail on each.
+
 ## Adding a campaign
 
 1. Write `scripts/campaigns/<id>.py` with `ID`, `NAME`, `TAG`, `TRACKER`,
@@ -104,7 +120,8 @@ exists (#2374).
    `kind`, `slug`, `title`, `card` (`eyebrow`, `headline`, `lines`, and an
    optional `photo` or `bars`), `caption` (LinkedIn) and `bluesky`. Slugs
    must be unique within a kind and a date.
-2. Add the id to `CAMPAIGN_IDS` in `scripts/make-campaign-posts.py`.
+2. Add the id to `CAMPAIGN_IDS` in `scripts/make-campaign-posts.py`, and its
+   Drive folder to `MATERIAL` in `src/_data/socialCalendar.js`.
 3. Check the plan without writing anything:
    `python3 scripts/make-campaign-posts.py /tmp/preview --campaign <id> --month 2027-MM`.
 4. Rerun the queue workflow for a month already queued to add the new

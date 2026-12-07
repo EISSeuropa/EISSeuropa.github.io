@@ -1,0 +1,329 @@
+{
+  "_documentation": "Written by scripts/make-campaign-posts.py --plan-json, refreshed by social-queue.yml each month. Read by src/_data/socialCalendar.js for the Social media tab of /internal.html (#2392). Do not edit by hand. No date in it, so a monthly run that changes nothing opens no PR.",
+  "campaigns": [
+    {
+      "id": "eiss10",
+      "name": "#EISS10",
+      "tag": "#EISS10",
+      "tracker": "#1871",
+      "reshare": [],
+      "posts": [
+        {
+          "date": "2027-01-13",
+          "kind": "launch",
+          "slug": "eiss-at-ten",
+          "title": "EISS turns ten"
+        },
+        {
+          "date": "2027-01-15",
+          "kind": "throwback",
+          "slug": "2017",
+          "title": "Throwback: Paris 2017"
+        },
+        {
+          "date": "2027-02-03",
+          "kind": "board",
+          "slug": "dr-louise-beaumais",
+          "title": "Meet the board: Dr Louise Beaumais"
+        },
+        {
+          "date": "2027-02-09",
+          "kind": "throwback",
+          "slug": "2018",
+          "title": "Throwback: Paris 2018"
+        },
+        {
+          "date": "2027-02-10",
+          "kind": "board",
+          "slug": "prof-nicolas-blarel",
+          "title": "Meet the board: Prof. Nicolas Blarel"
+        },
+        {
+          "date": "2027-02-17",
+          "kind": "board",
+          "slug": "prof-antonio-calcara",
+          "title": "Meet the board: Prof. Antonio Calcara"
+        },
+        {
+          "date": "2027-02-23",
+          "kind": "theme",
+          "slug": "transformations-of-warfare-and-conflict",
+          "title": "From the Anthology: Transformations of warfare and conflict"
+        },
+        {
+          "date": "2027-02-24",
+          "kind": "board",
+          "slug": "dr-julia-carver",
+          "title": "Meet the board: Dr Julia Carver"
+        },
+        {
+          "date": "2027-03-03",
+          "kind": "board",
+          "slug": "prof-silvia-d-amato",
+          "title": "Meet the board: Prof. Silvia D’Amato"
+        },
+        {
+          "date": "2027-03-09",
+          "kind": "throwback",
+          "slug": "2019",
+          "title": "Throwback: Paris 2019"
+        },
+        {
+          "date": "2027-03-10",
+          "kind": "board",
+          "slug": "prof-filip-ejdus",
+          "title": "Meet the board: Prof. Filip Ejdus"
+        },
+        {
+          "date": "2027-03-17",
+          "kind": "board",
+          "slug": "dr-eliza-gheorghe",
+          "title": "Meet the board: Dr Eliza Gheorghe"
+        },
+        {
+          "date": "2027-03-23",
+          "kind": "theme",
+          "slug": "emerging-domains-cyber-and-technology",
+          "title": "From the Anthology: Emerging domains: cyber and technology"
+        },
+        {
+          "date": "2027-03-24",
+          "kind": "board",
+          "slug": "dr-john-n-t-helferich",
+          "title": "Meet the board: Dr John N.T. Helferich"
+        },
+        {
+          "date": "2027-03-31",
+          "kind": "board",
+          "slug": "prof-marina-henke",
+          "title": "Meet the board: Prof. Marina Henke"
+        },
+        {
+          "date": "2027-04-07",
+          "kind": "board",
+          "slug": "arthur-laudrain",
+          "title": "Meet the board: Dr Arthur Laudrain"
+        },
+        {
+          "date": "2027-04-13",
+          "kind": "throwback",
+          "slug": "2020",
+          "title": "Throwback: 2020, deferred"
+        },
+        {
+          "date": "2027-04-14",
+          "kind": "board",
+          "slug": "dr-chiara-libiseller",
+          "title": "Meet the board: Dr Chiara Libiseller"
+        },
+        {
+          "date": "2027-04-21",
+          "kind": "board",
+          "slug": "prof-revecca-pedi",
+          "title": "Meet the board: Prof. Revecca Pedi"
+        },
+        {
+          "date": "2027-04-27",
+          "kind": "theme",
+          "slug": "defence-cooperation-and-military-assistance",
+          "title": "From the Anthology: Defence cooperation and military assistance"
+        },
+        {
+          "date": "2027-04-28",
+          "kind": "board",
+          "slug": "dr-marie-robin",
+          "title": "Meet the board: Dr Marie Robin"
+        },
+        {
+          "date": "2027-05-05",
+          "kind": "board",
+          "slug": "prof-olivier-schmitt",
+          "title": "Meet the board: Prof. Olivier Schmitt"
+        },
+        {
+          "date": "2027-05-11",
+          "kind": "throwback",
+          "slug": "2021",
+          "title": "Throwback: Lisbon 2021"
+        },
+        {
+          "date": "2027-05-12",
+          "kind": "board",
+          "slug": "dr-tim-sweijs",
+          "title": "Meet the board: Dr Tim Sweijs"
+        },
+        {
+          "date": "2027-05-19",
+          "kind": "board",
+          "slug": "prof-sanne-cornelia-j-verschuren",
+          "title": "Meet the board: Prof. Sanne Cornelia J. Verschuren"
+        },
+        {
+          "date": "2027-05-25",
+          "kind": "theme",
+          "slug": "european-and-transatlantic-security",
+          "title": "From the Anthology: European and transatlantic security"
+        },
+        {
+          "date": "2027-07-13",
+          "kind": "throwback",
+          "slug": "2022",
+          "title": "Throwback: Berlin 2022"
+        },
+        {
+          "date": "2027-07-27",
+          "kind": "theme",
+          "slug": "military-interventions",
+          "title": "From the Anthology: Military interventions"
+        },
+        {
+          "date": "2027-09-14",
+          "kind": "throwback",
+          "slug": "2023",
+          "title": "Throwback: Barcelona 2023"
+        },
+        {
+          "date": "2027-09-28",
+          "kind": "theme",
+          "slug": "deterrence",
+          "title": "From the Anthology: Deterrence"
+        },
+        {
+          "date": "2027-10-12",
+          "kind": "throwback",
+          "slug": "2024",
+          "title": "Throwback: Prague 2024"
+        },
+        {
+          "date": "2027-10-26",
+          "kind": "theme",
+          "slug": "private-military-actors",
+          "title": "From the Anthology: Private military actors"
+        },
+        {
+          "date": "2027-11-09",
+          "kind": "throwback",
+          "slug": "2025",
+          "title": "Throwback: Thessaloniki 2025"
+        },
+        {
+          "date": "2027-11-23",
+          "kind": "theme",
+          "slug": "regional-security-and-area-studies",
+          "title": "From the Anthology: Regional security and area studies"
+        },
+        {
+          "date": "2027-12-14",
+          "kind": "throwback",
+          "slug": "2026",
+          "title": "Throwback: Stockholm 2026"
+        },
+        {
+          "date": "2027-12-28",
+          "kind": "theme",
+          "slug": "non-proliferation-and-arms-control",
+          "title": "From the Anthology: Non-proliferation and arms control"
+        }
+      ],
+      "todos": []
+    },
+    {
+      "id": "essc2027",
+      "name": "ESSC 2027",
+      "tag": "#ESSC2027",
+      "tracker": "#2374",
+      "reshare": [
+        "NetSec"
+      ],
+      "posts": [
+        {
+          "date": "2027-01-06",
+          "kind": "panel",
+          "slug": "closed-1",
+          "title": "ESSC 2027 call, closed panel 1: Non-Proliferation and Arms Control"
+        },
+        {
+          "date": "2027-01-08",
+          "kind": "panel",
+          "slug": "closed-2",
+          "title": "ESSC 2027 call, closed panel 2: Digital Transformations in the Information Age: Cyber, Digital, and AI"
+        },
+        {
+          "date": "2027-01-11",
+          "kind": "panel",
+          "slug": "closed-3",
+          "title": "ESSC 2027 call, closed panel 3: War Abroad: Military Intervention, Assistance, and Peacekeeping"
+        },
+        {
+          "date": "2027-01-12",
+          "kind": "panel",
+          "slug": "closed-4",
+          "title": "ESSC 2027 call, closed panel 4: War and Strategy: Grand Strategy, Military Strategy, and Security Cooperation"
+        },
+        {
+          "date": "2027-01-18",
+          "kind": "panel",
+          "slug": "closed-5",
+          "title": "ESSC 2027 call, closed panel 5: Autocratisation and Security Governance"
+        },
+        {
+          "date": "2027-01-19",
+          "kind": "countdown",
+          "slug": "one-week-2027-01-26",
+          "title": "ESSC 2027: one week left, Panel, poster and paper proposals due on Indico"
+        },
+        {
+          "date": "2027-01-20",
+          "kind": "panel",
+          "slug": "closed-6",
+          "title": "ESSC 2027 call, closed panel 6: Addressing Non-Traditional Security Challenges: Climate, Development, and Gender Dimensions"
+        },
+        {
+          "date": "2027-01-22",
+          "kind": "panel",
+          "slug": "closed-7",
+          "title": "ESSC 2027 call, closed panel 7: The Future of International Peace & Security Architecture"
+        },
+        {
+          "date": "2027-01-25",
+          "kind": "panel",
+          "slug": "closed-8",
+          "title": "ESSC 2027 call, closed panel 8: Security Beyond the State: Managing Transnational Threats and Vulnerabilities"
+        },
+        {
+          "date": "2027-01-26",
+          "kind": "countdown",
+          "slug": "today-2027-01-26",
+          "title": "ESSC 2027: last day, Panel, poster and paper proposals due on Indico"
+        },
+        {
+          "date": "2027-06-02",
+          "kind": "countdown",
+          "slug": "one-week-to-belgrade",
+          "title": "ESSC 2027: one week to Belgrade"
+        },
+        {
+          "date": "2027-06-07",
+          "kind": "training-school",
+          "slug": "opens",
+          "title": "ESSC 2027: the NetSec Training School opens"
+        }
+      ],
+      "todos": [
+        {
+          "key": "essc-registration",
+          "date": null
+        },
+        {
+          "key": "essc-phase2",
+          "date": "2027-02-20"
+        },
+        {
+          "key": "essc-by-hand",
+          "date": "2027-06-08",
+          "end": "2027-06-11"
+        }
+      ]
+    }
+  ]
+}
