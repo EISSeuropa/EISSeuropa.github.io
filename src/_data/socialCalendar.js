@@ -46,6 +46,15 @@ const MATERIAL = {
   },
 };
 
+// A card's GitHub link only where it resolves: on a build of master (deploy,
+// schedule), whose checkout holds the card. A pull request build, such as a
+// month's queue PR, adds cards that master does not have yet, and the link
+// check would report each link as broken. Its rows keep the Drive link.
+function cardOnMaster(image) {
+  if (process.env.GITHUB_EVENT_NAME === "pull_request") return false;
+  return fs.existsSync(path.join(ROOT, image));
+}
+
 // The queue PR for a month opens on the 15th of the month before (07:00 UTC).
 function queueOpens(month) {
   const [y, m] = month.split("-").map(Number);
@@ -104,7 +113,7 @@ module.exports = function () {
   for (const p of posts) {
     const done = posted(`campaign::${p.date}::${p.slug}`);
     p.status = done ? "posted" : p.entry ? (p.date < today ? "missed" : "approved") : "planned";
-    p.card = p.entry && p.entry.image ? `${REPO}/blob/master/${p.entry.image}` : null;
+    p.card = p.entry && p.entry.image && cardOnMaster(p.entry.image) ? `${REPO}/blob/master/${p.entry.image}` : null;
     p.folder = folderFor(p.campaign, p.date);
     p.doc = docFor(p.campaign, p.date);
     p.source = names[p.campaign] ? names[p.campaign].name : p.campaign;

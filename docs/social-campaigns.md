@@ -100,6 +100,9 @@ and refreshed in each monthly queue PR. A campaign module may define
 French and German (`dash.social.todos` in `src/_data/i18n.js`). The Drive
 folders and captions docs are listed in `src/_data/socialCalendar.js`
 (`MATERIAL`). Add a captions doc there when a month's doc is created.
+A post's Card link (its PNG on GitHub) shows on builds of `master` only. A
+pull request build, a month's queue PR among them, would link cards that
+`master` does not have yet, and the link check would fail on each.
 
 ## Adding a campaign
 
