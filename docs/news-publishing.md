@@ -30,14 +30,12 @@ Ready:
   ESSC 2027 call, to LinkedIn only, with the NetSec page added as
   collaborator by hand (#2210, run 6). It went through NetSec's LinkedIn app
   ([#2207](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2207)).
+- Bluesky posting works again. The app password for `eissnetwork.bsky.social`
+  was refused on 18 November 2026. The maintainer confirmed on 7 December 2026
+  that Bluesky is operational. Tick both networks under Post on.
 
 Not yet done:
 
-- Bluesky: `BSKY_APP_PASSWORD` does not sign in to `eissnetwork.bsky.social`
-  (credentials check, 18 November). It needs a new app password from whoever
-  holds that login (Set-up, step 3). Until then, tick LinkedIn only under
-  Post on. An item that goes to Bluesky fails there on every run and is
-  retried.
 - The Seville workshop item (11 November) merged before `SOCIAL_ENABLED` was
   set. It carries `"social": "skip"`, so the next run does not post it.
 - The newsletter does not use the pipeline yet. The form has no Newsletter box

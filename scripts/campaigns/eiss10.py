@@ -3,7 +3,8 @@
 Every 2027 #EISS10 post that can be written from data:
 
     launch       13 January: the anniversary itself
-    throwback    one past edition a month, no post in June or August (#1853)
+    throwback    one past edition a month, no post in June or August (#1853),
+                 on the second Tuesday, and in January the day after the launch
     board        "Meet the board", one member each Thursday, February to May
     theme        "From the Anthology", one research theme a month
 
@@ -84,7 +85,9 @@ def posts(data: dict) -> list[dict]:
     ))
 
     for month, year in THROWBACKS.items():
-        date = LAUNCH if month == 1 else nth_weekday(2027, month, 1, 2)   # second Tuesday
+        # Second Tuesday. In January the day after the launch: one post a day
+        # (decided 7 December 2026).
+        date = LAUNCH + dt.timedelta(days=1) if month == 1 else nth_weekday(2027, month, 1, 2)
         if year == 2020:
             out.append(dict(
                 date=date, kind="throwback", slug="2020", title="Throwback: 2020, deferred",

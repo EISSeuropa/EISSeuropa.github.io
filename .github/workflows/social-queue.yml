@@ -10,7 +10,7 @@
 # post with its LinkedIn and Bluesky text. Build sanity runs the same check
 # strictly on the PR, so a problem (a placeholder, a passed or weekend date,
 # a stale figure, a board member who left, a missing card or photo, a dead
-# link, two campaigns on one day) blocks the merge. Merging the PR approves
+# link, two posts on one day) blocks the merge. Merging the PR approves
 # the month: scripts/social-post.py then posts each entry on its date, at the
 # weekday run of social-post.yml, and NetSec's LinkedIn page reshares the
 # ESSC posts. The campaigns run on LinkedIn and Bluesky only. A month with no

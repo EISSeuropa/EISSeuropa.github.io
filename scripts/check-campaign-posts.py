@@ -16,8 +16,8 @@ cannot go out as it is. An entry fails when:
       scripts/make-campaign-posts.py writes today from the site's data
       (a figure changed, a board member left or changed title);
     a "Meet the board" card has no photo on file;
-    it shares its date with a post of another campaign (one campaign a day
-      on each account);
+    it shares its date with another post, of the same campaign or another
+      (one post a day on each account, decided 7 December 2026);
     a page it is to be reshared by (`reshare`) is missing from
       data/social-accounts.json or has no LinkedIn organisation.
 
@@ -105,10 +105,10 @@ def check(entries: list[dict], plan: dict | None, posted: set[str], today: dt.da
     date, kind, slug) to the generator's post. None skips that comparison."""
     problems = []
     accounts = _accounts() if accounts is None else accounts
-    by_day: dict[str, set[str]] = {}
+    by_day: dict[str, list[dict]] = {}
     for e in entries:
         if e.get("date") and not _was_posted(f"campaign::{e['date']}::{e.get('slug')}", posted):
-            by_day.setdefault(e["date"], set()).add(_campaign(e))
+            by_day.setdefault(e["date"], []).append(e)
     for e in entries:
         label = f"{e.get('date', '?')} {e.get('title') or e.get('slug', '?')}"
         if start and str(e.get("date", "")) < start or end and str(e.get("date", "")) > end:
@@ -150,10 +150,11 @@ def check(entries: list[dict], plan: dict | None, posted: set[str], today: dt.da
             for url in {u.rstrip(".,;") for u in URL.findall(e["linkedin"] + " " + e["bluesky"])}:
                 if url.startswith(SITE) and not _page_exists(url):
                     problems.append((label, f"link {url} points to no page on the site"))
-        others = by_day.get(e["date"], set()) - {_campaign(e)}
+        others = [o for o in by_day.get(e["date"], []) if o is not e]
         if others:
-            problems.append((label, f"another campaign ({', '.join(sorted(others))}) posts on the same day. "
-                                    "Move one of them"))
+            names = ", ".join(sorted(f"{_campaign(o)} {o.get('kind')} {o.get('slug')}" for o in others))
+            problems.append((label, f"another post ({names}) goes out on the same day. One post a day: "
+                                    "move one of them"))
         for page in e.get("reshare") or []:
             if not str((accounts.get(page) or {}).get("linkedin") or "").startswith("urn:li:organization:"):
                 problems.append((label, f"reshare page {page!r} has no LinkedIn organisation in data/social-accounts.json"))

@@ -7,12 +7,18 @@ mentions @NetSec, and NetSec's page reshares it (RESHARE). Every post is
 written from the site's data:
 
     panel           the call's closed panels, one a weekday, ending the day
-                    before proposals close (cfp.themes in conferences.js)
+                    before proposals close (cfp.themes in conferences.js),
+                    skipping days that already have a post
     countdown       one week before, and on the day of, each public deadline
                     in the EISS dates (site.js keyDates: proposals,
                     registration), and one week before the conference
     training-school the day before the NetSec Training School opens
                     (netsec-cost.eu/data/training-school.json)
+
+One post a day across all campaigns (decided 7 December 2026): the
+countdowns and the Training School post are placed first, and the panels
+fill the free weekdays before the call closes, skipping the days of the
+other campaigns' posts (OTHER_CAMPAIGNS).
 
 Phase 2, the open panels once the programme is known, and practical
 information for participants, follow when their data exists (#2374).
@@ -41,6 +47,8 @@ PAGE = f"{SITE}/2027.html"
 # chairs) are not.
 PUBLIC_DEADLINE = re.compile(r"proposals due|registration", re.I)
 ORGANISERS = "Organised by @NetSec, EISS and the University of Belgrade's Faculty of Political Science."
+# Campaigns whose post days this one keeps clear of (one post a day).
+OTHER_CAMPAIGNS = ("eiss10",)
 
 
 def load() -> dict:
@@ -56,7 +64,17 @@ def load() -> dict:
     out = subprocess.run(["node", "-e", js], cwd=REPO, check=True, capture_output=True, text=True)
     data = json.loads(out.stdout)
     data["school"] = _training_school(2027)
+    data["busy"] = sorted({str(p["date"]) for p in _other_posts()})
     return data
+
+
+def _other_posts() -> list[dict]:
+    import importlib
+    out = []
+    for cid in OTHER_CAMPAIGNS:
+        mod = importlib.import_module(f"campaigns.{cid}")
+        out += mod.posts(mod.load())
+    return out
 
 
 def _training_school(year: int) -> dict:
@@ -76,14 +94,22 @@ def _en(v) -> str:
     return v.get("en", "") if isinstance(v, dict) else (v or "")
 
 
-def _weekdays_before(day: dt.date, n: int) -> list[dt.date]:
-    """The n weekdays before day, earliest first."""
+def _weekdays_before(day: dt.date, n: int, taken: set[dt.date] = frozenset()) -> list[dt.date]:
+    """The n free weekdays before day, earliest first."""
     out, d = [], day
     while len(out) < n:
         d -= dt.timedelta(days=1)
-        if d.weekday() < 5:
+        if d.weekday() < 5 and d not in taken:
             out.append(d)
     return sorted(out)
+
+
+def _free_weekday(d: dt.date, taken: set[dt.date]) -> dt.date:
+    """d, or the nearest free weekday before it."""
+    d = previous_weekday(d)
+    while d in taken:
+        d = previous_weekday(d - dt.timedelta(days=1))
+    return d
 
 
 def posts(data: dict) -> list[dict]:
@@ -92,21 +118,15 @@ def posts(data: dict) -> list[dict]:
     opens = dt.date.fromisoformat(conf["startDate"])
     dates = _en(conf["dates"])
     out = []
+    taken = {dt.date.fromisoformat(d) for d in data.get("busy", [])}
 
-    themes = cfp.get("themes") or []
-    for i, (day, t) in enumerate(zip(_weekdays_before(closes, len(themes)), themes), start=1):
-        title, chair = _en(t["title"]), t.get("chair", "")
-        out.append(dict(
-            date=day, kind="panel", slug=f"closed-{i}", title=f"ESSC 2027 call, closed panel {i}: {title}",
-            card=dict(eyebrow=f"ESSC 2027 call · Closed panel {i} of {len(themes)}", headline=title,
-                      lines=[f"Chair: {chair}" if chair else "", f"Proposals due {long_date(closes)}"]),
-            caption=(f"ESSC 2027 call, closed panel {i} of {len(themes)}: “{title}”"
-                     + (f", chaired by {chair}" if chair else "") + ". "
-                     f"Proposals are due on Indico by {long_date(closes)}. The tenth European Security Studies "
-                     f"Conference meets in Belgrade on {dates}. {ORGANISERS} {TAG}\n{PAGE}"),
-            bluesky=(f"ESSC 2027 call, closed panel {i}/{len(themes)}: “{title}”"
-                     + (f", chaired by {chair}" if chair else "") + f". Proposals due {long_date(closes)}. {TAG} {PAGE}"),
-        ))
+    def place(post: dict, exact: bool = False) -> None:
+        """Add a post on its date, or on the nearest free weekday before it.
+        A last-day post keeps its date (exact), and the check reports a clash."""
+        if not exact:
+            post["date"] = _free_weekday(post["date"], taken)
+        taken.add(post["date"])
+        out.append(post)
 
     for k in data["keyDates"]:
         if not PUBLIC_DEADLINE.search(k.get("label", "")):
@@ -119,16 +139,16 @@ def posts(data: dict) -> list[dict]:
         ):
             if when.weekday() >= 5:
                 continue
-            out.append(dict(
+            place(dict(
                 date=when, kind="countdown", slug=f"{slug}-{k['date']}", title=f"ESSC 2027: {eyebrow.lower()}, {label}",
                 card=dict(eyebrow=f"ESSC 2027 · {eyebrow}", headline=label, lines=[long_date(day), f"Belgrade, {dates}"]),
                 caption=(f"{lead} {label} by {long_date(day)}, for the tenth European Security Studies Conference "
                          f"in Belgrade on {dates}. {ORGANISERS} {TAG}\n{PAGE}"),
                 bluesky=f"{lead} ESSC 2027: {label} by {long_date(day)}. {TAG} {PAGE}",
-            ))
+            ), exact=slug == "today")
 
     week_before = previous_weekday(opens - dt.timedelta(days=7))
-    out.append(dict(
+    place(dict(
         date=week_before, kind="countdown", slug="one-week-to-belgrade", title="ESSC 2027: one week to Belgrade",
         card=dict(eyebrow="ESSC 2027 · One week to go", headline="The tenth conference opens in Belgrade",
                   lines=[dates, _en(conf["venue"])]),
@@ -142,17 +162,33 @@ def posts(data: dict) -> list[dict]:
         start = dt.date.fromisoformat(school["start"])
         host, when = _en(school.get("host")), _en(school.get("dates"))
         cohort = f" {school['cohort']} early-career researchers take part." if school.get("cohort") else ""
-        out.append(dict(
+        place(dict(
             date=previous_weekday(start - dt.timedelta(days=1)), kind="training-school", slug="opens",
             title="ESSC 2027: the NetSec Training School opens",
             card=dict(eyebrow="ESSC 2027 · NetSec Training School", headline="The Training School opens tomorrow",
                       lines=[when, host]),
             caption=(f"The NetSec Training School opens tomorrow in Belgrade, {when}, at the {host}.{cohort} "
-                     f"It runs alongside the tenth European Security Studies Conference. {ORGANISERS} {TAG}\n"
+                     f"Its participants also take part in the tenth European Security Studies Conference on "
+                     f"{dates}. {ORGANISERS} {TAG}\n"
                      "https://netsec-cost.eu/summer-school.html"),
-            bluesky=(f"The NetSec Training School opens tomorrow in Belgrade, {when}, alongside ESSC 2027. "
+            bluesky=(f"The NetSec Training School opens tomorrow in Belgrade, {when}, with ESSC 2027 on {dates} as part of it. "
                      f"{TAG} https://netsec-cost.eu/summer-school.html"),
         ))
+
+    themes = cfp.get("themes") or []
+    for i, (day, t) in enumerate(zip(_weekdays_before(closes, len(themes), taken), themes), start=1):
+        title, chair = _en(t["title"]), t.get("chair", "")
+        place(dict(
+            date=day, kind="panel", slug=f"closed-{i}", title=f"ESSC 2027 call, closed panel {i}: {title}",
+            card=dict(eyebrow=f"ESSC 2027 call · Closed panel {i} of {len(themes)}", headline=title,
+                      lines=[f"Chair: {chair}" if chair else "", f"Proposals due {long_date(closes)}"]),
+            caption=(f"ESSC 2027 call, closed panel {i} of {len(themes)}: “{title}”"
+                     + (f", chaired by {chair}" if chair else "") + ". "
+                     f"Proposals are due on Indico by {long_date(closes)}. The tenth European Security Studies "
+                     f"Conference meets in Belgrade on {dates}. {ORGANISERS} {TAG}\n{PAGE}"),
+            bluesky=(f"ESSC 2027 call, closed panel {i}/{len(themes)}: “{title}”"
+                     + (f", chaired by {chair}" if chair else "") + f". Proposals due {long_date(closes)}. {TAG} {PAGE}"),
+        ), exact=True)
 
     first = min((p["date"] for p in out if p["kind"] == "panel"), default=closes)
     return sorted((p for p in out if first <= p["date"] <= LAST_DAY), key=lambda p: (p["date"], p["kind"]))

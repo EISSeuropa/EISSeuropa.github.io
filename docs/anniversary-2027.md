@@ -86,7 +86,8 @@ tracked in [#1883](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/188
   October 2026), not contributions.
 - `scripts/campaigns/eiss10.py`, rendered by `scripts/make-campaign-posts.py`: the post cards and captions of 2027
   (launch, ten throwbacks, *Meet the board*, nine Anthology themes), with the
-  schedule (throwback on the second Tuesday, board members on Thursdays from
+  schedule (throwback on the second Tuesday, and on 14 January, the day after
+  the launch, in January, board members on Thursdays from
   4 February, a theme on the fourth Tuesday, nothing in June or August).
   English captions only, one for LinkedIn and one for Bluesky (300
   characters at most).

@@ -113,8 +113,15 @@ def test_two_campaigns_on_one_day_fail():
     b = _entry(campaign="essc2027", kind="panel", slug="closed-1", title="ESSC 2027 call, closed panel 1")
     plan = {**_plan(a), **_plan(b)}
     found = _problems([a, b], plan)
-    assert sum("another campaign" in p for p in found) == 2, found
+    assert sum("another post" in p for p in found) == 2, found
     assert _problems([a, dict(b, date="2027-01-14")], {**_plan(a), **_plan(dict(b, date="2027-01-14"))}) == []
+
+
+def test_two_posts_of_one_campaign_on_one_day_fail():
+    a = _entry(campaign="essc2027", kind="panel", slug="closed-4", title="ESSC 2027 call, closed panel 4")
+    b = _entry(campaign="essc2027", kind="countdown", slug="one-week-2027-01-26", title="ESSC 2027: one week left")
+    found = _problems([a, b], {**_plan(a), **_plan(b)})
+    assert sum("another post" in p for p in found) == 2, found
 
 
 def test_reshare_page_must_be_known():
