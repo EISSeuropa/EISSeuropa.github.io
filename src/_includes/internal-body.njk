@@ -184,6 +184,9 @@
     {% set VBlate %}{% for p in VBposts %}{% if p.due and p.due < V.today %}x{% endif %}{% endfor %}{% endset %}
     {% set VBOverdue = VBlate | length %}
     {% set VBshow = (systemHealth and systemHealth.belvedere) or collections.blog.length %}
+    {# The Social media tab (#2392): the campaigns' publication calendar, built
+       from the plan and the posting ledger by socialCalendar.js. #}
+    {% set SC = socialCalendar %}
     <div class="apps-tabbar">
       <div class="apps-tabs" role="tablist" aria-label="{{ d.sections }}" data-apps-tabs hidden>
         <button type="button" role="tab" id="apps-tab-apps" aria-controls="apps" data-apps-tab="apps">{{ d.tabApps }}</button>
@@ -191,6 +194,7 @@
         <button type="button" role="tab" id="apps-tab-guides" aria-controls="guides" data-apps-tab="guides">{{ d.tabGuides }}</button>
         {% if VP or V.groups.length %}<button type="button" role="tab" id="apps-tab-volunteers" aria-controls="volunteers" data-apps-tab="volunteers" data-roles="staff management">{{ d.volunteers.heading }}{% if VP and (VP.pending or VReview) %} <span class="apps-dot apps-dot-issue" aria-hidden="true"></span><span class="sr-only">{{ d.needsAttention }}</span>{% endif %}</button>{% endif %}
         {% if VBshow %}<button type="button" role="tab" id="apps-tab-belvedere" aria-controls="belvedere" data-apps-tab="belvedere" data-roles="staff management volunteer">{{ d.volunteers.belvedere.heading }}{% if VBOverdue %} <span class="apps-dot apps-dot-issue" aria-hidden="true"></span><span class="sr-only">{{ d.needsAttention }}</span>{% endif %}</button>{% endif %}
+        {% if SC.months.length %}<button type="button" role="tab" id="apps-tab-social" aria-controls="social" data-apps-tab="social" data-roles="staff management volunteer">{{ d.social.heading }}{% if SC.attention %} <span class="apps-dot apps-dot-issue" aria-hidden="true"></span><span class="sr-only">{{ d.needsAttention }}</span>{% endif %}</button>{% endif %}
         <button type="button" role="tab" id="apps-tab-status" aria-controls="status" data-apps-tab="status">{{ d.tabStatus }}<span class="apps-tab-count" data-apps-updates-count aria-hidden="true" hidden></span><span class="sr-only" data-apps-updates-note hidden></span></button>
         {% if systemHealth %}<button type="button" role="tab" id="apps-tab-it" aria-controls="it" data-apps-tab="it" data-roles="staff">{{ d.tabIt }} <span class="apps-dot apps-dot-{{ systemHealth.summary.level }}" data-apps-it-dot aria-hidden="true"{% if not systemHealth.summary.url %} hidden{% endif %}></span><span class="sr-only" data-apps-it-note{% if not systemHealth.summary.url %} hidden{% endif %}>{{ d.needsAttention }}</span></button>{% endif %}
         {% if netsecReport %}<button type="button" role="tab" id="apps-tab-netsec" aria-controls="netsec" data-apps-tab="netsec" class="apps-tab-netsec">{{ d.netsec.tab }}</button>{% endif %}
@@ -561,6 +565,77 @@
             <p class="apps-belvedere-legend" aria-hidden="true"><span><span class="apps-belvedere-lang apps-belvedere-lang-on">EN</span> {{ VBD.langs.available }}</span> <span><span class="apps-belvedere-lang">FR</span> {{ VBD.langs.missing }}</span> <span><span class="apps-belvedere-lang apps-belvedere-lang-written">DE</span> {{ VBD.langs.written }}</span></p>
           </div>
         {% endif %}
+      </section>
+    {% endif %}
+
+    {# The Social media tab (#2392), for staff, management and volunteers: the
+       counts, what is left to do, the publication calendar by month with
+       each post's status and material, then the Drive folders and tools.
+       Built from socialCalendar.js at each deploy. #}
+    {% set SD = d.social %}
+    {% macro monthName(id) %}{{ SD.months[(id.slice(5, 7) | int) - 1] }} {{ id.slice(0, 4) }}{% endmacro %}
+    {% if SC.months.length %}
+      <section class="apps-panel" id="social" data-apps-panel aria-labelledby="apps-social-heading" data-roles="staff management volunteer">
+        <h2 class="apps-heading apps-section-heading" id="apps-social-heading">{{ SD.heading }}</h2>
+        <div class="apps-status-card apps-social-overview">
+          <ol class="apps-social-counts">
+            {% for k in ["planned", "approved", "posted", "missed"] %}<li class="apps-social-count apps-social-count-{{ k }}{% if not SC.counts[k] %} apps-social-count-empty{% endif %}"><strong>{{ SC.counts[k] }}</strong> <span>{{ plural(SD.counts[k], SC.counts[k], lang) }}</span></li>{% endfor %}
+          </ol>
+          {% if SC.next %}<p class="apps-social-next">{{ SD.next | replace("{date}", SC.next.date | newsDate(lang)) }} <strong>{{ SC.next.title }}</strong></p>{% else %}<p class="apps-social-next">{{ SD.noPost }}</p>{% endif %}
+        </div>
+
+        <div class="apps-status-card apps-social-todo">
+          <h3 class="apps-status-title">{{ SD.todo }}</h3>
+          {% if SC.todos.length %}
+            <ul class="apps-social-todos" role="list">
+              {% for t in SC.todos %}
+                <li class="apps-social-todo-item{% if t.late %} apps-social-todo-late{% endif %}">
+                  {% if t.date %}<time datetime="{{ t.date }}">{{ t.date | newsDate(lang) }}</time>{% else %}<span class="apps-social-todo-nodate" aria-hidden="true"></span>{% endif %}
+                  <span>{% if t.late %}<span class="apps-social-flag">{{ SD.late }}</span> {% endif %}{{ SD.todos[t.key] | replace("{month}", monthName(t.month) if t.month else "") | replace("{date}", t.date | newsDate(lang) if t.date else "") | replace("{end}", t.end | newsDate(lang) if t.end else "") | replace("{title}", t.title or "") }}{% if t.link %} <a href="{{ t.link }}">{{ SD.open }}</a>{% endif %}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="apps-note">{{ SD.noTodo }}</p>
+          {% endif %}
+        </div>
+
+        <div class="apps-status-card apps-social">
+          <h3 class="apps-status-title">{{ SD.calendar }}</h3>
+          <div class="apps-social-scroll">
+            <p class="apps-social-head" aria-hidden="true"><span>{{ SD.cols.date }}</span><span>{{ SD.cols.post }}</span><span>{{ SD.cols.status }}</span><span>{{ SD.cols.material }}</span></p>
+            {% for m in SC.months %}
+              <details class="apps-social-month"{% if not m.past and loop.index0 < 4 %} open{% endif %}>
+                <summary>{{ monthName(m.id) }} <span>{{ m.posts.length }}</span>{% if m.state %} <span class="apps-social-state apps-social-state-{{ m.state }}">{{ SD.month[m.state] | replace("{date}", m.queueOpens | newsDate(lang)) }}</span>{% endif %}</summary>
+                <ul class="apps-social-rows" role="list">
+                  {% for p in m.posts %}
+                    <li class="apps-social-row">
+                      <span class="apps-social-date"><time datetime="{{ p.date }}">{{ p.date | newsDate(lang) }}</time></span>
+                      <span class="apps-social-post"><span class="apps-social-title">{{ p.title }}</span> <span class="apps-social-source">{{ SD.news if p.campaign == "news" else p.source }}{% if p.reshare.length %} · {{ SD.reshare | replace("{pages}", p.reshare | join(", ")) }}{% endif %}</span></span>
+                      <span class="apps-social-status apps-social-status-{{ p.status }}"><span class="sr-only">{{ SD.cols.status }}: </span>{{ SD.status[p.status] }}</span>
+                      <span class="apps-social-material">{% if p.card %}<a href="{{ p.card }}">{{ SD.card }}</a>{% endif %}{% if p.folder %}<a href="{{ p.folder }}">{{ SD.drive }}</a>{% endif %}{% if p.doc %}<a href="{{ p.doc }}">{{ SD.captions }}</a>{% endif %}{% if p.link %}<a href="{{ p.link }}">{{ SD.open }}</a>{% endif %}</span>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </details>
+            {% endfor %}
+          </div>
+          <p class="apps-social-legend">{{ SD.weekly }}</p>
+        </div>
+
+        <div class="apps-status-card apps-social-material-card">
+          <h3 class="apps-status-title">{{ SD.material }}</h3>
+          <ul class="apps-social-links" role="list">
+            {% for c in SC.campaigns %}
+              <li><strong>{{ c.name }}</strong> <span class="apps-social-source">{{ c.count }} {{ plural(SD.posts, c.count, lang) }}</span>
+                {% if c.folder %}<a href="{{ c.folder }}">{{ SD.folder }}</a>{% endif %}
+                {% for doc in c.docs %}<a href="{{ doc.url }}">{{ SD.captionsFor | replace("{months}", monthName(doc.months[0]) + (" – " + monthName(doc.months | last) if doc.months.length > 1 else "")) }}</a>{% endfor %}
+              </li>
+            {% endfor %}
+            <li><a href="{{ SC.links.guide }}">{{ SD.guide }}</a> <a href="{{ SC.links.queue }}">{{ SD.queueRun }}</a> <a href="{{ SC.links.check }}">{{ SD.credentials }}</a> <a href="{{ SC.links.composer }}">{{ SD.composer }}</a></li>
+          </ul>
+          {% if SC.generated %}<p class="apps-note">{{ SD.planDate | replace("{date}", SC.generated | newsDate(lang)) }}</p>{% endif %}
+        </div>
       </section>
     {% endif %}
 

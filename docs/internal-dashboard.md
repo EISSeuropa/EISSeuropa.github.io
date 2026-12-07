@@ -30,6 +30,7 @@ Newest first. Rows for 2.20.0 and later were added as each PR was opened.
 
 | Version | Date | PR | Change |
 |---|---|---|---|
+| 3.16.0 | 2026-12-07 | | A Social media tab after Belvedere, for staff, management and volunteers (#2392). Four counts (posts planned, approved, published and missed in 2027) and the next post, a to-do list (the month's Social queue pull request to merge, a missed post, a queue opening, each campaign's open items), the publication calendar by month with each post's status and links to its card on GitHub, its Drive folder and its captions doc, then the Drive folders and campaign tools. An orange dot while a post is missed or a month waits for approval within seven days of its first post. Built from `src/data/social-plan.json`, `data/campaign-posts.json`, `data/social-posted.json` and `news.json` by `src/_data/socialCalendar.js`. The French and German wording is a machine translation |
 | 3.15.0 | 2026-11-30 | | A NetSec ECS inbox tile, for every role, opens the ecs.netsec@ collaborative inbox in Groups |
 | 3.14.3 | 2026-11-29 | | Google Chat is retired: the Team chat tile and both "Join your rooms in Team chat" steps go, the Staff handbook tile and the website task step stop naming Chat, and the call-preparation date links Drive only. EN, FR, DE |
 | 3.14.2 | 2026-11-29 | | Volunteers get their own "Join your rooms in Team chat" step, with no Tasks tab. Their leaving step asks for the exit form in place of reassigning Chat tasks. The Volunteer handbook tile reads "Cohort dates, role handovers and leaving". EN, FR, DE |

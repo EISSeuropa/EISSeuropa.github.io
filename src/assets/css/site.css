@@ -1681,6 +1681,63 @@ a.apps-belvedere-title:hover { color: var(--accent); text-decoration: underline;
   .apps-belvedere-next { grid-area: next; }
   .apps-belvedere-due { grid-area: due; text-align: right; }
 }
+/* The Social media tab (#2392): four counts and the next post, the to-do
+   list, the calendar as rows of four columns grouped by month in <details>,
+   then the material links. On a phone each row folds into three lines. */
+.apps-social-overview, .apps-social-todo { margin: 0 0 var(--space-5); }
+.apps-social-counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); margin: 0 0 var(--space-3); padding: 0; list-style: none; }
+.apps-social-count { display: flex; flex-direction: column; gap: var(--space-1); }
+.apps-social-count strong { color: var(--accent); font-size: 1.5rem; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.apps-social-count span { color: var(--text-muted); font-size: 0.8125rem; }
+.apps-social-count-empty strong { color: var(--text-muted); }
+.apps-social-count-missed:not(.apps-social-count-empty) strong { color: var(--atlas-prize); }
+/* Planned, approved and published counts keep the accent colour of the strip. */
+.apps-social-count-planned, .apps-social-count-approved, .apps-social-count-posted { min-width: 0; }
+.apps-social-next { margin: 0; color: var(--text-muted); font-size: 0.875rem; }
+.apps-social-next strong { color: var(--text); }
+.apps-social-todos { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.apps-social-todo-item { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--border); font-size: 0.875rem; }
+.apps-social-todo-item:first-child { border-top: 0; }
+.apps-social-todo-item time { color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.apps-social-todo-late time { color: var(--atlas-prize); font-weight: 600; }
+.apps-social-flag { display: inline-block; padding: 0 var(--space-2); border-radius: var(--radius-full); background: var(--warning); color: hsl(222 40% 10%); font-size: 0.6875rem; font-weight: 700; }
+.apps-social-scroll { overflow-x: auto; }
+.apps-social-head, .apps-social-row { display: grid; grid-template-columns: 8.5rem minmax(14rem, 1fr) 7rem minmax(9rem, auto); gap: var(--space-3); align-items: center; }
+.apps-social-head { margin: 0; padding: 0 var(--space-3) var(--space-2); border-bottom: 1px solid var(--border); color: var(--text-muted); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.apps-social-month > summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-3) var(--space-1); color: var(--text-muted); font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+.apps-social-month > summary > span { font-weight: 400; }
+.apps-social-state { padding: 0 var(--space-2); border: 1px solid var(--border-strong); border-radius: var(--radius-full); font-size: 0.75rem; }
+.apps-social-state-approved { border-color: var(--accent); color: var(--accent); }
+.apps-social-state-upcoming { color: var(--text-muted); }
+.apps-social-state-waiting { border-color: var(--warning); background: var(--warning); color: hsl(222 40% 10%); }
+.apps-social-rows { margin: 0; padding: 0; list-style: none; }
+.apps-social-row { padding: var(--space-3); border-top: 1px solid var(--border); }
+.apps-social-date { font-size: 0.875rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.apps-social-post { min-width: 0; }
+.apps-social-title { display: block; color: var(--text); font-weight: 600; }
+.apps-social-source { color: var(--text-muted); font-size: 0.8125rem; }
+.apps-social-status { justify-self: start; padding: 0.1rem var(--space-2); border-radius: var(--radius-full); border: 1px solid var(--border-strong); color: var(--text-muted); font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+.apps-social-status-planned { background: none; }
+.apps-social-status-approved { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.apps-social-status-posted { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
+.apps-social-status-missed { border-color: var(--warning); background: var(--warning); color: hsl(222 40% 10%); }
+.apps-social-material { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-size: 0.875rem; }
+.apps-social-material a, .apps-social-links a { display: inline-block; min-height: 24px; }
+.apps-social-legend { margin: var(--space-4) 0 0; color: var(--text-muted); font-size: 0.8125rem; }
+.apps-social-material-card { margin: var(--space-5) 0 0; }
+.apps-social-links { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.apps-social-links li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
+@media (max-width: 48rem) {
+  .apps-social-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .apps-social-todo-item { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+  .apps-social-todo-nodate { display: none; }
+  .apps-social-head { display: none; }
+  .apps-social-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "post post" "date status" "material material"; row-gap: var(--space-2); }
+  .apps-social-post { grid-area: post; }
+  .apps-social-date { grid-area: date; }
+  .apps-social-status { grid-area: status; justify-self: end; }
+  .apps-social-material { grid-area: material; }
+}
 .apps-counts strong {
   color: var(--accent);
   font-size: 1.25rem;
