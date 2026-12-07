@@ -20,11 +20,26 @@
        Inlining (rather than <img src=...>) lets `currentColor` cascade
        from the header's `--text` token, so the wordmark adapts to
        light/dark while the constellation keeps its literal brand
-       light-blue. #}
+       light-blue.
+
+       site.anniversaryLogo (src/_data/site.js) swaps in the
+       10th-anniversary lockup until ESSC 2027. It is 138 px wide at the
+       header height, more than a phone header has room for, so phones
+       below 430 px and the 881 to 1039 px band keep the standard lockup
+       (site.css, "anniversary logo"). #}
     <a class="nav-brand" href="{{ '/' if lang == 'en' else '/index.' + lang + '.html' }}" aria-label="EISS — {{ site.fullName }}, home">
+      {%- if site.anniversaryLogo %}
+      <span class="brand-logo brand-logo--lockup brand-logo--anniversary" aria-hidden="true">
+        {% inlineSvg "assets/images/brand/eiss-10-lockup.svg" %}
+      </span>
+      <span class="brand-logo brand-logo--lockup brand-logo--anniversary-fallback" aria-hidden="true">
+        {% inlineSvg "assets/images/brand/logo-lockup.svg" %}
+      </span>
+      {%- else %}
       <span class="brand-logo brand-logo--lockup" aria-hidden="true">
         {% inlineSvg "assets/images/brand/logo-lockup.svg" %}
       </span>
+      {%- endif %}
     </a>
 
     {# Two shapes of nav item live in this list. A leaf is a plain
