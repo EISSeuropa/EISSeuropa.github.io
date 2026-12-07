@@ -16,7 +16,7 @@
     "verified": false,
     "llmVerdict": {
       "verdict": "same_work",
-      "rationale": "The candidate shares a highly specific topical focus (de facto states and nuclear security) with the conference paper, which is a narrow and distinctive subject. The candidate title 'De Facto States and Nuclear Security' is a plausible generalized/shortened version of the conference title 'Fragile Control: How De Facto States Degrade Nuclear Security in the Donbas.' The 2026 publication year is consistent with the conference timeframe, and the ORCID source implies the record belongs to the same author (Gheorghe). Title changes between conference and published versions are common. The strong, unusual topical match outweighs the missing explicit author confirmation.",
+      "rationale": "The candidate title 'De Facto States and Nuclear Security' is a close, more general version of the conference paper's core argument about de facto states and nuclear security - a very specific and unusual topic unlikely to coincide by chance. The 2026 publication year matches the conference year (reasonable lag), and the title shift from a descriptive case-specific title to a broader one is a common editorial change. The ORCID source implies association with the author's profile. The strong topical overlap outweighs the lack of explicit author confirmation on the candidate.",
       "model": "claude-opus-4-8",
       "judgedOn": "2026-12-07"
     }
