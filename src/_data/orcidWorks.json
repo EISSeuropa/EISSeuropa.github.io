@@ -229,6 +229,12 @@
     "letter": "G",
     "works": [
       {
+        "title": "Strategy Beyond Rearmament: Aligning Deterrence and Diplomacy in a Fragmented Security Order",
+        "year": 2026,
+        "journal": "Zenodo",
+        "doi": "https://doi.org/10.5281/zenodo.24949672"
+      },
+      {
         "title": "The spoilers from within: Allies and export controls",
         "year": 2025,
         "journal": "Journal of Strategic Studies",
@@ -251,12 +257,6 @@
         "year": 2022,
         "journal": "The Chinese Journal of International Politics",
         "doi": "https://doi.org/10.1093/cjip/poac003"
-      },
-      {
-        "title": "Proliferation and the Logic of the Nuclear Market",
-        "year": 2019,
-        "journal": "International Security",
-        "doi": "https://doi.org/10.1162/isec_a_00344"
       }
     ]
   },
