@@ -13,6 +13,12 @@
     "publishedUrl": "https://doi.org/10.6084/m9.figshare.31056283",
     "titleScore": 0.667,
     "band": "review",
-    "verified": false
+    "verified": false,
+    "llmVerdict": {
+      "verdict": "same_work",
+      "rationale": "The candidate shares a highly specific topical focus (de facto states and nuclear security) with the conference paper, which is a narrow and distinctive subject. The candidate title 'De Facto States and Nuclear Security' is a plausible generalized/shortened version of the conference title 'Fragile Control: How De Facto States Degrade Nuclear Security in the Donbas.' The 2026 publication year is consistent with the conference timeframe, and the ORCID source implies the record belongs to the same author (Gheorghe). Title changes between conference and published versions are common. The strong, unusual topical match outweighs the missing explicit author confirmation.",
+      "model": "claude-opus-4-8",
+      "judgedOn": "2026-12-07"
+    }
   }
 ]
