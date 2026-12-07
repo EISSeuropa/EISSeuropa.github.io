@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-29T14:16:16+00:00",
-  "count": 142,
+  "generated_at": "2026-12-07T18:23:37+00:00",
+  "count": 147,
   "source": "https://netsec-cost.eu/directory-index.json",
   "members": [
     {
@@ -156,6 +156,17 @@
       "role": "Management Committee · Sweden",
       "affiliation": "Swedish Defence University",
       "photo": null
+    },
+    {
+      "name": "Anna Franco",
+      "name_key": "anna franco",
+      "aliases": [],
+      "slug": "anna-franco",
+      "url": "https://netsec-cost.eu/people/anna-franco.html",
+      "orcid": null,
+      "role": null,
+      "affiliation": "Vienna School of International Studies",
+      "photo": "https://netsec-cost.eu/assets/images/people/anna-franco.jpg"
     },
     {
       "name": "Anna Pagnacco",
@@ -631,6 +642,17 @@
       "photo": "https://netsec-cost.eu/assets/images/people/ido-gadi-raz.jpg"
     },
     {
+      "name": "Dr Imdad Ullah",
+      "name_key": "imdad ullah",
+      "aliases": [],
+      "slug": "imdad-ullah",
+      "url": "https://netsec-cost.eu/people/imdad-ullah.html",
+      "orcid": null,
+      "role": null,
+      "affiliation": "ReDI School of Digital Integration, Hamburg",
+      "photo": "https://netsec-cost.eu/assets/images/people/imdad-ullah.jpg"
+    },
+    {
       "name": "Mr Immanuel Rummel",
       "name_key": "immanuel rummel",
       "aliases": [],
@@ -957,7 +979,7 @@
       "url": "https://netsec-cost.eu/people/marco-cifra.html",
       "orcid": null,
       "role": null,
-      "affiliation": "CASD",
+      "affiliation": "Center for High Defence Studies",
       "photo": null
     },
     {
@@ -1038,6 +1060,28 @@
       "photo": "https://netsec-cost.eu/assets/images/people/mattia-sguazzini.jpg"
     },
     {
+      "name": "Mr Maximilian",
+      "name_key": "",
+      "aliases": [],
+      "slug": "maximilian",
+      "url": "https://netsec-cost.eu/people/maximilian.html",
+      "orcid": null,
+      "role": null,
+      "affiliation": "SciencesPo Paris, Center for International Studies (CERI)",
+      "photo": "https://netsec-cost.eu/assets/images/people/maximilian.jpg"
+    },
+    {
+      "name": "Mr Maximilian Reinold",
+      "name_key": "maximilian reinold",
+      "aliases": [],
+      "slug": "maximilian-reinold",
+      "url": "https://netsec-cost.eu/people/maximilian-reinold.html",
+      "orcid": null,
+      "role": null,
+      "affiliation": "SciencesPo Paris, Center for International Studies (CERI)",
+      "photo": "https://netsec-cost.eu/assets/images/people/maximilian-reinold.jpg"
+    },
+    {
       "name": "Dr Megghi Pengili",
       "name_key": "megghi pengili",
       "aliases": [],
@@ -1080,6 +1124,17 @@
       "role": null,
       "affiliation": "ETH Zürich, Center for Security Studies",
       "photo": "https://netsec-cost.eu/assets/images/people/meret-steybe.jpg"
+    },
+    {
+      "name": "Mr Milan Hiber",
+      "name_key": "milan hiber",
+      "aliases": [],
+      "slug": "milan-hiber",
+      "url": "https://netsec-cost.eu/people/milan-hiber.html",
+      "orcid": null,
+      "role": null,
+      "affiliation": "University of Belgrade, Faculty of Political Science",
+      "photo": null
     },
     {
       "name": "Dr Mir Hassan",
