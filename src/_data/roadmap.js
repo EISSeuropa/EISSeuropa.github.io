@@ -237,10 +237,11 @@ const roadmap = {
           },
         },
         {
-          status: "planned",
+          status: "shipped",
           version: "v2.30.0",
-          milestone: "v2.30.0",
-          when: { en: "10 December 2026 · v2.30.0", fr: "10 décembre 2026 · v2.30.0", de: "10. Dezember 2026 · v2.30.0" },
+          notesUrl: notes("v2.30.0"),
+          changes: 113,
+          when: { en: "8 December 2026 · v2.30.0", fr: "8 décembre 2026 · v2.30.0", de: "8. Dezember 2026 · v2.30.0" },
           title: {
             en: "Preparing for the 10-year anniversary of EISS",
             fr: "Préparer les dix ans de l’EISS",

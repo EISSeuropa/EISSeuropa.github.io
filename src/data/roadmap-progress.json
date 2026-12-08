@@ -3,8 +3,8 @@
   "generatedAt": "2026-12-08",
   "source": "https://github.com/EISSeuropa/EISSeuropa.github.io/milestones",
   "counts": {
-    "openIssues": 96,
-    "openPRs": 2,
+    "openIssues": 95,
+    "openPRs": 1,
     "helpWanted": 13
   },
   "milestones": {
@@ -57,17 +57,17 @@
       "number": 24
     },
     "v2.30.0": {
-      "closed": 230,
-      "total": 237,
-      "percent": 97,
+      "closed": 238,
+      "total": 238,
+      "percent": 100,
       "state": "open",
       "due": "2026-12-10",
       "number": 17
     },
     "v2.31.0": {
       "closed": 9,
-      "total": 31,
-      "percent": 29,
+      "total": 35,
+      "percent": 26,
       "state": "open",
       "due": "2027-02-20",
       "number": 18

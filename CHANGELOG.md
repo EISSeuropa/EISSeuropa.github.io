@@ -104,6 +104,10 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [2.30.0] · 2026-12-08 — Preparing for the 10-year anniversary of EISS
+
 > v2.30.0 prepares the site for EISS's tenth anniversary in 2027. A Research page shows partners and funders what ten years of the network have produced, the 10th-anniversary logo replaces the EISS logo in the header and footer, and the #EISS10 and ESSC 2027 campaigns are queued to post on LinkedIn and Bluesky every day from January, approved a month at a time. The anniversary launch on 13 January 2027 is already on the site, set to appear on its date.
 
 ### For the team
@@ -1817,7 +1821,8 @@ Preview MCP screenshots of `/index.fr.html`, `/index.de.html`, `/initiative.de.h
 
 *Originally tagged as **v2.0.0**; renumbered to **v2.0.0r** in the v2.13.0r retroactive cleanup so the SemVer signal matches the actual scope of the change.*
 
-[Unreleased]: https://github.com/EISSeuropa/EISSeuropa.github.io/compare/v2.29.0...HEAD
+[Unreleased]: https://github.com/EISSeuropa/EISSeuropa.github.io/compare/v2.30.0...HEAD
+[2.30.0]: https://github.com/EISSeuropa/EISSeuropa.github.io/compare/v2.29.0...v2.30.0
 [2.29.0]: https://github.com/EISSeuropa/EISSeuropa.github.io/compare/v2.28.0...v2.29.0
 [2.28.0]: https://github.com/EISSeuropa/EISSeuropa.github.io/compare/v2.27.0...v2.28.0
 [2.27.0]: https://github.com/EISSeuropa/EISSeuropa.github.io/compare/v2.26.0...v2.27.0
