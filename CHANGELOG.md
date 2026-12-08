@@ -104,8 +104,41 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ## [Unreleased]
 
-### Added
+> v2.30.0 prepares the site for EISS's tenth anniversary in 2027. A Research page shows partners and funders what ten years of the network have produced, the 10th-anniversary logo replaces the EISS logo in the header and footer, and the #EISS10 and ESSC 2027 campaigns are queued to post on LinkedIn and Bluesky every day from January, approved a month at a time. The anniversary launch on 13 January 2027 is already on the site, set to appear on its date.
 
+### For the team
+
+EISS turns ten in 2027, and the website now carries the 10th-anniversary logo in its header and footer, with the logo in the press kit and a news item and banner set for 13 January. From January EISS posts once a day on LinkedIn and Bluesky for the #EISS10 and ESSC 2027 campaigns, and the Social media tab of the internal dashboard shows the calendar. A new Research page presents ten years of EISS to partners and funders. Volunteer applications now have their own form, Belvedere posts go out on the first Tuesday of the month, and everyone updates their People card from My card.
+
+### Ten years of research, on one page
+
+`/research`, in English, French and German, is written for partners and funders approaching EISS in its tenth year. It follows a paper from the ESSC call to the Anthology, the European Security Studies Prize and a published version, with a chart of papers per year since 2017 and the map of host cities. It sets out the NetSec COST Action, the Coercive Statecraft Programme and the Global Risks to the EU survey, in which EISS is a partner of the EUI-led team, with a contact for partnerships. The header menu gains a Research group (overview, Anthology, Prize, members' publications, Coercive Statecraft, Global Risks), the footer a matching column, and Belvedere moves to Activities.
+
+The Initiative page follows the EISS at ten poster: a photo header, two cards for policy and scientific impact, the founding quote and eight milestones from 2017 to 2027, and one "How EISS started" section in place of two that overlapped. The EISS people leading NetSec are grouped into Action leadership and Working groups. The Anthology and the 2027 page are lighter for the readers the anniversary will bring. The by-person view is about a third shorter and the Atlas about a sixth, every paper page has its own link preview card, and on a phone `/2027.html` is half its former height.
+
+### The anniversary logo and launch
+
+The site header, the footer and the Initiative page show the 10th-anniversary logo, the EISS lockup with "10 years, 2017–2027", until after ESSC 2027. One setting switches all three back. The press kit has an "Anniversary logos, 2027" section with the logo and the anniversary roundel as SVG downloads. On 13 January 2027 a news item and the What's New banner mark "EISS turns ten" in three languages, without a deploy, as the banner now takes its own start and end dates.
+
+### Campaigns that run on schedule
+
+The #EISS10 campaign runs from 13 January to 28 December 2027 and the ESSC 2027 campaign from 6 January to 9 June, one EISS post a day on LinkedIn and Bluesky, kept clear of Thursdays and the first Tuesday of each month. On the 15th of each month a pull request brings the next month's posts and cards, and merging it approves the month, with a check that blocks the merge while a post has a problem. The NetSec LinkedIn page reshares the ESSC 2027 posts, and the internal dashboard's new Social media tab shows the calendar, the posts waiting for approval and any that were missed.
+
+Around the campaigns, a weekly welcome and a weekly goodbye name the people who join and leave EISS and agreed to appear in its posts. A Belvedere post marked Ready in the editors' tracker reaches the site on the first Tuesday of the month, through a pull request that carries its French and German machine translations, and news items and Belvedere posts can be dated ahead to go out on the morning of their date.
+
+### A team ready for the year
+
+Volunteer applications go through their own form, and staff set a status on each row to get a draft offer, decline or deferral to check and send. My card at `/my-card` lets staff, management, board members and volunteers create or update their People card while signed in with their EISS account. Every leaver gets a thank-you email a week before their end date, which retires the GitHub offboarding issues, and volunteers get an anonymous exit form. The internal dashboard gains Belvedere, Volunteers, Social media and Annual reports tabs, and a "Can't sign in?" box for people locked out of their EISS account.
+
+### Index of changes
+
+The themed sections above are the story. The index below is the audit trail, same content, terser.
+
+#### Added
+
+- The #EISS10 anniversary campaign (13 January to 28 December 2027) and the ESSC 2027 campaign (6 January to 9 June 2027) post on LinkedIn and Bluesky from the site repository, one EISS post a day, never on a Thursday or on the first Tuesday of a month. On the 15th of each month a pull request brings the next month's posts and cards, and merging it approves the month. A check blocks the merge while a post has a problem, and the NetSec LinkedIn page reshares the ESSC 2027 posts ([#2364](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2364), [#2374](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2374), [#2390](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2390)).
+- The internal dashboard has a Social media tab after Belvedere, for staff, management and volunteers. It counts the 2027 posts planned, approved, published and missed, shows the next post and a to-do list, and lays out the publication calendar by month with each post's status and its card, Drive folder and captions. An orange dot marks a missed post or a month still waiting for approval within seven days of its first post ([#2392](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2392)). The French and German wording is a machine translation.
+- A Belvedere post marked Ready in the editors' tracker is published on the first Tuesday of the month. From the Wednesday before, a pull request brings the post from its Google Doc with French and German machine translations, its news item and its image, and nothing goes out until it is merged. The authors get a booking email when the post is set to Ready, reminders before its due dates and a notice when it is published ([#2349](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2349), [#2340](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2340)).
 - The 2027 conference page replaces its Conference Chairs section with the international scientific board. Prof. Filip Ejdus and Dr Arthur Laudrain are its board chairs, and its other members are the eight closed-panel chairs from the call. The title "board chair" keeps them apart from panel chairs. The section says the board sets the conference themes and reviews the submissions, and each member is listed with the panel they chair. The section bar link reads Scientific board. The 20 February key date gives the decisions to the international scientific board, in place of the organising committee and the chairs. The French and German wording is a machine translation.
 - A Belvedere post by Irina Sofronie, "Europe's Starlink problem: what Ukraine shows us about New Space", in English, French and German. The French and German versions are machine translations.
 - A Belvedere post ends with its author's People card from /board, under an "About the author" heading, when the byline matches a name there. The French and German headings are machine translations.
@@ -129,7 +162,7 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 - The staff sign-in menu in the header (the padlock) leads to the internal dashboard's tabs: My apps, Guides, Platform status with a dot for its current level, NetSec reports, then Reset my password and the dashboard itself. Its note links to the dashboard's "Can't sign in?" box. It listed Chat, Mail, Groups, Drive and Calendar, which stay as tiles on the dashboard. The French and German wording is a machine translation.
 - The internal dashboard helps people who cannot sign in to their EISS account. A "Can't sign in?" disclosure under the hero says where to find a forgotten EISS address (the welcome email), how to reset a password through Google's "Forgot password?" link, and to write to admin@eiss-europa.com when the account has no recovery details. A "Reset my password" tile under Your apps opens Google's account recovery page. The joining steps gain one: add a personal address as the account's recovery email. The French and German wording is a machine translation.
 
-### Changed
+#### Changed
 
 - The public roadmap (EN, FR, DE) follows the replanned milestones: v2.30.0 on 10 December 2026, the 2027 programme in v2.31.0 on 20 February 2027, the corpus as open data in v2.32.0 on 2 April 2027 and the archive rollover in v2.33.0 on 30 June 2027. A Q1 2027 quarter joins the timeline. The French and German card text for v2.30.0 to v2.32.0 is a machine translation.
 - The site header and footer show the EISS 10th-anniversary logo (the EISS lockup with "10 years, 2017–2027") in place of the EISS logo. Phones narrower than 430 px, and desktop windows between 881 and 1039 px wide, keep the EISS logo in the header, where the anniversary logo does not fit beside the menu. One setting, `anniversaryLogo` in `src/_data/site.js`, switches the header, the footer and the Initiative page back to the EISS logo after ESSC 2027.
@@ -189,7 +222,7 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 - The release card on the internal dashboard opens folded, with the release title and a link to the release notes. "Show summary" unfolds its note.
 - The coming dates open the Updates tab on the internal dashboard, above the recent activity and the conference timeline. They were at the foot of the tab.
 
-### Fixed
+#### Fixed
 
 - Internal dashboard: the volunteer's leaving step says the account stays open for 14 days after the end date before it is suspended (EN, FR, DE).
 - Volunteers no longer show functional responsibility tags, such as Conference Coordinator, on /board. The tags are for staff, board members and management.
