@@ -4,8 +4,9 @@ A planning document to help the maintainer think through what's worth
 doing next, in what order, and at what effort. Organised by **release
 version** (SemVer), the same axis as the GitHub milestones and the
 public [`/roadmap.html`](https://eiss-europa.com/roadmap.html).
-**Last update: 8 November 2026 (v2.29.0 cut early, the call for
-papers moved to v2.30.0).**
+**Last update: 8 December 2026 (the timeline follows the replanned
+milestones: v2.30.0 on 10 December 2026, then v2.31.0 to v2.33.0 in
+2027).**
 
 <!-- AUTOSTAMP:BEGIN -->
 > _Auto-tracked: **109 entries** in [`[Unreleased]`](../CHANGELOG.md#unreleased) since **v2.29.0** (22 Added, 56 Changed, 31 Fixed). Last refresh by `scripts/sync-roadmap.py`: 8 Dec 2026. Prose in the timeline below may lag; the maintainer resynthesises on release-time §5 sweep._
@@ -56,8 +57,10 @@ other way round, so this is where a new release first appears.
 | v2.27.0 | 19 Aug 2026 | **Shipped** | The Anthology Atlas and the recovered back catalogue |
 | v2.28.0 | 29 Aug 2026 | **Shipped** | A usable Atlas, and a citable theme vocabulary |
 | v2.29.0 | 8 Nov 2026 | **Shipped** | Introducing Belvedere, the EISS blog |
-| v2.30.0 | 30 Apr 2027 | Planned | The 2027 programme, and the corpus as open data |
-| v2.31.0 | 25 Jun 2027 | Planned | ESSC 2027, and the archive rollover after it |
+| v2.30.0 | 10 Dec 2026 | Planned | A Research page, and the anniversary year prepared |
+| v2.31.0 | 20 Feb 2027 | Planned | The 2027 programme |
+| v2.32.0 | 2 Apr 2027 | Planned | The corpus as open data |
+| v2.33.0 | 30 Jun 2027 | Planned | The edition joins the archive |
 
 (`v2.24.1` was planned as a pre-ESSC patch but the work grew into a feature-rich minor, so it shipped as the **v2.25.0** *Ready for Stockholm* release instead; the `v2.24.1` milestone is closed as superseded.)
 
@@ -78,8 +81,9 @@ issues, and they are the organising group's, not ours.
 | Release | Due | Conference work in it |
 | --- | --- | --- |
 | v2.29.0 | 8 Nov 2026 (cut early) | *Save the date*, due 30 September: the edition settled and entered in `conferences.js` (#1522, done) · *Call for papers*, due 10 November: the parked 2027 page activated (#1524, done), the edition share cards generated (#1525, done) |
-| v2.30.0 | 30 Apr 2027 | *Call for papers*, due 10 November: the call published and announced (#1526, moved from v2.29.0) · *Selection and notifications*: the prize jury confirmed and the terms published (#1527), proposals due on Indico on 26 January 2027, decisions on open panels and on papers for closed panels on 20 February · *Programme and logistics*: the final programme to participants on 27 February, and the programme page once the accepted papers are known (#1528) |
-| v2.31.0 | 25 Jun 2027 | *The conference itself*: papers to panel chairs by 27 May for the Best Paper Prize and by 3 June otherwise, then the archive rollover and the abstract pull afterwards (#1529), cut two weeks after the conference so the pull has the final Indico data |
+| v2.30.0 | 10 Dec 2026 | *Call for papers*, due 10 November: the call published and announced (#1526, done), the call banner turned off by 15 December (#2161, in v2.31.0) |
+| v2.31.0 | 20 Feb 2027 | *Selection and notifications*: the prize jury confirmed and the terms published (#1527), proposals due on Indico on 26 January 2027, decisions on open panels and on papers for closed panels on 20 February · *Programme and logistics*: the Indico sync and grid switched to the 2027 event (#2091), the final programme to participants on 27 February, and the programme page once the accepted papers are known (#1528) |
+| v2.33.0 | 30 Jun 2027 | *The conference itself*: papers to panel chairs by 27 May for the Best Paper Prize and by 3 June otherwise, then the archive rollover and the abstract pull afterwards (#1529), cut two weeks after the conference so the pull has the final Indico data |
 
 The phase names are the joint group's vocabulary and the NetSec
 roadmap uses the same five, so a deadline can be named across the two
@@ -350,15 +354,33 @@ and the earlier resynchronisation of this document
 ([#1619](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/1619))
 are closed.
 
-### v2.30.0 — The 2027 programme, and the corpus as open data · target 30 April 2027
+### v2.30.0 — A Research page, and the anniversary year prepared · target 10 December 2026
 
-Two strands. The conference strand is *selection and notifications* and
-*programme and logistics* (see the *ESSC 2027 preparation* table
-above): the prize jury and terms
+What is in `[Unreleased]`: the Research page and Research menu group,
+the 10th-anniversary logo in the header and footer, scheduled
+Belvedere posts and news items, the #EISS10 and #ESSC27 social
+campaigns, the volunteer application form and lifecycle, My card,
+shorter Anthology and Atlas views, and the dashboard's Belvedere,
+Volunteers, Social media and Annual reports tabs. Open in the
+milestone: Workspace account moves (#1883, #1986, #1988, #1993), a
+DevOps handbook entry (#2214) and the French abstract drafts (#1265).
+
+### v2.31.0 — The 2027 programme · target 20 February 2027
+
+The conference strand (see the *ESSC 2027 preparation* table above):
+the prize jury and terms
 ([#1527](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/1527)),
+the Indico sync switched to 2027
+([#2091](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2091)),
 then the programme page once the accepted papers are known
 ([#1528](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/1528)).
-The corpus strand is the eight issues moved from v2.29.0.
+The milestone also holds the #EISS10 anniversary tracker (#1871, #1852)
+and team tooling (#1863, #1864, #2125, #2196, #2358).
+
+### v2.32.0 — The corpus as open data · target 2 April 2027
+
+The corpus strand: the issues moved from v2.29.0 to v2.30.0, then to
+this release when the milestones were replanned.
 
 - **Persistent identifiers and long-term archiving** — the Zenodo DOI
   shipped in v2.27.0
@@ -405,9 +427,14 @@ The corpus strand is the eight issues moved from v2.29.0.
   ([#1251](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/1251), M).
 
 The French strand depends on a reviewer's time, which is the main risk
-to the date. If it slips, the programme phases still land on their own
-deadlines, so they are the part of this release that cannot wait for
-the rest.
+to the date. The programme phases no longer share this release, so a
+slip here does not hold them back.
+
+### v2.33.0 — The edition joins the archive · target 30 June 2027
+
+The archive rollover and the abstract pull after the conference
+([#1529](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/1529)),
+cut after the conference so the pull has the final Indico data.
 
 Candidates without committed scope yet, pulled in if a release has
 room: a conference countdown widget, View Transitions API page
