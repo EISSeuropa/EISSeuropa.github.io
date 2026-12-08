@@ -34,7 +34,7 @@ const roadmap = {
   issuesUrl: `${REPO}/issues/new/choose`,
   milestonesUrl: `${REPO}/milestones`,
   releasesUrl: `${REPO}/releases`,
-  updated: { en: "25 October 2026", fr: "25 octobre 2026", de: "25. Oktober 2026" },
+  updated: { en: "8 December 2026", fr: "8 décembre 2026", de: "8. Dezember 2026" },
 
   quarters: [
     {
@@ -236,6 +236,48 @@ const roadmap = {
             de: "Belvedere, der EISS-Blog, in drei Sprachen, eine Startseite, die mit der nächsten Konferenz beginnt und den Film, einen Beitrag des Tages und die Gastgeberstädte zeigt, eine Erklärung zur Barrierefreiheit, die volle Konformität mit dem französischen RGAA erklärt, und die Seite der ESSC 2027 in Belgrad. Das interne Dashboard bietet Team, Vorstand und Ehrenamtlichen ihre Apps, Anleitungen, Termine und den Stand der Websites, in drei Sprachen.",
           },
         },
+        {
+          status: "planned",
+          version: "v2.30.0",
+          milestone: "v2.30.0",
+          when: { en: "10 December 2026 · v2.30.0", fr: "10 décembre 2026 · v2.30.0", de: "10. Dezember 2026 · v2.30.0" },
+          title: {
+            en: "A Research page, and the anniversary year prepared",
+            fr: "Une page Recherche, et l’année anniversaire en préparation",
+            de: "Eine Forschungsseite und die Vorbereitung des Jubiläumsjahres",
+          },
+          desc: {
+            en: "A Research page and a Research menu group show partners and funders how a paper travels from the ESSC call to the Anthology and the prize. The header and footer carry the 10th-anniversary logo, and posts for the #EISS10 and #ESSC27 campaigns go out on LinkedIn and Bluesky on a schedule. Belvedere posts and news items can be dated ahead and appear on the morning they are due. Volunteer applications have their own form, and staff, board members and volunteers update their People card from My card. The Anthology views and the Atlas are shorter, and the internal dashboard gains Belvedere, Volunteers, Social media and Annual reports tabs.",
+            fr: "Une page Recherche et un groupe Recherche dans le menu montrent aux partenaires et aux financeurs le parcours d’une communication, de l’appel de l’ESSC à l’Anthologie et au prix. L’en-tête et le pied de page portent le logo des dix ans, et les publications des campagnes #EISS10 et #ESSC27 paraissent sur LinkedIn et Bluesky selon un calendrier. Les billets de Belvédère et les actualités peuvent être datés à l’avance et paraissent le matin prévu. Les candidatures de bénévoles ont leur propre formulaire, et l’équipe, les membres du conseil et les bénévoles mettent à jour leur fiche de la page Équipe depuis Ma fiche. Les vues de l’Anthologie et l’Atlas sont plus courtes, et le tableau de bord interne reçoit les onglets Belvédère, Bénévoles, Réseaux sociaux et Rapports annuels.",
+            de: "Eine Forschungsseite und eine Menügruppe Forschung zeigen Partnern und Geldgebern den Weg eines Beitrags vom ESSC-Call bis zur Anthologie und zum Preis. Kopf- und Fußzeile tragen das Logo zum zehnjährigen Bestehen, und die Beiträge der Kampagnen #EISS10 und #ESSC27 erscheinen nach Zeitplan auf LinkedIn und Bluesky. Belvedere-Beiträge und Neuigkeiten lassen sich vordatieren und erscheinen am Morgen ihres Datums. Bewerbungen für das Ehrenamt haben ein eigenes Formular, und Team, Vorstand und Ehrenamtliche aktualisieren ihre Karte auf der Team-Seite über Meine Karte. Die Ansichten der Anthologie und der Atlas sind kürzer, und das interne Dashboard erhält die Reiter Belvedere, Ehrenamt, Soziale Medien und Jahresberichte.",
+          },
+        },
+      ],
+    },
+    {
+      label: { en: "Q1 2027", fr: "T1 2027", de: "Q1 2027" },
+      sub: {
+        en: "January · February · March",
+        fr: "janvier · février · mars",
+        de: "Januar · Februar · März",
+      },
+      entries: [
+        {
+          status: "planned",
+          version: "v2.31.0",
+          milestone: "v2.31.0",
+          when: { en: "20 February 2027 · v2.31.0", fr: "20 février 2027 · v2.31.0", de: "20. Februar 2027 · v2.31.0" },
+          title: {
+            en: "The 2027 programme",
+            fr: "Le programme 2027",
+            de: "Das Programm 2027",
+          },
+          desc: {
+            en: "Accepted papers become the programme page for ESSC 2027, synced live from Indico, with the keynote announced alongside it and the practical information written around what is arranged. The page agrees with the live programme NetSec renders from the same source. The prize jury and the terms for the edition are published in the same release.",
+            fr: "Les communications retenues deviennent la page du programme de l’ESSC 2027, synchronisée en direct depuis Indico, avec la conférence inaugurale annoncée en même temps et les informations pratiques rédigées à partir de ce qui est organisé. La page concorde avec le programme en direct que NetSec affiche depuis la même source. Le jury du prix et le règlement de l’édition sont publiés dans la même version.",
+            de: "Aus den angenommenen Beiträgen entsteht die Programmseite der ESSC 2027, live aus Indico synchronisiert, mit der zugleich bekanntgegebenen Keynote und praktischen Hinweisen nach dem, was organisiert ist. Die Seite stimmt mit dem Live-Programm überein, das NetSec aus derselben Quelle rendert. Die Preisjury und die Bedingungen der Ausgabe erscheinen in derselben Version.",
+          },
+        },
       ],
     },
     {
@@ -248,18 +290,18 @@ const roadmap = {
       entries: [
         {
           status: "planned",
-          version: "v2.30.0",
-          milestone: "v2.30.0",
-          when: { en: "30 April 2027 · v2.30.0", fr: "30 avril 2027 · v2.30.0", de: "30. April 2027 · v2.30.0" },
+          version: "v2.32.0",
+          milestone: "v2.32.0",
+          when: { en: "2 April 2027 · v2.32.0", fr: "2 avril 2027 · v2.32.0", de: "2. April 2027 · v2.32.0" },
           title: {
-            en: "The 2027 programme, and the corpus as open data",
-            fr: "Le programme 2027, et le corpus en données ouvertes",
-            de: "Das Programm 2027 und das Korpus als offene Daten",
+            en: "The corpus as open data",
+            fr: "Le corpus en données ouvertes",
+            de: "Das Korpus als offene Daten",
           },
           desc: {
-            en: "The 2027 call for papers is published and announced, with the prize jury and the terms for the edition. Accepted papers become the programme for the next edition, with the keynote announced alongside it and the practical information written around what is actually arranged. The page agrees with the live programme NetSec renders from the same source. The corpus work lands in the same release: the French Anthology leaves beta on a declared scope (the interface, the seventeen theme labels and the abstracts of papers with at least one French-affiliated author), the corpus gains an analytical export with author affiliations matched to the standard registry of research organisations, the theme vocabulary is published as a citable vocabulary, the corpus is deposited in a HAL collection and listed in Recherche Data Gouv, the source code is archived in Software Heritage, and an annual French-language note on the corpus rounds it out.",
-            fr: "L’appel à communications pour 2027 est publié et annoncé, avec le jury du prix et le règlement de l’édition. Les communications retenues deviennent le programme de la prochaine édition, la conférence inaugurale est annoncée en même temps et les informations pratiques sont rédigées à partir de ce qui est effectivement organisé. La page concorde avec le programme en direct que NetSec affiche depuis la même source. Le travail sur le corpus arrive dans la même version : l’Anthologie en français sort de sa version bêta sur un périmètre déclaré (l’interface, les dix-sept intitulés de thèmes et les résumés des communications comptant au moins un auteur affilié en France), le corpus reçoit un export analytique avec les affiliations rapprochées du registre standard des organismes de recherche, le vocabulaire des thèmes est publié sous une forme citable, le corpus est déposé dans une collection HAL et référencé dans Recherche Data Gouv, le code source est archivé dans Software Heritage, et une note annuelle en français sur le corpus complète l’ensemble.",
-            de: "Der Call for Papers 2027 wird veröffentlicht und angekündigt, mit der Preisjury und den Bedingungen der Ausgabe. Aus den angenommenen Beiträgen entsteht das Programm der nächsten Ausgabe, die Keynote wird zugleich bekanntgegeben und die praktischen Hinweise richten sich nach dem, was tatsächlich organisiert ist. Die Seite stimmt mit dem Live-Programm überein, das NetSec aus derselben Quelle rendert. Die Arbeit am Korpus kommt in derselben Version: Die französische Anthologie verlässt den Beta-Status für einen erklärten Umfang (die Oberfläche, die siebzehn Themenbezeichnungen und die Abstracts aller Beiträge mit mindestens einer französischen Zugehörigkeit), das Korpus erhält einen analytischen Export, dessen Zugehörigkeiten dem Standardregister der Forschungseinrichtungen zugeordnet sind, das Themenvokabular erscheint in zitierfähiger Form, das Korpus wird in einer HAL-Sammlung hinterlegt und in Recherche Data Gouv verzeichnet, der Quellcode wird bei Software Heritage archiviert, und eine jährliche französische Notiz zum Korpus rundet das Ganze ab.",
+            en: "The French Anthology leaves beta on a declared scope (the interface, the seventeen theme labels and the abstracts of papers with at least one French-affiliated author). The corpus gains an analytical export with author affiliations matched to the standard registry of research organisations. The theme vocabulary is deposited with its own citable identifier, the corpus is deposited in a HAL collection and listed in Recherche Data Gouv, and an annual French-language note on the corpus rounds it out.",
+            fr: "L’Anthologie en français sort de sa version bêta sur un périmètre déclaré (l’interface, les dix-sept intitulés de thèmes et les résumés des communications comptant au moins un auteur affilié en France). Le corpus reçoit un export analytique avec les affiliations rapprochées du registre standard des organismes de recherche. Le vocabulaire des thèmes est déposé avec son propre identifiant citable, le corpus est déposé dans une collection HAL et référencé dans Recherche Data Gouv, et une note annuelle en français sur le corpus complète l’ensemble.",
+            de: "Die französische Anthologie verlässt den Beta-Status für einen erklärten Umfang (die Oberfläche, die siebzehn Themenbezeichnungen und die Abstracts aller Beiträge mit mindestens einer französischen Zugehörigkeit). Das Korpus erhält einen analytischen Export, dessen Zugehörigkeiten dem Standardregister der Forschungseinrichtungen zugeordnet sind. Das Themenvokabular wird mit eigener zitierfähiger Kennung hinterlegt, das Korpus wird in einer HAL-Sammlung hinterlegt und in Recherche Data Gouv verzeichnet, und eine jährliche französische Notiz zum Korpus rundet das Ganze ab.",
           },
         },
         {
@@ -279,9 +321,9 @@ const roadmap = {
         },
         {
           status: "planned",
-          version: "v2.31.0",
-          milestone: "v2.31.0",
-          when: { en: "25 June 2027 · v2.31.0", fr: "25 juin 2027 · v2.31.0", de: "25. Juni 2027 · v2.31.0" },
+          version: "v2.33.0",
+          milestone: "v2.33.0",
+          when: { en: "30 June 2027 · v2.33.0", fr: "30 juin 2027 · v2.33.0", de: "30. Juni 2027 · v2.33.0" },
           title: {
             en: "The edition joins the archive",
             fr: "L’édition rejoint les archives",

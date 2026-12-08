@@ -131,6 +131,7 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ### Changed
 
+- The public roadmap (EN, FR, DE) follows the replanned milestones: v2.30.0 on 10 December 2026, the 2027 programme in v2.31.0 on 20 February 2027, the corpus as open data in v2.32.0 on 2 April 2027 and the archive rollover in v2.33.0 on 30 June 2027. A Q1 2027 quarter joins the timeline. The French and German card text for v2.30.0 to v2.32.0 is a machine translation.
 - The site header and footer show the EISS 10th-anniversary logo (the EISS lockup with "10 years, 2017–2027") in place of the EISS logo. Phones narrower than 430 px, and desktop windows between 881 and 1039 px wide, keep the EISS logo in the header, where the anniversary logo does not fit beside the menu. One setting, `anniversaryLogo` in `src/_data/site.js`, switches the header, the footer and the Initiative page back to the EISS logo after ESSC 2027.
 - The volunteering page gives the internship coordinator's address, arthur.laudrain@eiss-europa.com, for applicants' questions, in place of internship@, which is the volunteers' shared inbox. The address is the same in English, French and German.
 - A Belvedere post or a news item can be scheduled. One dated after the day it is merged stays off the site, the feeds and LinkedIn and Bluesky until that date, then goes out that morning (#2349). eiss-europa.com/blog/index.json lists the published posts.
