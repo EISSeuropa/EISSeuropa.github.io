@@ -242,9 +242,9 @@ const roadmap = {
           milestone: "v2.30.0",
           when: { en: "10 December 2026 · v2.30.0", fr: "10 décembre 2026 · v2.30.0", de: "10. Dezember 2026 · v2.30.0" },
           title: {
-            en: "A Research page, and the anniversary year prepared",
-            fr: "Une page Recherche, et l’année anniversaire en préparation",
-            de: "Eine Forschungsseite und die Vorbereitung des Jubiläumsjahres",
+            en: "Preparing for the 10-year anniversary of EISS",
+            fr: "Préparer les dix ans de l’EISS",
+            de: "Vorbereitung auf das zehnjährige Bestehen der EISS",
           },
           desc: {
             en: "A Research page and a Research menu group show partners and funders how a paper travels from the ESSC call to the Anthology and the prize. The header and footer carry the 10th-anniversary logo, and posts for the #EISS10 and #ESSC27 campaigns go out on LinkedIn and Bluesky on a schedule. Belvedere posts and news items can be dated ahead and appear on the morning they are due. Volunteer applications have their own form, and staff, board members and volunteers update their People card from My card. The Anthology views and the Atlas are shorter, and the internal dashboard gains Belvedere, Volunteers, Social media and Annual reports tabs.",

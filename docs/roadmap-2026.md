@@ -57,7 +57,7 @@ other way round, so this is where a new release first appears.
 | v2.27.0 | 19 Aug 2026 | **Shipped** | The Anthology Atlas and the recovered back catalogue |
 | v2.28.0 | 29 Aug 2026 | **Shipped** | A usable Atlas, and a citable theme vocabulary |
 | v2.29.0 | 8 Nov 2026 | **Shipped** | Introducing Belvedere, the EISS blog |
-| v2.30.0 | 10 Dec 2026 | Planned | A Research page, and the anniversary year prepared |
+| v2.30.0 | 10 Dec 2026 | Planned | Preparing for the 10-year anniversary of EISS |
 | v2.31.0 | 20 Feb 2027 | Planned | The 2027 programme |
 | v2.32.0 | 2 Apr 2027 | Planned | The corpus as open data |
 | v2.33.0 | 30 Jun 2027 | Planned | The edition joins the archive |
@@ -354,7 +354,7 @@ and the earlier resynchronisation of this document
 ([#1619](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/1619))
 are closed.
 
-### v2.30.0 — A Research page, and the anniversary year prepared · target 10 December 2026
+### v2.30.0 — Preparing for the 10-year anniversary of EISS · target 10 December 2026
 
 What is in `[Unreleased]`: the Research page and Research menu group,
 the 10th-anniversary logo in the header and footer, scheduled
