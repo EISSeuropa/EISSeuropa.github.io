@@ -111,6 +111,7 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ### Fixed
 
+- **The internal dashboard no longer links to the withdrawn "How the team works" guide.** The Guides tab shows seven tiles, and the joining step "Read the guide for your role" keeps the Volunteer handbook, the Staff handbook and, for management, Writing as management@.
 - **NetSec leadership count on the Research page.** The line under the NetSec card showed `{shown}` and `{total}` in place of the numbers. It now reads "11 of the 12 people in NetSec's leadership" in all three languages, from the same data as the Initiative page.
 - **Alt text of a 2025 gallery photo.** The photo of a participant at a research poster on `/2025` was described as a panellist speaking.
 

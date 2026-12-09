@@ -30,6 +30,7 @@ Newest first. Rows for 2.20.0 and later were added as each PR was opened.
 
 | Version | Date | PR | Change |
 |---|---|---|---|
+| 3.16.2 | 2026-12-09 | | The "How the team works" guide tile and its link in the "Read the guide for your role" step go: the Doc is in the Drive bin. Who owns what is in the Staff handbook and the Volunteer handbook, which keep their tiles |
 | 3.16.1 | 2026-12-08 | | The "Writing to board@" link leaves the board members' "Read the guide for your role" step, as the guide is withdrawn. The step's "Write to the board" text already says how board@ works |
 | 3.16.0 | 2026-12-07 | | A Social media tab after Belvedere, for staff, management and volunteers (#2392). Four counts (posts planned, approved, published and missed in 2027) and the next post, a to-do list (the month's Social queue pull request to merge, a missed post, a queue opening, each campaign's open items), the publication calendar by month with each post's status and links to its card on GitHub, its Drive folder and its captions doc, then the Drive folders and campaign tools. An orange dot while a post is missed or a month waits for approval within seven days of its first post. Built from `src/data/social-plan.json`, `data/campaign-posts.json`, `data/social-posted.json` and `news.json` by `src/_data/socialCalendar.js`. The French and German wording is a machine translation |
 | 3.15.0 | 2026-11-30 | | A NetSec ECS inbox tile, for every role, opens the ecs.netsec@ collaborative inbox in Groups |
