@@ -77,13 +77,13 @@ def posts(data: dict) -> list[dict]:
     out.append(dict(
         date=LAUNCH, kind="launch", slug="eiss-at-ten", title="EISS turns ten",
         card=dict(eyebrow="Since 13 January 2017", headline="Ten years of security studies in Europe",
-                  lines=[f"{facts['conferences']['held']} conferences in {cities} cities, the tenth in Belgrade in June",
+                  lines=[f"{facts['conferences']['held']} conferences in {cities} cities, the 10th in Belgrade in June",
                          f"{a['papers']} papers by {a['authors']} authors in the Anthology"]),
         caption=(f"Ten years ago today, the first EISS conference opened at University Panthéon-Assas in Paris. "
                  f"Since then: {facts['conferences']['held']} conferences across Europe, {a['papers']} papers by {a['authors']} authors in the Anthology, "
-                 f"and a COST Action, NetSec, that EISS co-founded. The tenth conference meets in Belgrade on 10–11 June 2027. "
+                 f"and a COST Action, NetSec, that EISS co-founded. The 10th conference meets in Belgrade on 10–11 June 2027. "
                  f"Thank you to everyone who made the first ten years. {TAG}\n{SITE}/"),
-        bluesky=f"Ten years ago today, the first EISS conference opened in Paris. {facts['conferences']['held']} conferences and {a['papers']} papers later, the tenth meets in Belgrade in June. {TAG} {SITE}/",
+        bluesky=f"Ten years ago today, the first EISS conference opened in Paris. {facts['conferences']['held']} conferences and {a['papers']} papers later, the 10th meets in Belgrade in June. {TAG} {SITE}/",
     ))
 
     for month, year in THROWBACKS.items():

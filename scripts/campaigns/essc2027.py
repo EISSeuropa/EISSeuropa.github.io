@@ -1,4 +1,4 @@
-"""ESSC 2027: the posts before the tenth European Security Studies Conference (#2374).
+"""ESSC 2027: the posts before the 10th European Security Studies Conference (#2374).
 
 Decided on 3 December 2026. The campaign runs from the week before the call
 closes to 9 June 2027, the day before the conference. Posts during the
@@ -49,6 +49,9 @@ PAGE = f"{SITE}/2027.html"
 # chairs) are not.
 PUBLIC_DEADLINE = re.compile(r"proposals due|registration", re.I)
 ORGANISERS = "Organised by @NetSec, EISS and the University of Belgrade's Faculty of Political Science."
+# The submission deadline's time on Indico (event 25, Europe/Belgrade time zone):
+# 23:59 on the closing day. Belgrade is on CET in January.
+DEADLINE_TIME = "23:59 CET"
 # Campaigns whose post days this one keeps clear of (one post a day).
 OTHER_CAMPAIGNS = ("eiss10",)
 
@@ -130,33 +133,50 @@ def posts(data: dict) -> list[dict]:
         taken.add(post["date"])
         out.append(post)
 
+    submit = cfp.get("submitUrl") or ""
     for k in data["keyDates"]:
         if not PUBLIC_DEADLINE.search(k.get("label", "")):
             continue
         day = dt.date.fromisoformat(k["date"])
         label = k["label"].rstrip(".")
-        for when, slug, eyebrow, lead in (
-            (previous_weekday(day - dt.timedelta(days=7)), "one-week", "One week left", "One week left."),
-            (day, "today", "Last day", "Last day."),
+        proposals = day == closes
+        due = f"{long_date(day)}, {DEADLINE_TIME}" if proposals else long_date(day)
+        for when, slug, eyebrow in (
+            (previous_weekday(day - dt.timedelta(days=7)), "one-week", "One week left"),
+            (day, "today", "Last day"),
         ):
             if when.weekday() >= 5:
                 continue
+            if proposals:
+                lead = ("One week left to submit panel, poster and paper proposals for ESSC 2027. "
+                        f"They are due on Indico by {due}." if slug == "one-week" else
+                        "Today is the last day to submit panel, poster and paper proposals for ESSC 2027. "
+                        f"They are due on Indico by {DEADLINE_TIME} today.")
+                short = ("One week left to submit ESSC 2027 proposals on Indico: "
+                         f"due {due}." if slug == "one-week" else
+                         f"Last day to submit ESSC 2027 proposals on Indico: due by {DEADLINE_TIME} today.")
+                cta = f"Submit your proposal: {submit}\nMore information: {PAGE}"
+            else:
+                lead = (f"One week left. {label} by {due}." if slug == "one-week" else
+                        f"Today is the last day. {label} by {due}.")
+                short = f"{lead} ESSC 2027."
+                cta = f"More information: {PAGE}"
             place(dict(
                 date=when, kind="countdown", slug=f"{slug}-{k['date']}", title=f"ESSC 2027: {eyebrow.lower()}, {label}",
-                card=dict(eyebrow=f"ESSC 2027 · {eyebrow}", headline=label, lines=[long_date(day), f"Belgrade, {dates}"]),
-                caption=(f"{lead} {label} by {long_date(day)}, for the tenth European Security Studies Conference "
-                         f"in Belgrade on {dates}. {ORGANISERS} {TAG}\n{PAGE}"),
-                bluesky=f"{lead} ESSC 2027: {label} by {long_date(day)}. {TAG} {PAGE}",
+                card=dict(eyebrow=f"ESSC 2027 · {eyebrow}", headline=label, lines=[due, f"Belgrade, {dates}"]),
+                caption=(f"{lead} The 10th European Security Studies Conference meets in Belgrade on {dates}. "
+                         f"{ORGANISERS}\n\n{cta}\n{TAG}"),
+                bluesky=f"{short} {TAG} {PAGE}",
             ), exact=slug == "today")
 
     week_before = previous_weekday(opens - dt.timedelta(days=7))
     place(dict(
         date=week_before, kind="countdown", slug="one-week-to-belgrade", title="ESSC 2027: one week to Belgrade",
-        card=dict(eyebrow="ESSC 2027 · One week to go", headline="The tenth conference opens in Belgrade",
+        card=dict(eyebrow="ESSC 2027 · One week to go", headline="The 10th conference opens in Belgrade",
                   lines=[dates, _en(conf["venue"])]),
-        caption=(f"One week to Belgrade. The tenth European Security Studies Conference opens on {long_date(opens)} "
-                 f"at the {_en(conf['venue'])}. {ORGANISERS} {TAG}\n{PAGE}"),
-        bluesky=f"One week to Belgrade: the tenth European Security Studies Conference opens on {long_date(opens)}. {TAG} {PAGE}",
+        caption=(f"One week to Belgrade. The 10th European Security Studies Conference opens on {long_date(opens)} "
+                 f"at the {_en(conf['venue'])}. {ORGANISERS}\n\nMore information: {PAGE}\n{TAG}"),
+        bluesky=f"One week to Belgrade: the 10th European Security Studies Conference opens on {long_date(opens)}. {TAG} {PAGE}",
     ))
 
     school = data.get("school")
@@ -170,7 +190,7 @@ def posts(data: dict) -> list[dict]:
             card=dict(eyebrow="ESSC 2027 · NetSec Training School", headline="The Training School opens tomorrow",
                       lines=[when, host]),
             caption=(f"The NetSec Training School opens tomorrow in Belgrade, {when}, at the {host}.{cohort} "
-                     f"Its participants also take part in the tenth European Security Studies Conference on "
+                     f"Its participants also take part in the 10th European Security Studies Conference on "
                      f"{dates}. {ORGANISERS} {TAG}\n"
                      "https://netsec-cost.eu/summer-school.html"),
             bluesky=(f"The NetSec Training School opens tomorrow in Belgrade, {when}, with ESSC 2027 on {dates} as part of it. "
@@ -179,17 +199,20 @@ def posts(data: dict) -> list[dict]:
 
     themes = cfp.get("themes") or []
     for i, (day, t) in enumerate(zip(_weekdays_before(closes, len(themes), taken), themes), start=1):
-        title, chair = _en(t["title"]), t.get("chair", "")
+        title, chair, summary = _en(t["title"]), t.get("chair", ""), _en(t.get("summary"))
+        chaired = f", chaired by {chair}" if chair else ""
         place(dict(
             date=day, kind="panel", slug=f"closed-{i}", title=f"ESSC 2027 call, closed panel {i}: {title}",
             card=dict(eyebrow=f"ESSC 2027 call · Closed panel {i} of {len(themes)}", headline=title,
-                      lines=[f"Chair: {chair}" if chair else "", f"Proposals due {long_date(closes)}"]),
-            caption=(f"ESSC 2027 call, closed panel {i} of {len(themes)}: “{title}”"
-                     + (f", chaired by {chair}" if chair else "") + ". "
-                     f"Proposals are due on Indico by {long_date(closes)}. The tenth European Security Studies "
-                     f"Conference meets in Belgrade on {dates}. {ORGANISERS} {TAG}\n{PAGE}"),
-            bluesky=(f"ESSC 2027 call, closed panel {i}/{len(themes)}: “{title}”"
-                     + (f", chaired by {chair}" if chair else "") + f". Proposals due {long_date(closes)}. {TAG} {PAGE}"),
+                      lines=[f"Chair: {chair}" if chair else "",
+                             f"Paper proposals for this panel due {long_date(closes)}, {DEADLINE_TIME}"]),
+            caption=(f"ESSC 2027 call, closed panel {i} of {len(themes)}: “{title}”{chaired}."
+                     + (f" {summary}" if summary else "") + "\n\n"
+                     f"Paper proposals for this panel are due on Indico by {long_date(closes)}, {DEADLINE_TIME}. "
+                     f"The 10th European Security Studies Conference meets in Belgrade on {dates}. {ORGANISERS}\n\n"
+                     f"Submit your paper proposal: {cfp.get('submitUrl') or PAGE}\nMore information: {PAGE}\n{TAG}"),
+            bluesky=(f"ESSC 2027 call, closed panel {i}/{len(themes)}: “{title}”{chaired}. "
+                     f"Paper proposals for this panel due {long_date(closes)}. {TAG} {PAGE}"),
         ), exact=True)
 
     first = min((p["date"] for p in out if p["kind"] == "panel"), default=closes)
