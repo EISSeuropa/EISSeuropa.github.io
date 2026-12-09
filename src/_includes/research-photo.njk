@@ -1,0 +1,10 @@
+{#- One captioned photo on /research. Set `rp` (an entry of researchPhotos)
+    and `rpSizes` before the include. -#}
+<figure class="research-photo">
+  <img src="{{ rp.base }}-960.jpg"
+       srcset="{{ rp.base }}-480.jpg 480w, {{ rp.base }}-960.jpg 960w, {{ rp.base }}.jpg {{ rp.width }}w"
+       sizes="{{ rpSizes }}"
+       width="{{ rp.width }}" height="{{ rp.height }}"
+       alt="{{ rp.alt[lang] or rp.alt.en }}" loading="lazy" decoding="async">
+  <figcaption>{{ rp.caption[lang] or rp.caption.en }}</figcaption>
+</figure>

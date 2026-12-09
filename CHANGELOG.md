@@ -106,7 +106,13 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ### Changed
 
+- **Conference photos on the Research page.** `/research` shows three ESSC photos at the top of the conference section (a full hall and a poster in Thessaloniki, a panel in Stockholm) and the ESSC 2026 keynote beside the NetSec card, in English, French and German. Each photo has a caption with the edition and venue.
 - **ESSC 2027 January posts reworded after review.** Each closed-panel post on LinkedIn adds one line on the panel from the call, says "paper proposals for this panel", gives the deadline as 26 January 2027, 23:59 CET, and ends with links to submit on Indico and to the call. The two countdown posts read as full sentences, and the ESSC and #EISS10 captions write "10th" for "tenth". The January cards and entries are rebuilt. Part of [#2374](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2374).
+
+### Fixed
+
+- **NetSec leadership count on the Research page.** The line under the NetSec card showed `{shown}` and `{total}` in place of the numbers. It now reads "11 of the 12 people in NetSec's leadership" in all three languages, from the same data as the Initiative page.
+- **Alt text of a 2025 gallery photo.** The photo of a participant at a research poster on `/2025` was described as a panellist speaking.
 
 ## [2.30.0] · 2026-12-08 — Preparing for the 10-year anniversary of EISS
 

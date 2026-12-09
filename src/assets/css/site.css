@@ -11483,3 +11483,90 @@ a.research-path-title {
   font-size: var(--fs-sm);
   color: var(--text-muted);
 }
+
+/* Conference photos on /research: a mosaic in the conference section (one
+   large photo, two stacked) and one photo beside the NetSec card text.
+   The caption sits on the photo, as in .about-hero-photo. */
+.research-photos {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  height: clamp(18rem, 32vw, 26rem);
+}
+
+.research-photos .research-photo:first-child {
+  grid-row: span 2;
+}
+
+.research-photo {
+  position: relative;
+  margin: 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-tinted);
+}
+
+.research-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.research-photo figcaption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: var(--space-5) var(--space-3) var(--space-2);
+  background: linear-gradient(to top, hsl(222 40% 8% / 0.8), transparent);
+  color: #fff;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.research-netsec {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.research-netsec-body {
+  min-width: 0;
+}
+
+.research-netsec .research-photo img {
+  aspect-ratio: 4 / 3;
+}
+
+@media (max-width: 48rem) {
+  .research-photos {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    height: auto;
+  }
+
+  .research-photos .research-photo:first-child {
+    grid-row: auto;
+  }
+
+  .research-photos .research-photo img {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (max-width: 60rem) {
+  .research-netsec {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .research-netsec .research-photo {
+    order: -1;
+  }
+
+  .research-netsec .research-photo img {
+    aspect-ratio: 16 / 9;
+  }
+}
