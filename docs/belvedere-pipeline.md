@@ -4,6 +4,10 @@ How a Belvedere post goes from Ready in the tracker to eiss-europa.com and Linke
 
 ## The steps
 
+![The Belvedere publishing workflow: the editor sets the row to Ready, Belvedere reminders books the day, the publishing pull request opens, the maintainer merges it, the post goes live, the LinkedIn post goes out and the row is set to Published, with the exceptions beside the steps they affect](images/belvedere-publishing.png)
+
+The diagram's source is `images/belvedere-publishing.svg`. To change it, edit the SVG and render the PNG at twice its size (1360 by 1330 pixels) with the Inter font installed. The DevOps handbook links to a copy of the PNG in Drive.
+
 1. The editor sets the post's row in the Belvedere tracker to Ready.
 2. The Belvedere reminders script (`belvedere-reminders/` in EISSeuropa/workspace-ops) books the publication day on its next daily run: the first Tuesday of a month at least 7 days ahead, one post a month. It writes the day in Due and "Approve the publishing pull request" in Next action, and emails the authors with the editor copied.
 3. From the Wednesday six days before that day, `belvedere-publish.yml` (weekdays, 06:17 UTC) opens the publishing pull request on `belvedere/<slug>`, assigned to `NEWS_APPROVERS`. It holds the post in English from the Google Doc, the French and German versions (machine translations), the news item dated the publication day (LinkedIn only), and the square post image.
