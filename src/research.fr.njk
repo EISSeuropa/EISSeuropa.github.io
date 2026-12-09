@@ -51,6 +51,13 @@ alternates:
     <h2 id="research-conference-title">De la communication à l'article publié</h2>
     <p class="muted" style="max-width: 46rem;">L'ESSC s'est réunie {{ conferences.editionCount }} fois depuis 2017, chaque année dans une ville européenne différente. Les éditions 2026 et 2027 sont organisées conjointement avec l'Action COST NetSec.</p>
 
+    <div class="research-photos">
+      {%- for rp in researchPhotos.conference %}
+      {%- set rpSizes = "(max-width: 48rem) 100vw, 46rem" if loop.first else "(max-width: 48rem) 100vw, 23rem" %}
+      {% include "research-photo.njk" %}
+      {%- endfor %}
+    </div>
+
     <ol class="research-path" role="list">
       <li class="research-path-step">
         <span class="research-path-num" aria-hidden="true">1</span>
@@ -118,47 +125,52 @@ alternates:
 <section class="section" id="netsec" aria-labelledby="research-netsec-title">
   <div class="container">
     <article class="card research-netsec">
-      <div class="featured-eyebrow">Notre réseau élargi</div>
-      <h2 id="research-netsec-title">Action COST NetSec</h2>
-      <p class="lead" style="max-width: 50rem;">NetSec est une Action COST de quatre ans (2025 à 2029) réunissant {{ netsec.partnerInstitutions }} institutions partenaires, dont EISS parmi les membres fondateurs. Elle est financée par COST et porte la recherche du réseau vers la formation et les politiques publiques.</p>
+      <div class="research-netsec-body">
+        <div class="featured-eyebrow">Notre réseau élargi</div>
+        <h2 id="research-netsec-title">Action COST NetSec</h2>
+        <p class="lead" style="max-width: 50rem;">NetSec est une Action COST de quatre ans (2025 à 2029) réunissant {{ netsec.partnerInstitutions }} institutions partenaires, dont EISS parmi les membres fondateurs. Elle est financée par COST et porte la recherche du réseau vers la formation et les politiques publiques.</p>
 
-      <dl class="stats-row stats-row--inset" aria-label="NetSec en bref">
-        <div class="stat">
-          <dt>{{ netsec.managementCommittee.members }}</dt>
-          <dd>membres du Comité de gestion</dd>
-        </div>
-        <div class="stat">
-          <dt>{{ netsec.managementCommittee.countries }}</dt>
-          <dd>pays <span class="muted">au Comité de gestion</span></dd>
-        </div>
-        <div class="stat">
-          <dt>{{ netsec.partnerInstitutions }}</dt>
-          <dd>institutions partenaires fondatrices</dd>
-        </div>
-      </dl>
+        <dl class="stats-row stats-row--inset" aria-label="NetSec en bref">
+          <div class="stat">
+            <dt>{{ netsec.managementCommittee.members }}</dt>
+            <dd>membres du Comité de gestion</dd>
+          </div>
+          <div class="stat">
+            <dt>{{ netsec.managementCommittee.countries }}</dt>
+            <dd>pays <span class="muted">au Comité de gestion</span></dd>
+          </div>
+          <div class="stat">
+            <dt>{{ netsec.partnerInstitutions }}</dt>
+            <dd>institutions partenaires fondatrices</dd>
+          </div>
+        </dl>
 
-      <ul class="research-netsec-list" role="list">
-        <li>
-          <a href="{{ '/2027.html' | localizedHref(lang) }}">ESSC 2026 et 2027</a>
-          <span>Organisées conjointement par NetSec et EISS, à l'Université de Stockholm et à l'Université de Belgrade.</span>
-        </li>
-        <li>
-          <a href="https://netsec-cost.eu/policy-workshop-2027.html" target="_blank" rel="noopener">Atelier de politique publique 2027<span class="sr-only"> (s'ouvre dans un nouvel onglet)</span></a>
-          <span lang="en">Security Beyond the State: Managing and Countering Transnational Threats and Vulnerabilities. Universidad de Sevilla, 28–29 avril 2027.</span>
-        </li>
-        <li>
-          <a href="{{ '/NetSecSchool.html' | localizedHref(lang) }}">Formation des jeunes chercheurs</a>
-          <span>L'école d'été NetSec pour les jeunes chercheurs.</span>
-        </li>
-      </ul>
+        <ul class="research-netsec-list" role="list">
+          <li>
+            <a href="{{ '/2027.html' | localizedHref(lang) }}">ESSC 2026 et 2027</a>
+            <span>Organisées conjointement par NetSec et EISS, à l'Université de Stockholm et à l'Université de Belgrade.</span>
+          </li>
+          <li>
+            <a href="https://netsec-cost.eu/policy-workshop-2027.html" target="_blank" rel="noopener">Atelier de politique publique 2027<span class="sr-only"> (s'ouvre dans un nouvel onglet)</span></a>
+            <span lang="en">Security Beyond the State: Managing and Countering Transnational Threats and Vulnerabilities. Universidad de Sevilla, 28–29 avril 2027.</span>
+          </li>
+          <li>
+            <a href="{{ '/NetSecSchool.html' | localizedHref(lang) }}">Formation des jeunes chercheurs</a>
+            <span>L'école d'été NetSec pour les jeunes chercheurs.</span>
+          </li>
+        </ul>
 
-      <p class="research-netsec-more">
-        {{ i18n[lang].netsec.leadIntro }} <a href="{{ '/initiative.html' | localizedHref(lang) }}#netsec">Voir qui ils sont</a>.
-      </p>
+        <p class="research-netsec-more">
+          {{ i18n[lang].netsec.leadIntro | replace("{shown}", boardSorted.netsecLeaders | selectattr("eissKind") | list | length) | replace("{total}", boardSorted.netsecLeaders.length) }} <a href="{{ '/initiative.html' | localizedHref(lang) }}#netsec">Voir qui ils sont</a>.
+        </p>
 
-      <p style="margin-top: var(--space-5);">
-        <a class="btn btn-secondary btn-sm" href="https://netsec-cost.eu/" target="_blank" rel="noopener">Visiter netsec-cost.eu {{ icon("external-link") }}<span class="sr-only"> (s'ouvre dans un nouvel onglet)</span></a>
-      </p>
+        <p style="margin-top: var(--space-5);">
+          <a class="btn btn-secondary btn-sm" href="https://netsec-cost.eu/" target="_blank" rel="noopener">Visiter netsec-cost.eu {{ icon("external-link") }}<span class="sr-only"> (s'ouvre dans un nouvel onglet)</span></a>
+        </p>
+      </div>
+      {%- set rp = researchPhotos.netsec %}
+      {%- set rpSizes = "(max-width: 60rem) 100vw, 24rem" %}
+      {% include "research-photo.njk" %}
     </article>
   </div>
 </section>
