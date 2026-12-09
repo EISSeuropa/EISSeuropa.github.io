@@ -97,6 +97,12 @@ its own Directory welcome on Tuesdays and member spotlight on Wednesdays).
 The Co-Directors' Belvedere message on 13 January, the #EISS10 launch day,
 is kept on purpose with `social.urgent`.
 
+Wording (reviewed 9 December 2026): each panel post gives one line on the panel from its `summary` in
+`cfp.themes`, says "paper proposals for this panel", gives the deadline as 23:59 CET (Indico's closing
+time, Europe/Belgrade), and ends with a link to submit on Indico and a link to the call. The
+captions write "10th", not "tenth". Tags are limited to the pages in `data/social-accounts.json`:
+a university needs its LinkedIn organisation URN there, and people cannot be tagged.
+
 The Training School runs from 8 to 11 June and its participants attend the
 conference on 10 and 11 June, as the 7 June post says.
 
