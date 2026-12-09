@@ -108,6 +108,10 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 - **ESSC 2027 January posts reworded after review.** Each closed-panel post on LinkedIn adds one line on the panel from the call, says "paper proposals for this panel", gives the deadline as 26 January 2027, 23:59 CET, and ends with links to submit on Indico and to the call. The two countdown posts read as full sentences, and the ESSC and #EISS10 captions write "10th" for "tenth". The January cards and entries are rebuilt. Part of [#2374](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2374).
 
+### Fixed
+
+- **The internal dashboard no longer links to the withdrawn "How the team works" guide.** The Guides tab shows seven tiles, and the joining step "Read the guide for your role" keeps the Volunteer handbook, the Staff handbook and, for management, Writing as management@.
+
 ## [2.30.0] · 2026-12-08 — Preparing for the 10-year anniversary of EISS
 
 > v2.30.0 prepares the site for EISS's tenth anniversary in 2027. A Research page shows partners and funders what ten years of the network have produced, the 10th-anniversary logo replaces the EISS logo in the header and footer, and the #EISS10 and ESSC 2027 campaigns are queued to post on LinkedIn and Bluesky every day from January, approved a month at a time. The anniversary launch on 13 January 2027 is already on the site, set to appear on its date.
