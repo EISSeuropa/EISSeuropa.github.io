@@ -270,14 +270,14 @@
     "src/research.njk": {
       "fr": {
         "file": "src/research.fr.njk",
-        "source_sha1": "9fb555f012fa4a929da888f56cc66ac29145c16d",
-        "translated_on": "2026-11-30",
+        "source_sha1": "c48f62c6472dec7cf9f3f9f86ba7383085984b32",
+        "translated_on": "2026-12-10",
         "status": "beta"
       },
       "de": {
         "file": "src/research.de.njk",
-        "source_sha1": "9fb555f012fa4a929da888f56cc66ac29145c16d",
-        "translated_on": "2026-11-30",
+        "source_sha1": "c48f62c6472dec7cf9f3f9f86ba7383085984b32",
+        "translated_on": "2026-12-10",
         "status": "beta"
       }
     }
