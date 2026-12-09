@@ -9,7 +9,7 @@ milestones: v2.30.0 on 10 December 2026, then v2.31.0 to v2.33.0 in
 2027).**
 
 <!-- AUTOSTAMP:BEGIN -->
-> _Auto-tracked: `[Unreleased]` is empty since **(no release tagged yet)**. Last refresh by `scripts/sync-roadmap.py`: 8 Dec 2026._
+> _Auto-tracked: **1 entry** in [`[Unreleased]`](../CHANGELOG.md#unreleased) since **v2.30.0** (1 Changed). Last refresh by `scripts/sync-roadmap.py`: 9 Dec 2026. Prose in the timeline below may lag; the maintainer resynthesises on release-time §5 sweep._
 <!-- AUTOSTAMP:END -->
 
 > **Sync convention.** This file is the authoritative planning source.
