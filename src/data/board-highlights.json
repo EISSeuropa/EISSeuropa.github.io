@@ -12,15 +12,6 @@
     {
       "kind": "feature",
       "site": "EISS",
-      "n": 2062,
-      "title": "Post EISS news to LinkedIn and Bluesky",
-      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2062",
-      "at": "2026-11-08",
-      "lines": 1859
-    },
-    {
-      "kind": "feature",
-      "site": "EISS",
       "n": 2141,
       "title": "Section bar, collapsible closed panels, key dates timeline",
       "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2141",
@@ -44,6 +35,15 @@
       "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2220",
       "at": "2026-11-18",
       "lines": 1401
+    },
+    {
+      "kind": "feature",
+      "site": "EISS",
+      "n": 2376,
+      "title": "Several campaigns on one pipeline, with ESSC 2027 and a NetSec reshare",
+      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2376",
+      "at": "2026-12-03",
+      "lines": 1348
     }
   ],
   "fixes": [
@@ -55,15 +55,6 @@
       "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2380",
       "at": "2026-12-05",
       "lines": 273
-    },
-    {
-      "kind": "fix",
-      "site": "EISS",
-      "n": 2085,
-      "title": "Store the NetSec months and board highlights, refresh them daily",
-      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2085",
-      "at": "2026-11-08",
-      "lines": 259
     },
     {
       "kind": "fix",
@@ -91,7 +82,16 @@
       "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2200",
       "at": "2026-11-16",
       "lines": 234
+    },
+    {
+      "kind": "fix",
+      "site": "NetSec",
+      "n": 2229,
+      "title": "The credentials check renews an expired LinkedIn access token before calling it a failure",
+      "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2229",
+      "at": "2026-11-18",
+      "lines": 210
     }
   ],
-  "since": "2026-11-08"
+  "since": "2026-11-09"
 }
