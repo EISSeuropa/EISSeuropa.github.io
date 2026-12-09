@@ -34,8 +34,13 @@ shared inbox, not a contact for applicants.
 No new placement starts between 1 May and the Annual Conference
 (Belgrade, 10 and 11 June 2027).
 
-Volunteers have no set checkpoint meetings. In
-the first week they agree a track and one output with their supervisor.
+Each cohort has three online group meetings with the coordinator:
+onboarding in week 1 (60 minutes), the Belvedere pitch in week 4
+(90 minutes, also the mid-placement review) and off-boarding in week 8
+(60 minutes). The `intern-lifecycle` project books them through an
+availability poll and invites the volunteers from the "EISS volunteer
+meetings" calendar (#2414). In the first week volunteers also agree a
+track and one output with their supervisor.
 Before they leave, they update their Volunteer handbook role section,
 set the roster handover columns to Yes, ask to join the alumni group and
 fill in the exit form. The form carries their name and asks what they
