@@ -59,15 +59,6 @@
     {
       "kind": "fix",
       "site": "EISS",
-      "n": 2103,
-      "title": "Catch missing board country flags and SVG assets",
-      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2103",
-      "at": "2026-11-09",
-      "lines": 249
-    },
-    {
-      "kind": "fix",
-      "site": "EISS",
       "n": 2290,
       "title": "List doubtful profile links in the sync PR body",
       "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2290",
@@ -91,7 +82,16 @@
       "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2229",
       "at": "2026-11-18",
       "lines": 210
+    },
+    {
+      "kind": "fix",
+      "site": "EISS",
+      "n": 2208,
+      "title": "The credentials check renews an expired LinkedIn access token before calling it a failure",
+      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2208",
+      "at": "2026-11-18",
+      "lines": 208
     }
   ],
-  "since": "2026-11-09"
+  "since": "2026-11-10"
 }
