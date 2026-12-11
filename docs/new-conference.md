@@ -134,6 +134,12 @@ Add a new entry to `scripts/make-share-cards.py` → `CARDS`:
 }},
 ```
 
+The conference cards are photo cards (#2435). Add `"photo": "<path under
+src/assets/images/>"` to the entry, with a wide shot from a past edition that
+EISS may use for social sharing, and add the photo's description in the three
+languages to `PHOTO_ALT` in the same script. Without a photo the card falls
+back to the dark ground with the EISS constellation.
+
 Then:
 
 ```

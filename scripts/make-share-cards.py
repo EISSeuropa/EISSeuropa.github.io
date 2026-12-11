@@ -83,9 +83,10 @@ def brand_svg_inner(name: str) -> tuple[str, str]:
 #      suffix from -meta.jpg to -meta.<lang>.jpg on pages whose
 #      `lang` front-matter matches — so the file just needs to exist.
 CARDS = [
-    # The default card (site.defaultMetaImage) is the photo card (#2432):
-    # a conference photo under a hue-203 overlay with the white anniversary
-    # lockup. Every other card keeps the house TEMPLATE.
+    # A `photo` (under src/assets/images/, with its alt in PHOTO_ALT) makes a
+    # photo card. Photos go to pages about the conferences and the people of
+    # the network. Every other card is a night card with a brand mark (#2435).
+    # The default card (site.defaultMetaImage) shows no eyebrow (#2432).
     {"slug": "index", "photo": "2025/eiss2025-P1064942.jpg", "i18n": {
         "en": {"eyebrow": "EISS", "title": "European Initiative for Security Studies",
                "subtitle": "Europe's largest gathering on security issues"},
@@ -104,7 +105,7 @@ CARDS = [
     # Rollover: when this edition becomes past, repoint /2027 to past-meta
     # and add the next edition here under its own slug. See
     # docs/new-conference.md.
-    {"slug": "2027", "i18n": {
+    {"slug": "2027", "photo": "2025/eiss2025-P1075099.jpg", "i18n": {
         "en": {"eyebrow": "ESSC 2027", "title": "European Security Studies Conference",
                "subtitle": "10–11 June 2027 · University of Belgrade"},
         "fr": {"eyebrow": "ESSC 2027", "title": "Conférence européenne d'études de sécurité",
@@ -120,7 +121,7 @@ CARDS = [
         "de": {"eyebrow": "Über uns", "title": "Die Personen",
                "subtitle": "Der EISS-Vorstand und das Unterstützungsteam"},
     }},
-    {"slug": "past", "i18n": {
+    {"slug": "past", "photo": "dsc-231-900x596.jpg", "i18n": {
         "en": {"eyebrow": "Conferences", "title": "EISS Annual Conference",
                "subtitle": "Every edition since 2017"},
         "fr": {"eyebrow": "Conférences", "title": "Conférence annuelle de l'EISS",
@@ -136,7 +137,7 @@ CARDS = [
         "de": {"eyebrow": "Forschungsprogramme", "title": "Programme",
                "subtitle": "Coercive Statecraft · NetSec · Euro-SWAMOS · Global Risks"},
     }},
-    {"slug": "initiative", "i18n": {
+    {"slug": "initiative", "photo": "51437313219-507d11832e-h.jpg", "i18n": {
         "en": {"eyebrow": "About", "title": "The Initiative",
                "subtitle": "Network and platform for European security studies"},
         "fr": {"eyebrow": "À propos", "title": "L'Initiative",
@@ -144,7 +145,7 @@ CARDS = [
         "de": {"eyebrow": "Über uns", "title": "Die Initiative",
                "subtitle": "Netzwerk und Plattform für europäische Sicherheitsstudien"},
     }},
-    {"slug": "membership", "i18n": {
+    {"slug": "membership", "photo": "dsc-263-900x596.jpg", "i18n": {
         "en": {"eyebrow": "Join us", "title": "Membership",
                "subtitle": "Open · Multidisciplinary · Geographically inclusive"},
         "fr": {"eyebrow": "Rejoignez-nous", "title": "Adhésion",
@@ -152,7 +153,7 @@ CARDS = [
         "de": {"eyebrow": "Werden Sie Mitglied", "title": "Mitgliedschaft",
                "subtitle": "Offen · Multidisziplinär · Geografisch inklusiv"},
     }},
-    {"slug": "events", "i18n": {
+    {"slug": "events", "photo": "dsc-111-900x596.jpg", "i18n": {
         "en": {"eyebrow": "For members", "title": "Members' Events",
                "subtitle": "Roundtables · Early-career seminars · Doctoral workshops"},
         "fr": {"eyebrow": "Pour les membres", "title": "Événements des membres",
@@ -188,7 +189,7 @@ CARDS = [
         "en": {"eyebrow": "Programme", "title": "NetSec Summer School",
                "subtitle": "Early-career scholars summer school"},
     }},
-    {"slug": "euroswamos", "i18n": {
+    {"slug": "euroswamos", "photo": "euroswamos-cohort-outdoor.jpg", "i18n": {
         "en": {"eyebrow": "Programme", "title": "Euro-SWAMOS",
                "subtitle": "Summer Workshop on Military Operations"},
     }},
@@ -217,7 +218,7 @@ CARDS = [
                "subtitle": "Des textes du réseau EISS sur les études de sécurité européennes"},
         "de": {"eyebrow": "Der EISS-Blog", "title": "Belvedere",
                "subtitle": "Beiträge aus dem EISS-Netzwerk zu europäischen Sicherheitsstudien"},
-    }, "motif": "belvedere-mark.svg", "motif_opacity": 1},
+    }, "motif": "belvedere-mark.svg"},
     {"slug": "roadmap", "i18n": {
         "en": {"eyebrow": "Development", "title": "Roadmap",
                "subtitle": "Shipped · in progress · planned"},
@@ -292,82 +293,60 @@ def atlas_theme_cards() -> list[dict]:
         for t in themes
     ]
 
-# 1200×1200 square share card SVG template.
+# The share card (#2432, #2435).
 #
-# Why square (1:1) and not 1200×630 (1.91:1):
-#   - macOS qlmanage (the only SVG rasteriser available without extra deps)
-#     does not honour SVG width/height attributes when those differ from
-#     the requested -s thumbnail size; it pads to a square canvas with
-#     unexpected scaling. Rather than fight it, we author at 1:1.
-#   - 1200×1200 is accepted by every major preview crawler (Facebook /
-#     LinkedIn / Twitter / Mastodon / Bluesky). The crop is less
-#     billboard-shaped on Twitter than 2:1, but the image is rendered
-#     at full resolution everywhere.
+# Every card is authored on a 1200x1200 square with its content in the
+# centred 630 px band (y 285 to 915), and card_raster keeps that band as a
+# 1200x630 JPEG (the Open Graph / summary_large_image ratio). The square is a
+# leftover of the qlmanage pipeline, kept so every renderer crops the same way.
 #
-# Design rationale (landscape 1200×630, the canonical Open Graph /
-# summary_large_image ratio — 1.91:1):
-#   - Light field (white → faint blue #E9F2FC), matching the site's own
-#     airy design language, with brand-blue (#007bc6) rules at the top and
-#     bottom edges of the cropped band.
-#   - The REAL EISS lockup (constellation mark + EiSS wordmark) top-left,
-#     embedded from src/assets/images/brand/logo-lockup.svg — not a
-#     hand-drawn approximation. Constellation in network blue #73caff,
-#     wordmark in brand blue #007bc6 via currentColor (the official logo).
-#   - A large, soft constellation motif (the real network mark) bleeding
-#     off the top-right, for brand texture.
-#   - Eyebrow (brand blue) + Title (brand navy #0C3A5E) + optional Subtitle
-#     (slate) stack lower-left, like the page heros. Title auto-shrinks.
-#   - eiss-europa.com tagline bottom-left for context.
-# The card is authored as a full-bleed 1200×1200 square (qlmanage renders
-# SVGs onto a square thumbnail canvas), with all content laid out inside
-# the vertically-centred band y∈[285, 915]. rasterize() then centre-crops
-# to the 1200×630 landscape OG / summary_large_image ratio (1.91:1). The
-# gradient fills the whole square so the crop never reveals padding.
+# Two grounds, one layout:
+#   - A photo card (a `photo` key in CARDS): a conference photo under an
+#     overlay on the brand hue (203) that darkens the left side for the text.
+#     For pages about the conferences and the people of the network.
+#   - A night card (everything else): a dark hue-203 field with a brand mark
+#     on the right. The EISS constellation by default, the Anthology mark for
+#     the Atlas and paper cards, the Belvedere mark for the blog.
+# Both carry the white anniversary lockup top left, then the eyebrow, title,
+# subtitle and eiss-europa.com, laid out from the foot of the band upwards.
+# From 1 January 2028 the lockup returns to logo-lockup.svg (design system,
+# "EISS at Ten", and docs/anniversary-2027.md).
 CROP_TOP = 285  # (1200 - 630) / 2
+LOCKUP = "eiss-10-lockup.svg"
+TEXT_X = 80
+TEXT_W = 700           # px of runway for the text at x=80, clear of the mark
+WIDE_TEXT_W = 1040     # paper cards: the whole band, the mark recedes
+FOOTER_Y = 843         # baseline of eiss-europa.com, 72 px above the band's foot
+# Average Inter advance as a fraction of the font size, measured on the
+# three locales' titles (bold) and subtitles (regular).
+CHAR_W = 0.48
 
-TEMPLATE = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" width="1200" height="1200">
+CARD_TEMPLATE = """<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 1200" width="1200" height="1200">
   <defs>
     <style>{font_face}</style>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#E9F2FC"/>
+    <radialGradient id="night" cx="0.82" cy="0.30" r="0.9" gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="hsl(203, 80%, 20%)"/>
+      <stop offset="55%" stop-color="hsl(203, 70%, 11%)"/>
+      <stop offset="100%" stop-color="hsl(210, 60%, 8%)"/>
+    </radialGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="hsl(203, 75%, 10%)" stop-opacity="0.96"/>
+      <stop offset="45%" stop-color="hsl(203, 75%, 10%)" stop-opacity="0.88"/>
+      <stop offset="80%" stop-color="hsl(203, 75%, 12%)" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="hsl(203, 75%, 12%)" stop-opacity="0.15"/>
     </linearGradient>
   </defs>
-
-  <rect width="1200" height="1200" fill="url(#bg)"/>
-
-  <!-- Brand-blue rules at the top + bottom edges of the cropped band. -->
-  <rect x="0" y="285" width="1200" height="10" fill="#007bc6"/>
-  <rect x="0" y="905" width="1200" height="10" fill="#007bc6"/>
-
-  <!-- Soft constellation motif (the real network mark) bleeding off the
-       top-right of the visible band, as a faint watermark. -->
-  <g opacity="{motif_opacity}">{motif}</g>
-
-  <!-- The official EISS lockup (constellation + EiSS wordmark), top-left,
-       in brand blue on the light field. -->
+  <rect width="1200" height="1200" fill="hsl(203, 70%, 11%)"/>
+  {ground}
   {lockup}
-
-  <!-- Eyebrow / title / subtitle stack, lower-left -->
-  <g font-family="'Inter', -apple-system, system-ui, sans-serif" fill="#0C3A5E">
-    <text x="80" y="{eyebrow_y}" font-size="30" font-weight="700" letter-spacing="3" fill="#007bc6">{eyebrow}</text>
+  <g font-family="'Inter', -apple-system, system-ui, sans-serif">
+    {eyebrow_block}
     {title_block}
     {subtitle_block}
+    <text x="80" y="{footer_y}" font-size="21" font-weight="600" fill="#73caff">eiss-europa.com</text>
   </g>
-
-  <!-- Footer tagline bottom-left -->
-  <text x="80" y="866" font-family="'Inter', -apple-system, system-ui, sans-serif"
-        font-size="26" font-weight="500" fill="#007bc6" letter-spacing="1">
-    eiss-europa.com
-  </text>
 </svg>
 """
-
-# Approximate width of a bold character as a fraction of font-size, used to
-# decide title line-breaks + sizing. Deliberately generous so titles never
-# clip even under the wider system fallback when Inter is unavailable.
-_CHAR_W = 0.60
-_TITLE_RUNWAY = 1040  # px of horizontal room at x=80
 
 
 def inter_face() -> str:
@@ -383,67 +362,21 @@ def inter_face() -> str:
     )
 
 
-def fit_subtitle_size(subtitle: str) -> int:
-    """Subtitle font size for ~1040px of runway at x=80."""
-    chars = len(subtitle)
-    if chars <= 36:
-        return 34
-    if chars <= 48:
-        return 30
-    if chars <= 60:
-        return 26
-    if chars <= 74:
-        return 23
-    return 21
-
-
-def layout_title(title: str) -> tuple[int, list[str]]:
-    """Pick a font size and wrap the title to at most two lines so it never
-    clips the canvas. Short titles render large on one line; longer ones
-    break at the most balanced word boundary and step the size down. Sizing
-    is conservative (assumes the wide system fallback) so it holds whether
-    or not the embedded Inter loads."""
-
-    def fits(text: str, size: int) -> bool:
-        return len(text) * _CHAR_W * size <= _TITLE_RUNWAY
-
-    # One line, as large as fits within a sensible cap by length.
-    for size in (96, 84, 74):
-        if fits(title, size):
-            return size, [title]
-
-    # Two lines: split at the word boundary that most evenly balances them.
-    words = title.split()
-    if len(words) > 1:
-        best = None
-        for i in range(1, len(words)):
-            a, b = " ".join(words[:i]), " ".join(words[i:])
-            score = abs(len(a) - len(b))
-            if best is None or score < best[0]:
-                best = (score, a, b)
-        _, line_a, line_b = best
-        longest = max(len(line_a), len(line_b))
-        for size in (66, 58, 50, 44):
-            if longest * _CHAR_W * size <= _TITLE_RUNWAY:
-                return size, [line_a, line_b]
-        return 40, [line_a, line_b]
-
-    # Single very long word: shrink until it fits.
-    for size in (66, 58, 50, 44, 38):
-        if fits(title, size):
-            return size, [title]
-    return 34, [title]
+def photo_data_uri(rel: str) -> str:
+    """A card's photo, inlined so the SVG renders with no file access."""
+    raw = (OUT_DIR / rel).read_bytes()
+    return "data:image/jpeg;base64," + base64.b64encode(raw).decode("ascii")
 
 
 def build_lockup() -> str:
-    """The EISS lockup (constellation + EiSS wordmark) as a nested <svg>
-    at the top-left of the visible band. `color:#007bc6` resolves the
-    wordmark's currentColor to the brand blue; the constellation keeps its
-    own #73caff — i.e. the official logo, on the light field."""
-    view_box, inner = brand_svg_inner("logo-lockup.svg")
+    """The anniversary lockup in white (its currentColor parts), top left at
+    80 / 72 px inside the band, 380 px wide."""
+    view_box, inner = brand_svg_inner(LOCKUP)
+    _, _, w, h = (float(v) for v in view_box.split())
+    height = round(380 * h / w)
     return (
-        f'<svg x="80" y="350" width="300" height="135" viewBox="{view_box}" '
-        f'preserveAspectRatio="xMidYMid meet" style="color:#007bc6">{inner}</svg>'
+        f'<svg x="80" y="{CROP_TOP + 72}" width="380" height="{height}" viewBox="{view_box}" '
+        f'preserveAspectRatio="xMinYMin meet" style="color:#ffffff">{inner}</svg>'
     )
 
 
@@ -482,144 +415,31 @@ def build_motif(name: str = "logo-mark.svg") -> str:
     )
 
 
-# The text stack is laid out from the bottom up (#2153). It used to start at a
-# fixed title baseline, so a two-line title pushed the subtitle down to 9 px
-# above the eiss-europa.com line while a one-line card kept 78 px. Anchoring
-# the subtitle to the footer keeps that gap the same on every card, and a
-# longer title grows upwards into the empty space under the lockup.
-FOOTER_Y = 866        # baseline of the eiss-europa.com line
-SUBTITLE_Y = 812      # baseline of the subtitle, or of the title's last line
-EYEBROW_MIN_Y = 560   # keeps the eyebrow clear of the lockup (bottom at 485)
+def build_night_mark(name: str = "logo-mark.svg", opacity: float = 0.9) -> str:
+    """A brand mark on the right of the night ground. Its currentColor hub
+    is white here, its network keeps #73caff."""
+    view_box, inner = brand_svg_inner(name)
+    box = ('x="790" y="330" width="350" height="350"' if name == "belvedere-mark.svg"
+           # Clear of a two-line title at 62 px, which can run to x=780.
+           else 'x="770" y="365" width="400" height="400"' if name in SQUARE_MARKS
+           else 'x="580" y="345" width="680" height="305"')
+    return (f'<svg {box} viewBox="{view_box}" preserveAspectRatio="xMidYMid meet" '
+            f'style="color:#ffffff" opacity="{opacity}">{inner}</svg>')
 
 
-def layout_long_title(title: str, max_lines: int = 4) -> tuple[int, list[str]]:
-    """Greedy wrap for paper titles, which run to 190 characters: the largest
-    size at which the title fits in `max_lines`, with an ellipsis on the last
-    line if it does not fit even at the smallest size."""
-    words = title.split()
-    for size in (60, 54, 48, 44, 40, 36):
-        per_line = int(_TITLE_RUNWAY / (_CHAR_W * size))
-        lines, line = [], ""
-        for word in words:
-            if line and len(line) + 1 + len(word) > per_line:
-                lines.append(line)
-                line = word
-            else:
-                line = f"{line} {word}".strip()
-        lines.append(line)
-        if len(lines) <= max_lines and all(len(x) <= per_line for x in lines):
-            return size, lines
-    kept = lines[:max_lines]
-    kept[-1] = kept[-1][: per_line - 1].rstrip(" ,:;") + "\u2026"
-    return size, kept
+def ground_markup(photo: str | None = None, mark: str | None = None) -> str:
+    """The photo and its overlay, or the night field and its mark."""
+    if photo:
+        return (f'<image x="0" y="{CROP_TOP}" width="1200" height="630" preserveAspectRatio="xMidYMid slice" '
+                f'href="{photo}" xlink:href="{photo}"/>'
+                f'<rect x="0" y="{CROP_TOP}" width="1200" height="630" fill="url(#shade)"/>')
+    return (f'<rect x="0" y="{CROP_TOP}" width="1200" height="630" fill="url(#night)"/>'
+            + (mark or build_night_mark()))
 
 
-def build_title_block(title: str, last_baseline: int, max_lines: int = 2) -> tuple[str, int, int]:
-    """Return (svg_text_markup, first_baseline_y, font_size) for the title,
-    with its last line on `last_baseline`."""
-    size, lines = layout_title(title) if max_lines <= 2 else layout_long_title(title, max_lines)
-    spacing = round(size * 1.12)
-    first = last_baseline - (len(lines) - 1) * spacing
-    tspans = "".join(
-        f'<tspan x="80" dy="{0 if i == 0 else spacing}">{escape(line)}</tspan>'
-        for i, line in enumerate(lines)
-    )
-    markup = (
-        f'<text x="80" y="{first}" font-size="{size}" font-weight="800" '
-        # -1.5 suits the 66 to 96 px titles. A paper title at 36 px needs
-        # proportionally less, or the letters run together.
-        f'letter-spacing="{max(-1.5, round(-size / 64, 1))}">{tspans}</text>'
-    )
-    return markup, first, size
-
-
-def svg_markup(strings: dict, lockup: str, motif: str, font_face: str,
-               motif_opacity: float = 0.5, max_title_lines: int = 2) -> str:
-    """The template filled with one language's strings. `strings` has
-    `eyebrow`, `title`, and optional `subtitle`. `lockup`/`motif`/`font_face`
-    are built once by the caller."""
-    subtitle_block = ""
-    last_title_baseline = SUBTITLE_Y
-    if strings.get("subtitle"):
-        sub_size = fit_subtitle_size(strings["subtitle"])
-        subtitle_block = (
-            f'<text x="80" y="{SUBTITLE_Y}" font-size="{sub_size}" font-weight="500" '
-            f'fill="#46627A">{escape(strings["subtitle"])}</text>'
-        )
-        last_title_baseline = SUBTITLE_Y - sub_size - 26
-    title_block, first, size = build_title_block(strings["title"], last_title_baseline, max_title_lines)
-    # Cap height of Inter is about 0.73 em; 40 px from the title's cap line.
-    eyebrow_y = max(EYEBROW_MIN_Y, round(first - 0.73 * size - 40))
-    return TEMPLATE.format(
-        font_face=font_face,
-        lockup=lockup,
-        motif=motif,
-        motif_opacity=motif_opacity,
-        # Uppercase first: escape() writes an apostrophe as &#x27;, and .upper()
-        # made that &#X27;, which is not XML. qlmanage let it pass, Chrome does not.
-        eyebrow=escape(strings["eyebrow"].upper()),
-        eyebrow_y=eyebrow_y,
-        title_block=title_block,
-        subtitle_block=subtitle_block,
-    )
-
-
-# The photo card (#2432). Same 1200x1200 square and centred 630 px band as
-# TEMPLATE, so card_raster crops it the same way. The photo fills the band,
-# an overlay on the brand hue (203) darkens its left side for the white text,
-# and the anniversary lockup sits top left. From 1 January 2028 the lockup
-# returns to logo-lockup.svg (design system, "EISS at Ten").
-PHOTO_LOCKUP = "eiss-10-lockup.svg"
-PHOTO_TEXT_W = 700     # px of runway for the title and subtitle at x=80
-# Average Inter advance as a fraction of the font size, measured on the
-# three locales' titles (bold) and subtitles (regular).
-PHOTO_CHAR_W = 0.48
-PHOTO_FOOTER_Y = 843   # baseline of eiss-europa.com, 72 px above the band's foot
-
-PHOTO_TEMPLATE = """<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 1200" width="1200" height="1200">
-  <defs>
-    <style>{font_face}</style>
-    <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="hsl(203, 75%, 10%)" stop-opacity="0.96"/>
-      <stop offset="45%" stop-color="hsl(203, 75%, 10%)" stop-opacity="0.88"/>
-      <stop offset="80%" stop-color="hsl(203, 75%, 12%)" stop-opacity="0.35"/>
-      <stop offset="100%" stop-color="hsl(203, 75%, 12%)" stop-opacity="0.15"/>
-    </linearGradient>
-  </defs>
-  <rect width="1200" height="1200" fill="hsl(203, 70%, 11%)"/>
-  <image x="0" y="285" width="1200" height="630" preserveAspectRatio="xMidYMid slice" href="{photo}" xlink:href="{photo}"/>
-  <rect x="0" y="285" width="1200" height="630" fill="url(#shade)"/>
-  {lockup}
-  <g font-family="'Inter', -apple-system, system-ui, sans-serif">
-    {title_block}
-    {subtitle_block}
-    <text x="80" y="{footer_y}" font-size="21" font-weight="600" fill="#73caff">eiss-europa.com</text>
-  </g>
-</svg>
-"""
-
-
-def photo_data_uri(rel: str) -> str:
-    """The card's photo, inlined so the SVG renders with no file access."""
-    raw = (OUT_DIR / rel).read_bytes()
-    return "data:image/jpeg;base64," + base64.b64encode(raw).decode("ascii")
-
-
-def build_photo_lockup() -> str:
-    """The anniversary lockup in white (its currentColor parts), top left at
-    80 / 72 px inside the band, 380 px wide."""
-    view_box, inner = brand_svg_inner(PHOTO_LOCKUP)
-    _, _, w, h = (float(v) for v in view_box.split())
-    height = round(380 * h / w)
-    return (
-        f'<svg x="80" y="{285 + 72}" width="380" height="{height}" viewBox="{view_box}" '
-        f'preserveAspectRatio="xMinYMin meet" style="color:#ffffff">{inner}</svg>'
-    )
-
-
-def wrap(text: str, size: int, char_w: float, width: int = PHOTO_TEXT_W) -> list[str]:
+def wrap(text: str, size: int, width: int = TEXT_W) -> list[str]:
     """Greedy word wrap for a runway of `width` px."""
-    per_line = int(width / (char_w * size))
+    per_line = int(width / (CHAR_W * size))
     lines, line = [], ""
     for word in text.split():
         if line and len(line) + 1 + len(word) > per_line:
@@ -630,44 +450,63 @@ def wrap(text: str, size: int, char_w: float, width: int = PHOTO_TEXT_W) -> list
     return lines + [line]
 
 
-def photo_svg_markup(strings: dict, lockup: str, font_face: str, photo: str) -> str:
-    """The photo template filled with one language's title and subtitle,
-    laid out from the footer up. The eyebrow is not shown on this card."""
-    sub_size = 23
-    sub_lines = wrap(strings.get("subtitle", ""), sub_size, PHOTO_CHAR_W) if strings.get("subtitle") else []
-    sub_lead = round(sub_size * 1.4)
-    y = PHOTO_FOOTER_Y - 50
+def text_lines(lines: list[str], x: int, y: int, lead: int, attrs: str) -> str:
+    tspans = "".join(f'<tspan x="{x}" dy="{0 if i == 0 else lead}">{escape(line)}</tspan>'
+                     for i, line in enumerate(lines))
+    return f'<text x="{x}" y="{y}" {attrs}>{tspans}</text>'
+
+
+def layout_title(title: str, width: int, max_lines: int) -> tuple[int, list[str]]:
+    """The largest size at which the title fits in `max_lines`. A short title
+    gets the display size, a paper title the smaller steps, and a title that
+    fits nowhere is cut with an ellipsis on its last line."""
+    sizes = (80, 62, 56, 50) if max_lines <= 3 else (54, 48, 44, 40, 36)
+    for size in sizes:
+        lines = wrap(title, size, width)
+        if size == 80 and len(lines) > 1:
+            continue
+        if len(lines) <= max_lines:
+            return size, lines
+    per_line = int(width / (CHAR_W * size))
+    kept = lines[:max_lines]
+    kept[-1] = kept[-1][: per_line - 1].rstrip(" ,:;") + "\u2026"
+    return size, kept
+
+
+def card_svg(strings: dict, lockup: str, font_face: str, photo: str | None = None,
+             mark: str | None = None, show_eyebrow: bool = True, wide: bool = False) -> str:
+    """One card: `strings` has `eyebrow`, `title` and an optional `subtitle`.
+    `photo` is a data URI for a photo card, `mark` the night card's mark
+    markup (default: the EISS constellation). `wide` is the paper layout:
+    the text takes the whole band and the title up to four lines."""
+    width = WIDE_TEXT_W if wide else TEXT_W
+    y = FOOTER_Y - 50
     subtitle_block = ""
-    if sub_lines:
+    if strings.get("subtitle"):
+        sub_size, sub_lead = 23, 32
+        sub_lines = wrap(strings["subtitle"], sub_size, width)[:2]
         first_sub = y - (len(sub_lines) - 1) * sub_lead
-        tspans = "".join(
-            f'<tspan x="80" dy="{0 if i == 0 else sub_lead}">{escape(line)}</tspan>'
-            for i, line in enumerate(sub_lines))
-        subtitle_block = (f'<text x="80" y="{first_sub}" font-size="{sub_size}" '
-                          f'font-weight="400" fill="hsl(203, 40%, 86%)">{tspans}</text>')
+        subtitle_block = text_lines(sub_lines, TEXT_X, first_sub, sub_lead,
+                                    f'font-size="{sub_size}" font-weight="400" fill="hsl(203, 40%, 86%)"')
         y = first_sub - sub_size - 26
-    for size in (62, 56, 50, 46):
-        lines = wrap(strings["title"], size, PHOTO_CHAR_W)
-        if len(lines) <= 3:
-            break
+    size, lines = layout_title(strings["title"], width, 4 if wide else 3)
     lead = round(size * 1.05)
     first = y - (len(lines) - 1) * lead
-    tspans = "".join(
-        f'<tspan x="80" dy="{0 if i == 0 else lead}">{escape(line)}</tspan>'
-        for i, line in enumerate(lines))
-    title_block = (f'<text x="80" y="{first}" font-size="{size}" font-weight="700" '
-                   f'letter-spacing="{round(-size * 0.025, 1)}" fill="#ffffff">{tspans}</text>')
-    return PHOTO_TEMPLATE.format(font_face=font_face, photo=photo, lockup=lockup,
-                                 title_block=title_block, subtitle_block=subtitle_block,
-                                 footer_y=PHOTO_FOOTER_Y)
-
-
-def render(strings: dict, lockup: str, motif: str, font_face: str,
-           motif_opacity: float = 0.5) -> Path:
-    """svg_markup() written to a temp file; returns its path."""
-    tmp = Path(tempfile.mkstemp(suffix=".svg", prefix="meta-")[1])
-    tmp.write_text(svg_markup(strings, lockup, motif, font_face, motif_opacity), encoding="utf-8")
-    return tmp
+    title_block = text_lines(lines, TEXT_X, first, lead,
+                             f'font-size="{size}" font-weight="700" '
+                             f'letter-spacing="{round(-size * 0.025, 1)}" fill="#ffffff"')
+    eyebrow_block = ""
+    if show_eyebrow and strings.get("eyebrow"):
+        # Cap height of Inter is about 0.73 em: 30 px between the eyebrow and
+        # the title's cap line. Uppercase before escaping, as escape() writes
+        # an apostrophe as &#x27; and .upper() would break that entity.
+        eyebrow_y = round(first - 0.73 * size - 30)
+        eyebrow_block = (f'<text x="{TEXT_X}" y="{eyebrow_y}" font-size="20" font-weight="700" '
+                         f'letter-spacing="2.8" fill="#73caff">{escape(strings["eyebrow"].upper())}</text>')
+    return CARD_TEMPLATE.format(
+        font_face=font_face, ground=ground_markup(photo, mark), lockup=lockup,
+        eyebrow_block=eyebrow_block, title_block=title_block,
+        subtitle_block=subtitle_block, footer_y=FOOTER_Y)
 
 
 def rasterize(svg_path: Path, dest_name: str) -> Path:
@@ -758,21 +597,56 @@ LOGO = {"en": "EISS logo", "fr": "Logo de l'EISS", "de": "EISS-Logo"}
 COLON = {"en": ":", "fr": " :", "de": ":"}
 
 
+LOGO10 = {"en": "EISS at Ten logo", "fr": "Logo des dix ans de l'EISS", "de": "Logo zehn Jahre EISS"}
+OVER = {"en": "over a photo of", "fr": "sur une photo", "de": "über einem Foto"}
+# What each card photo shows, per locale, after OVER. Keyed by the `photo`
+# path in CARDS. The wording follows the alt text of the photo on its page.
 PHOTO_ALT = {
-    "en": "EISS at Ten logo over a photo of a session at the 2025 EISS Annual Conference in Thessaloniki.",
-    "fr": "Logo des dix ans de l'EISS sur une photo d'une session de la conférence annuelle 2025 de l'EISS à Thessalonique.",
-    "de": "Logo zehn Jahre EISS über einem Foto einer Sitzung der EISS-Jahreskonferenz 2025 in Thessaloniki.",
+    "2025/eiss2025-P1064942.jpg": {
+        "en": "a session at the 2025 EISS Annual Conference in Thessaloniki",
+        "fr": "d'une session de la conférence annuelle 2025 de l'EISS à Thessalonique",
+        "de": "einer Sitzung der EISS-Jahreskonferenz 2025 in Thessaloniki",
+    },
+    "2025/eiss2025-P1075099.jpg": {
+        "en": "a plenary session at the 2025 EISS Annual Conference in Thessaloniki",
+        "fr": "d'une séance plénière de la conférence annuelle 2025 de l'EISS à Thessalonique",
+        "de": "einer Plenarsitzung der EISS-Jahreskonferenz 2025 in Thessaloniki",
+    },
+    "dsc-231-900x596.jpg": {
+        "en": "a full lecture hall at the 2019 EISS Annual Conference in Paris",
+        "fr": "d'un amphithéâtre comble à la conférence annuelle 2019 de l'EISS à Paris",
+        "de": "eines vollen Hörsaals bei der EISS-Jahreskonferenz 2019 in Paris",
+    },
+    "51437313219-507d11832e-h.jpg": {
+        "en": "participants under parasols on the terrace of the 2021 EISS Annual Conference in Lisbon",
+        "fr": "de participants sous des parasols sur la terrasse de la conférence annuelle 2021 de l'EISS à Lisbonne",
+        "de": "von Teilnehmenden unter Sonnenschirmen auf der Terrasse der EISS-Jahreskonferenz 2021 in Lissabon",
+    },
+    "dsc-263-900x596.jpg": {
+        "en": "participants in discussion at the 2019 EISS Annual Conference in Paris",
+        "fr": "de participants en discussion à la conférence annuelle 2019 de l'EISS à Paris",
+        "de": "von Teilnehmenden im Gespräch bei der EISS-Jahreskonferenz 2019 in Paris",
+    },
+    "dsc-111-900x596.jpg": {
+        "en": "a panel at the 2019 EISS Annual Conference in Paris",
+        "fr": "d'un panel de la conférence annuelle 2019 de l'EISS à Paris",
+        "de": "eines Panels der EISS-Jahreskonferenz 2019 in Paris",
+    },
+    "euroswamos-cohort-outdoor.jpg": {
+        "en": "Euro-SWAMOS participants gathered outdoors in Berlin",
+        "fr": "des participants d'Euro-SWAMOS réunis en plein air à Berlin",
+        "de": "der Teilnehmenden von Euro-SWAMOS im Freien in Berlin",
+    },
 }
 
 
-def card_alt(lang: str, t: dict, photo: bool = False) -> str:
-    """The alt text of a house-template card: what the card says, in order.
-    The photo card names the photo instead of the eyebrow it does not show."""
+def card_alt(lang: str, t: dict, photo: str | None = None, eyebrow: bool = True) -> str:
+    """The alt text of a card: the logo (and the photo, on a photo card),
+    then what the card says, in order."""
     subtitle = t.get("subtitle", "").replace(" · ", ", ")
-    if photo:
-        return f"{PHOTO_ALT[lang]} {t['title']}." + (f" {subtitle}." if subtitle else "")
-    return (f"{LOGO[lang]}. {t['eyebrow']}{COLON[lang]} {t['title']}."
-            + (f" {subtitle}." if subtitle else ""))
+    lead = f"{LOGO10[lang]} {OVER[lang]} {PHOTO_ALT[photo][lang]}" if photo else LOGO10[lang]
+    words = f"{t['eyebrow']}{COLON[lang]} {t['title']}" if eyebrow else t["title"]
+    return f"{lead}. {words}." + (f" {subtitle}." if subtitle else "")
 
 
 def alt_index() -> dict:
@@ -786,7 +660,8 @@ def alt_index() -> dict:
     index = {}
     for card in CARDS + atlas_theme_cards():
         for lang, t in card["i18n"].items():
-            index[dest_filename(card["slug"], lang)] = card_alt(lang, t, bool(card.get("photo")))
+            index[dest_filename(card["slug"], lang)] = card_alt(
+                lang, t, card.get("photo"), eyebrow=card["slug"] != "index")
     # The two cards drawn by other code (#2158).
     for lang, t in anthology_module().og_strings().items():
         index[dest_filename("anthology", lang)] = (
@@ -807,26 +682,24 @@ def write_alt_index(index: dict | None = None) -> dict:
 
 
 def render_cards(only: set[str] | None = None, langs: dict | None = None) -> None:
-    """Regenerate house-template cards. `only` limits to slugs, `langs`
-    ({slug: {lang, ...}}) to some languages of a slug."""
-    lockup, motif, font_face = build_lockup(), build_motif(), inter_face()
-    photo_lockup = None
+    """Regenerate the CARDS and Atlas theme cards. `only` limits to slugs,
+    `langs` ({slug: {lang, ...}}) to some languages of a slug."""
+    lockup, font_face = build_lockup(), inter_face()
+    marks: dict[str, str] = {}
     jobs = []
     # Atlas theme cards are appended rather than written into CARDS, since they
     # are derived from the corpus rather than authored here (#1255).
     for card in CARDS + atlas_theme_cards():
         if only is not None and card["slug"] not in only:
             continue
-        card_motif = build_motif(card["motif"]) if card.get("motif") else motif
+        photo = photo_data_uri(card["photo"]) if card.get("photo") else None
+        name = card.get("motif", "logo-mark.svg")
+        mark = None if photo else marks.setdefault(name, build_night_mark(name))
         for lang, strings in card["i18n"].items():
             if langs and card["slug"] in langs and lang not in langs[card["slug"]]:
                 continue
-            if card.get("photo"):
-                photo_lockup = photo_lockup or build_photo_lockup()
-                svg = photo_svg_markup(strings, photo_lockup, font_face, photo_data_uri(card["photo"]))
-            else:
-                # A card whose mark is its subject (the blog) shows it at full strength.
-                svg = svg_markup(strings, lockup, card_motif, font_face, card.get("motif_opacity", 0.5))
+            svg = card_svg(strings, lockup, font_face, photo, mark,
+                           show_eyebrow=card["slug"] != "index")
             jobs.append((svg, 1200, 630, OUT_DIR / dest_filename(card["slug"], lang)))
     card_raster.rasterize_many(jobs)
     for *_, dest in jobs:
@@ -898,18 +771,20 @@ def make_paper_cards() -> None:
     ).hexdigest()[:12]
     PAPER_DIR.mkdir(parents=True, exist_ok=True)
     old = json.loads(PAPER_MANIFEST.read_text(encoding="utf-8")) if PAPER_MANIFEST.exists() else {}
-    lockup, motif, font_face = build_lockup(), build_motif("anthology-mark.svg"), inter_face()
+    lockup, font_face = build_lockup(), inter_face()
+    # The title takes the whole band, so the mark recedes behind it.
+    mark = build_night_mark("anthology-mark.svg", 0.3)
     manifest, jobs = {}, []
     for p in papers:
         strings = paper_card_strings(p)
         key = hashlib.sha256((code + json.dumps(strings, sort_keys=True)).encode()).hexdigest()[:16]
         # Title first: a screen reader should reach the paper before the edition.
-        alt = (f"{LOGO['en']}. {strings['title']}. {strings['subtitle']}. "
+        alt = (f"{LOGO10['en']}. {strings['title']}. {strings['subtitle']}. "
                f"{strings['eyebrow'].replace(' · ', ', ')}.")
         manifest[p["slug"]] = {"key": key, "alt": alt}
         dest = PAPER_DIR / f"{p['slug']}.jpg"
         if old.get(p["slug"], {}).get("key") != key or not dest.exists():
-            jobs.append((svg_markup(strings, lockup, motif, font_face, 0.5, 4), 1200, 630, dest))
+            jobs.append((card_svg(strings, lockup, font_face, mark=mark, wide=True), 1200, 630, dest))
     for stale in PAPER_DIR.glob("*.jpg"):
         if stale.stem not in manifest:
             stale.unlink()
