@@ -82,7 +82,7 @@ authoritative list is the Triggers page of each project.
 | EISS On/off-boarding | `processApproved` | Hourly | Daily |
 | EISS On/off-boarding | `onFormSubmit` | Joining Form answer | Daily |
 | EISS On/off-boarding | `offboardDue`, which also runs `scheduleMeetings_`, the volunteer meetings (#2414) | Daily | Immediately |
-| EISS On/off-boarding | `markForDeletion`, which also sets missing Workspace profile photos from /board cards (#2426, IT alert "Profile photo not set") | Daily | Daily |
+| EISS On/off-boarding | `markForDeletion`, which also sets missing Workspace profile photos from /board cards (#2426, IT alert "Profile photo not set") and sends the 2-step verification reminder a week after an account is created (#2430, IT alert "2-step verification reminder not sent") | Daily | Daily |
 | EISS weekly backups | `nightlyBackup` | Mondays | Immediately (changed from daily on 30 November 2026) |
 | EISS weekly backups | `restoreTest` | Monthly | Immediately |
 | EISS Indico dates to calendar | `syncIndicoDates` | Daily | Daily |
