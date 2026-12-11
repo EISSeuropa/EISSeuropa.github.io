@@ -83,7 +83,10 @@ def brand_svg_inner(name: str) -> tuple[str, str]:
 #      suffix from -meta.jpg to -meta.<lang>.jpg on pages whose
 #      `lang` front-matter matches — so the file just needs to exist.
 CARDS = [
-    {"slug": "index", "i18n": {
+    # The default card (site.defaultMetaImage) is the photo card (#2432):
+    # a conference photo under a hue-203 overlay with the white anniversary
+    # lockup. Every other card keeps the house TEMPLATE.
+    {"slug": "index", "photo": "2025/eiss2025-P1064942.jpg", "i18n": {
         "en": {"eyebrow": "EISS", "title": "European Initiative for Security Studies",
                "subtitle": "Europe's largest gathering on security issues"},
         "fr": {"eyebrow": "EISS", "title": "Initiative européenne pour les études de sécurité",
@@ -561,6 +564,104 @@ def svg_markup(strings: dict, lockup: str, motif: str, font_face: str,
     )
 
 
+# The photo card (#2432). Same 1200x1200 square and centred 630 px band as
+# TEMPLATE, so card_raster crops it the same way. The photo fills the band,
+# an overlay on the brand hue (203) darkens its left side for the white text,
+# and the anniversary lockup sits top left. From 1 January 2028 the lockup
+# returns to logo-lockup.svg (design system, "EISS at Ten").
+PHOTO_LOCKUP = "eiss-10-lockup.svg"
+PHOTO_TEXT_W = 700     # px of runway for the title and subtitle at x=80
+# Average Inter advance as a fraction of the font size, measured on the
+# three locales' titles (bold) and subtitles (regular).
+PHOTO_CHAR_W = 0.48
+PHOTO_FOOTER_Y = 843   # baseline of eiss-europa.com, 72 px above the band's foot
+
+PHOTO_TEMPLATE = """<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 1200" width="1200" height="1200">
+  <defs>
+    <style>{font_face}</style>
+    <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="hsl(203, 75%, 10%)" stop-opacity="0.96"/>
+      <stop offset="45%" stop-color="hsl(203, 75%, 10%)" stop-opacity="0.88"/>
+      <stop offset="80%" stop-color="hsl(203, 75%, 12%)" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="hsl(203, 75%, 12%)" stop-opacity="0.15"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="1200" fill="hsl(203, 70%, 11%)"/>
+  <image x="0" y="285" width="1200" height="630" preserveAspectRatio="xMidYMid slice" href="{photo}" xlink:href="{photo}"/>
+  <rect x="0" y="285" width="1200" height="630" fill="url(#shade)"/>
+  {lockup}
+  <g font-family="'Inter', -apple-system, system-ui, sans-serif">
+    {title_block}
+    {subtitle_block}
+    <text x="80" y="{footer_y}" font-size="21" font-weight="600" fill="#73caff">eiss-europa.com</text>
+  </g>
+</svg>
+"""
+
+
+def photo_data_uri(rel: str) -> str:
+    """The card's photo, inlined so the SVG renders with no file access."""
+    raw = (OUT_DIR / rel).read_bytes()
+    return "data:image/jpeg;base64," + base64.b64encode(raw).decode("ascii")
+
+
+def build_photo_lockup() -> str:
+    """The anniversary lockup in white (its currentColor parts), top left at
+    80 / 72 px inside the band, 380 px wide."""
+    view_box, inner = brand_svg_inner(PHOTO_LOCKUP)
+    _, _, w, h = (float(v) for v in view_box.split())
+    height = round(380 * h / w)
+    return (
+        f'<svg x="80" y="{285 + 72}" width="380" height="{height}" viewBox="{view_box}" '
+        f'preserveAspectRatio="xMinYMin meet" style="color:#ffffff">{inner}</svg>'
+    )
+
+
+def wrap(text: str, size: int, char_w: float, width: int = PHOTO_TEXT_W) -> list[str]:
+    """Greedy word wrap for a runway of `width` px."""
+    per_line = int(width / (char_w * size))
+    lines, line = [], ""
+    for word in text.split():
+        if line and len(line) + 1 + len(word) > per_line:
+            lines.append(line)
+            line = word
+        else:
+            line = f"{line} {word}".strip()
+    return lines + [line]
+
+
+def photo_svg_markup(strings: dict, lockup: str, font_face: str, photo: str) -> str:
+    """The photo template filled with one language's title and subtitle,
+    laid out from the footer up. The eyebrow is not shown on this card."""
+    sub_size = 23
+    sub_lines = wrap(strings.get("subtitle", ""), sub_size, PHOTO_CHAR_W) if strings.get("subtitle") else []
+    sub_lead = round(sub_size * 1.4)
+    y = PHOTO_FOOTER_Y - 50
+    subtitle_block = ""
+    if sub_lines:
+        first_sub = y - (len(sub_lines) - 1) * sub_lead
+        tspans = "".join(
+            f'<tspan x="80" dy="{0 if i == 0 else sub_lead}">{escape(line)}</tspan>'
+            for i, line in enumerate(sub_lines))
+        subtitle_block = (f'<text x="80" y="{first_sub}" font-size="{sub_size}" '
+                          f'font-weight="400" fill="hsl(203, 40%, 86%)">{tspans}</text>')
+        y = first_sub - sub_size - 26
+    for size in (62, 56, 50, 46):
+        lines = wrap(strings["title"], size, PHOTO_CHAR_W)
+        if len(lines) <= 3:
+            break
+    lead = round(size * 1.05)
+    first = y - (len(lines) - 1) * lead
+    tspans = "".join(
+        f'<tspan x="80" dy="{0 if i == 0 else lead}">{escape(line)}</tspan>'
+        for i, line in enumerate(lines))
+    title_block = (f'<text x="80" y="{first}" font-size="{size}" font-weight="700" '
+                   f'letter-spacing="{round(-size * 0.025, 1)}" fill="#ffffff">{tspans}</text>')
+    return PHOTO_TEMPLATE.format(font_face=font_face, photo=photo, lockup=lockup,
+                                 title_block=title_block, subtitle_block=subtitle_block,
+                                 footer_y=PHOTO_FOOTER_Y)
+
+
 def render(strings: dict, lockup: str, motif: str, font_face: str,
            motif_opacity: float = 0.5) -> Path:
     """svg_markup() written to a temp file; returns its path."""
@@ -657,9 +758,19 @@ LOGO = {"en": "EISS logo", "fr": "Logo de l'EISS", "de": "EISS-Logo"}
 COLON = {"en": ":", "fr": " :", "de": ":"}
 
 
-def card_alt(lang: str, t: dict) -> str:
-    """The alt text of a house-template card: what the card says, in order."""
+PHOTO_ALT = {
+    "en": "EISS at Ten logo over a photo of a session at the 2025 EISS Annual Conference in Thessaloniki.",
+    "fr": "Logo des dix ans de l'EISS sur une photo d'une session de la conférence annuelle 2025 de l'EISS à Thessalonique.",
+    "de": "Logo zehn Jahre EISS über einem Foto einer Sitzung der EISS-Jahreskonferenz 2025 in Thessaloniki.",
+}
+
+
+def card_alt(lang: str, t: dict, photo: bool = False) -> str:
+    """The alt text of a house-template card: what the card says, in order.
+    The photo card names the photo instead of the eyebrow it does not show."""
     subtitle = t.get("subtitle", "").replace(" · ", ", ")
+    if photo:
+        return f"{PHOTO_ALT[lang]} {t['title']}." + (f" {subtitle}." if subtitle else "")
     return (f"{LOGO[lang]}. {t['eyebrow']}{COLON[lang]} {t['title']}."
             + (f" {subtitle}." if subtitle else ""))
 
@@ -675,7 +786,7 @@ def alt_index() -> dict:
     index = {}
     for card in CARDS + atlas_theme_cards():
         for lang, t in card["i18n"].items():
-            index[dest_filename(card["slug"], lang)] = card_alt(lang, t)
+            index[dest_filename(card["slug"], lang)] = card_alt(lang, t, bool(card.get("photo")))
     # The two cards drawn by other code (#2158).
     for lang, t in anthology_module().og_strings().items():
         index[dest_filename("anthology", lang)] = (
@@ -699,6 +810,7 @@ def render_cards(only: set[str] | None = None, langs: dict | None = None) -> Non
     """Regenerate house-template cards. `only` limits to slugs, `langs`
     ({slug: {lang, ...}}) to some languages of a slug."""
     lockup, motif, font_face = build_lockup(), build_motif(), inter_face()
+    photo_lockup = None
     jobs = []
     # Atlas theme cards are appended rather than written into CARDS, since they
     # are derived from the corpus rather than authored here (#1255).
@@ -709,8 +821,12 @@ def render_cards(only: set[str] | None = None, langs: dict | None = None) -> Non
         for lang, strings in card["i18n"].items():
             if langs and card["slug"] in langs and lang not in langs[card["slug"]]:
                 continue
-            # A card whose mark is its subject (the blog) shows it at full strength.
-            svg = svg_markup(strings, lockup, card_motif, font_face, card.get("motif_opacity", 0.5))
+            if card.get("photo"):
+                photo_lockup = photo_lockup or build_photo_lockup()
+                svg = photo_svg_markup(strings, photo_lockup, font_face, photo_data_uri(card["photo"]))
+            else:
+                # A card whose mark is its subject (the blog) shows it at full strength.
+                svg = svg_markup(strings, lockup, card_motif, font_face, card.get("motif_opacity", 0.5))
             jobs.append((svg, 1200, 630, OUT_DIR / dest_filename(card["slug"], lang)))
     card_raster.rasterize_many(jobs)
     for *_, dest in jobs:
