@@ -140,4 +140,7 @@ Plan this for January 2028:
   for later campaigns.
 - Revert profile pictures and banners to the regular logo on 1 January 2028.
   Keep the anniversary marks in `src/assets/images/brand/` as an archive.
+- Set `PHOTO_LOCKUP` in `scripts/make-share-cards.py` back to
+  `logo-lockup.svg` and rerun `python3 scripts/make-share-cards.py index`.
+  The default share card uses the anniversary lockup since #2432.
 - Keep `facts.js`: the press kit and future releases can use it.
