@@ -351,7 +351,9 @@ def campaign_missed(posted: set[str], today: dt.date | None = None) -> list[dict
     (#2390): they are not caught up with the next day's post. The run fails so
     the failure alarm reports them, and the maintainer gives each a free day
     in data/campaign-posts.json, or deletes it."""
-    today = today or _today()
+    # The real date even in a preview: _today() is date.max under SHOW_FUTURE,
+    # which would count every future post as missed and fail the PR preview.
+    today = today or (dt.datetime.now(dt.timezone.utc).date() if os.environ.get("SHOW_FUTURE") else _today())
     gone = _departed()
     return [e for e in _campaign_entries()
             if e["date"] < today.isoformat() and e.get("member") not in gone and campaign_key(e) not in posted]
