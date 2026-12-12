@@ -20,15 +20,6 @@
     },
     {
       "kind": "feature",
-      "site": "NetSec",
-      "n": 2148,
-      "title": "WG2 Policy Workshop 2027 page and call for applications (Seville)",
-      "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2148",
-      "at": "2026-11-11",
-      "lines": 1455
-    },
-    {
-      "kind": "feature",
       "site": "EISS",
       "n": 2220,
       "title": "Weekly welcome to people who join EISS",
@@ -44,6 +35,15 @@
       "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2376",
       "at": "2026-12-03",
       "lines": 1348
+    },
+    {
+      "kind": "feature",
+      "site": "EISS",
+      "n": 2160,
+      "title": "Chrome renderer, paper cards, live figures",
+      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2160",
+      "at": "2026-11-15",
+      "lines": 777
     }
   ],
   "fixes": [
@@ -93,5 +93,5 @@
       "lines": 208
     }
   ],
-  "since": "2026-11-11"
+  "since": "2026-11-12"
 }
