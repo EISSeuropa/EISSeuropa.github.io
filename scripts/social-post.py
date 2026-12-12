@@ -982,8 +982,11 @@ def news_today(news: list[Post], campaign: list[Post], today: dt.date | None = N
     item waits for the next day without one (one post a day, #2390), unless
     its social.urgent is set. The PR check (check-campaign-posts.py) already
     refuses an item dated on a campaign day, so this catches a merge on one."""
-    today = (today or _today()).isoformat()
-    if today not in campaign_days() and not campaign:
+    # A preview (SHOW_FUTURE) reads every future campaign post and has
+    # _today() at date.max: judge it on the real date and that day's posts.
+    preview = bool(os.environ.get("SHOW_FUTURE"))
+    today = (today or (dt.datetime.now(dt.timezone.utc).date() if preview else _today())).isoformat()
+    if today not in campaign_days() and (preview or not campaign):
         return news
     waiting = [p for p in news if not p.urgent]
     for p in waiting:
