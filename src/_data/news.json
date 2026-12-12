@@ -106,5 +106,16 @@
     "url": "/2017.html",
     "excerpt": "Ten years ago today, the first EISS conference opened at University Panthéon-Assas in Paris. Nine conferences later, the Anthology holds 511 papers by 494 authors, and the tenth conference meets in Belgrade on 10 and 11 June 2027.",
     "social": "skip"
+  },
+  {
+    "date": "2026-12-12",
+    "type": "news",
+    "title": "Two PhD milestones: a dissertation prize for John Helferich and a defence for Eugenio Sánchez",
+    "url": "/board.html",
+    "excerpt": "John Helferich, EISS Board member, has won the PSA Best Dissertation Prize in International Relations for his Oxford DPhil on EU defence integration. Eugenio Sánchez, EISS Communications Coordinator, has defended his PhD in International Relations at Sciences Po Paris.",
+    "social": {
+      "linkedin": "Two members of the EISS team have reached PhD milestones.\n\nJohn Helferich, Board member and Events Coordinator, has won the Political Studies Association's Best Dissertation Prize in International Relations. His University of Oxford DPhil studies EU defence integration.\n\nEugenio Sánchez, Communications Coordinator, has defended his PhD in International Relations at Sciences Po Paris.\n\nJohn chairs panels at the European Security Studies Conference and sits on the Board. Eugenio has run our communications and event logistics since 2023. @EISS brings early-career researchers in European security together and gives them a place to present and discuss their work with colleagues from across the continent. John and Eugenio are two of the researchers who have grown with that community, and their work holds up against the best in the field.\n\nCongratulations to both.",
+      "bluesky": "Congratulations to John Helferich, winner of the PSA Best Dissertation Prize in International Relations, and to Eugenio Sánchez, who has defended his PhD at Sciences Po. Both are part of the community of European security researchers EISS has built."
+    }
   }
 ]

@@ -919,6 +919,19 @@ def test_a_missed_campaign_post_is_not_caught_up(monkeypatch, tmp_path):
     assert sp.campaign_missed({"campaign::2026-11-11::eiss-at-ten"}, sp.dt.date(2026, 11, 12)) == []
 
 
+def test_preview_does_not_count_future_campaign_posts_as_missed(monkeypatch, tmp_path):
+    _campaign(monkeypatch, tmp_path, [dict(_LAUNCH, date="2999-01-01")])
+    monkeypatch.setenv("SHOW_FUTURE", "1")
+    assert sp.campaign_missed(set()) == []
+
+
+def test_preview_news_waits_only_on_a_real_campaign_day(monkeypatch, tmp_path):
+    _news(monkeypatch, tmp_path, [{"date": "2026-11-10", "title": "A", "excerpt": "x"}])
+    _campaign(monkeypatch, tmp_path, [dict(_LAUNCH, date="2999-01-01")])
+    monkeypatch.setenv("SHOW_FUTURE", "1")
+    assert [p.title for p in sp.news_today(sp.read_news(), sp.read_campaign())] == ["A"]
+
+
 def test_board_post_about_someone_who_left_is_held(monkeypatch, tmp_path):
     _campaign(monkeypatch, tmp_path, [dict(_BOARD, member="Dr A B")])
     board = tmp_path / "board.json"

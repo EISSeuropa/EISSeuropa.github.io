@@ -351,7 +351,9 @@ def campaign_missed(posted: set[str], today: dt.date | None = None) -> list[dict
     (#2390): they are not caught up with the next day's post. The run fails so
     the failure alarm reports them, and the maintainer gives each a free day
     in data/campaign-posts.json, or deletes it."""
-    today = today or _today()
+    # The real date even in a preview: _today() is date.max under SHOW_FUTURE,
+    # which would count every future post as missed and fail the PR preview.
+    today = today or (dt.datetime.now(dt.timezone.utc).date() if os.environ.get("SHOW_FUTURE") else _today())
     gone = _departed()
     return [e for e in _campaign_entries()
             if e["date"] < today.isoformat() and e.get("member") not in gone and campaign_key(e) not in posted]
@@ -980,8 +982,11 @@ def news_today(news: list[Post], campaign: list[Post], today: dt.date | None = N
     item waits for the next day without one (one post a day, #2390), unless
     its social.urgent is set. The PR check (check-campaign-posts.py) already
     refuses an item dated on a campaign day, so this catches a merge on one."""
-    today = (today or _today()).isoformat()
-    if today not in campaign_days() and not campaign:
+    # A preview (SHOW_FUTURE) reads every future campaign post and has
+    # _today() at date.max: judge it on the real date and that day's posts.
+    preview = bool(os.environ.get("SHOW_FUTURE"))
+    today = (today or (dt.datetime.now(dt.timezone.utc).date() if preview else _today())).isoformat()
+    if today not in campaign_days() and (preview or not campaign):
         return news
     waiting = [p for p in news if not p.urgent]
     for p in waiting:
