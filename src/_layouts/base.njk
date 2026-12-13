@@ -43,7 +43,9 @@
      (#794). `paper` is the pagination alias set by paper.njk; it is undefined
      on every other page, so this block only renders on /papers/<slug>.html.
      These MUST live in <head> — Scholar ignores body meta tags. #}
-  {%- if paper and paper.slug %}
+  {#- English pages only (#1224): a translated paper page would otherwise give
+      Scholar a second record of the same presentation. -#}
+  {%- if paper and paper.slug and lang == "en" %}
   <meta name="citation_title" content="{{ paper.title }}">
   {%- for a in paper.authorNames %}
   <meta name="citation_author" content="{{ a }}">

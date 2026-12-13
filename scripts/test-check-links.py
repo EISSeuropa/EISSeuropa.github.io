@@ -12,6 +12,7 @@ SKIP_HOSTS are pinned:
     5xx that clears -> retried on a widening pause, then passes (#1423)
     TLS cut        -> retried, then reported unreachable rather than broken
     conn reset     -> same, one layer down (#1628)
+    DNS EAI_AGAIN  -> same: the runner's resolver, not the domain (#2447)
     502/503/504    -> retried, then reported unreachable without failing
     5xx on a fallback (GET after HEAD 405, unverified retry) -> "HTTP <code>"
     other 5xx/DNS -> still broken
@@ -199,6 +200,20 @@ u, st = check_external(f'{base}/ok')
 urllib.request.urlopen = ns['urllib'].request.urlopen = real
 print(f'  connection reset every time -> {st!r} after {resets["n"]} attempt(s)')
 fails += [] if st == 'unreachable' else ['a reset connection should report unreachable, not broken']
+
+# A temporary resolver failure (EAI_AGAIN) is retried and then reported as
+# unreachable, like a reset: it says nothing about the domain (#2447). A domain
+# that does not exist (EAI_NONAME) stays broken, pinned in report_case('dns').
+dns_again = {'n': 0}
+def resolver_down(req, **kw):
+    dns_again['n'] += 1
+    raise urllib.error.URLError(socket.gaierror(socket.EAI_AGAIN, 'Temporary failure in name resolution'))
+ns['TIMEOUT_PAUSES'] = (0.05, 0.05)
+urllib.request.urlopen = ns['urllib'].request.urlopen = resolver_down
+u, st = check_external(f'{base}/ok')
+urllib.request.urlopen = ns['urllib'].request.urlopen = real
+print(f'  temporary DNS failure every time -> {st!r} after {dns_again["n"]} attempt(s)')
+fails += [] if (st == 'unreachable' and dns_again['n'] > 1) else ['a temporary DNS failure should be retried and report unreachable, not broken']
 
 # A host that accepts the connection and never answers must exhaust the
 # schedule and come back as the "timeout" sentinel, which the report prints as

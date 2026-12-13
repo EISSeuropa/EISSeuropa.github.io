@@ -104,6 +104,10 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ## [Unreleased]
 
+### Added
+
+- **Anthology abstracts in French and German.** Each of the 294 Anthology papers with an abstract has a French page (`/papers/<slug>.fr.html`) and a German page (`/papers/<slug>.de.html`). The abstract is shown in the page's language under a note that it is an EISS translation and that the English abstract submitted by the authors is authoritative, with a link to the original. Titles, names, affiliations and panels stay in their original language, theme labels use their French and German names, and the language switcher on every paper page offers EN, FR and DE. Google Scholar keeps reading the English pages only. A CI check flags any new abstract without a French or German translation. Part of [#1224](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/1224).
+
 ### Changed
 
 - **New page share cards.** Every share card made by `scripts/make-share-cards.py` follows the default card: the white EISS at Ten logo, then the section, the page title, a short line and the address, laid out from the bottom. Pages about the conferences and the network (ESSC 2027, the conference archive, the Initiative, Membership, Members' Events, Euro-SWAMOS) show a photo from the 2019, 2021 or 2025 conference, or the Euro-SWAMOS group photo, under the same dark blue overlay. The other pages show a dark blue field with the EISS constellation, the Anthology mark (Atlas themes and papers) or the Belvedere mark (the blog). Alt texts name the logo and the photo. The Anthology card and the Atlas map card keep their own designs.

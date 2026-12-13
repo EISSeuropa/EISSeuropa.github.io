@@ -3,9 +3,9 @@
 // One page per ESSC paper that has something to land on — an abstract or an
 // external published-version link (or DOI). Title-only papers are skipped:
 // they would be thin content Google Scholar won't index, and they remain
-// deep-linkable by their slug anchor in the Conference Navigator. Pages are
-// EN-only (titles and abstracts are in their original language; no machine
-// translation, no ×3 explosion).
+// deep-linkable by their slug anchor in the Conference Navigator. These are
+// the English pages. A paper whose abstract has a translation also gets
+// /papers/<slug>.<lang>.html from paperPagesI18n.js (#1224).
 //
 // Driven by paperIndex.js — the SAME deduplicated paper list the Navigator
 // renders — so every landing page is reachable from the Navigator (its title
@@ -15,12 +15,19 @@
 const paperIndex = require("./paperIndex.js");
 const paperLinks = require("./paperLinks.json"); // confirmed publication matches, keyed by slug
 const site = require("./site.js");
+const paperTranslations = require("./paperTranslations.js"); // { fr: { slug: abstract } } (#1224)
 const { neighbours } = require("./paperAdjacency.js"); // shared corpus adjacency (#1148/#1188)
 
 // Related papers (#1148): the corpus adjacency rendered as a short static
 // list on each landing page, so a paper page is no longer a dead end. The
 // scoring lives in paperAdjacency.js, shared with the Atlas edge layer.
 const RELATED_MAX = 4;
+// Languages a paper's abstract is translated into, so a translated page links
+// its neighbours in the reader's language where they have one.
+function langsOf(slug) {
+  return Object.keys(paperTranslations).filter((lang) => paperTranslations[lang][slug]);
+}
+
 function computeRelated(pages) {
   return neighbours(pages, RELATED_MAX).map((list) =>
     list.map(({ index }) => ({
@@ -28,6 +35,7 @@ function computeRelated(pages) {
       title: pages[index].title,
       year: pages[index].year,
       conferenceLabel: pages[index].conferenceLabel,
+      langs: langsOf(pages[index].slug),
     }))
   );
 }
@@ -45,7 +53,7 @@ module.exports = function () {
   pages.forEach((p) => {
     (byYear[p.year] = byYear[p.year] || []).push(p);
   });
-  const linkOf = (p) => (p ? { slug: p.slug, title: p.title } : null);
+  const linkOf = (p) => (p ? { slug: p.slug, title: p.title, langs: langsOf(p.slug) } : null);
   const relatedOf = computeRelated(pages);
 
   return pages
@@ -70,6 +78,11 @@ module.exports = function () {
         conferenceUrl: p.conferenceUrl, // bare edition page; paper-page-body appends #panel-/#programme
         panel: p.panel,
         abstract: p.abstract || null,
+        // Translated abstracts (#1224), keyed by language. Only papers with an
+        // English abstract can have one.
+        abstractTr: p.abstract
+          ? Object.fromEntries(langsOf(p.slug).map((lang) => [lang, paperTranslations[lang][p.slug]]))
+          : {},
         abstractUrl: p.abstractUrl || null,
         publishedUrl: p.publishedUrl || null,
         doi: p.doi || null,
