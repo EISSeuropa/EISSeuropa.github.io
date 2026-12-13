@@ -426,6 +426,14 @@ def check_external(url, _retry=True, _attempt=1):
         # from a laptop. The larger the response the likelier the cut, so the
         # split was arbitrary rather than meaningful.
         reason_e = getattr(e, "reason", e)
+        # "Temporary failure in name resolution" (EAI_AGAIN) is the runner's
+        # resolver giving up, not an answer about the domain. On 13 Dec 2026
+        # it failed #2447 twice on scholarlycommons.law.case.edu, which served
+        # the page normally at the same time. A domain that does not exist
+        # comes back as EAI_NONAME ("Name or service not known") and stays
+        # broken.
+        if isinstance(reason_e, socket.gaierror) and reason_e.errno == socket.EAI_AGAIN:
+            return _again("unreachable")
         if (
             "UNEXPECTED_EOF_WHILE_READING" in str(e)
             or "SSLEOFError" in e.__class__.__name__
