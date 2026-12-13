@@ -45,3 +45,10 @@ jobs:
 
       - name: Check chrome-string key parity (en / fr / de)
         run: node scripts/check-i18n-keys.js
+
+      # Every Anthology abstract has a translation in each language that has
+      # a paperAbstracts<Lang>.json, and none has gone stale (#1224). A newly
+      # synced ESSC abstract turns this red until it is translated: see
+      # docs/i18n.md, "Paper abstracts".
+      - name: Check translated paper abstracts
+        run: node scripts/check-abstract-translations.mjs

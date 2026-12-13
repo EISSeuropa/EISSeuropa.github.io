@@ -5929,6 +5929,16 @@ a.programme-live-tag:focus-visible {
 }
 .pub-bibtex-copy:hover { border-color: var(--accent); color: var(--accent); }
 
+/* Label above a translated abstract on /papers/<slug>.<lang>.html (#1224):
+   says whose translation it is and links the English original. */
+.paper-translation-note {
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--border);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
 /* "Cite this paper" block — on every paper page (copy BibTeX, download
    .bib / .ris). Set off from the actions above with a quiet rule. */
 .paper-cite {

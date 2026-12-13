@@ -1,4 +1,4 @@
-{# English-only per-paper landing page body.
+{# Per-paper landing page body, in English or a translation (#1224).
    Reads: paper, paperIndex, site.
    Requires: paper (paperPages pagination entry from paper.njk, including
              slug, title, year, conferenceLabel, conferenceUrl, authorNames,
@@ -13,9 +13,18 @@
              and doi default to null there, omitting the relevant detail.
              Outlet falls back from publishedJournal to publishedPublisher. Without
              publishedUrl, citation controls describe the presentation.
-   No locale parameter. Optional paper fields and their data defaults are
-   defined in src/_data/paperPages.js. #}
+   Locale: `lang` (front matter of paper-i18n.njk, absent on paper.njk)
+   picks the chrome strings in i18n.js `paper` and the locale of the Anthology
+   and Atlas links. Paper data (titles, names, affiliations, panels, journal
+   details) stays in its original language and keeps lang="en". On a
+   translated page `paper.abstract` is the translation, labelled as such.
+   Optional paper fields and their data defaults are defined in
+   src/_data/paperPages.js. #}
 {% from "icons.njk" import icon %}
+{%- set _pl = lang or "en" -%}
+{%- set pt = i18n[_pl].paper -%}
+{%- set sfx = "" if _pl == "en" else "." + _pl -%}
+{%- set _event = paper.conferenceLabel + " " + paper.year -%}
 
 {# Mobile-only sticky Back (#889, item 4). Keeps an entry-aware exit in reach
    while scrolling a long abstract. Hidden on desktop, where the breadcrumb sits
@@ -23,12 +32,13 @@
    in-article one) to history.back() with a referrer-aware label. #}
 <div class="paper-back-sticky">
   <div class="container">
-    <a class="btn btn-secondary btn-sm" href="/anthology.html?view=papers&amp;paper={{ paper.slug }}"
+    <a class="btn btn-secondary btn-sm" href="/anthology{{ sfx }}.html?view=papers&amp;paper={{ paper.slug }}"
        data-paper-back
        data-back-conf-path="{{ paper.conferenceUrl }}"
-       data-back-event="{{ paper.conferenceLabel }} {{ paper.year }}"
-       data-back-anthology="Back to the Anthology"
-       data-back-generic="Back">{{ icon("arrow-left") }} <span data-back-label>All papers</span></a>
+       data-back-event="{{ _event }}"
+       data-back-to="{{ pt.backTo }}"
+       data-back-anthology="{{ pt.backToAnthology }}"
+       data-back-generic="{{ pt.back }}">{{ icon("arrow-left") }} <span data-back-label>{{ pt.allPapers }}</span></a>
   </div>
 </div>
 
@@ -36,13 +46,13 @@
   <div class="container">
     {# Breadcrumb trail (#889, item 2): a fixed second exit, correct even on a
        direct landing from search and independent of the referrer. EN-only,
-       like the rest of this page. The visible trail and the BreadcrumbList
+       the paper data stays in its language. The visible trail and the BreadcrumbList
        JSON-LD at the foot are kept identical. #}
-    <nav class="breadcrumb" aria-label="Breadcrumb" lang="en">
-      <a href="/">EISS</a>
-      <a href="/anthology.html">Anthology</a>
-      <a href="{{ paper.conferenceUrl }}">{{ paper.conferenceLabel }} {{ paper.year }}</a>
-      <span aria-current="page">{{ paper.title }}</span>
+    <nav class="breadcrumb" aria-label="{{ pt.breadcrumb }}">
+      <a href="{{ '/' if _pl == 'en' else '/index' + sfx + '.html' }}">EISS</a>
+      <a href="/anthology{{ sfx }}.html">{{ pt.anthology }}</a>
+      <a href="{{ paper.conferenceUrl }}" lang="en">{{ _event }}</a>
+      <span aria-current="page" lang="en">{{ paper.title }}</span>
     </nav>
     <h1 lang="en">{{ paper.title }}</h1>
     {%- if paper.prize %}
@@ -64,9 +74,11 @@
     {# Research-theme tags (#1149). Each links to the by-paper view filtered to
        that theme (paper-filter.js restores it from the URL). Reuses the
        list view's chip styling; the anchor variant is styled alongside it.
-       The dot carries the theme's Atlas hue (#1660). #}
+       The dot carries the theme's Atlas hue (#1660). A translated page shows
+       the theme's label from corpus.themeLabels, and the filter keeps the
+       English name, which is what paper-filter.js matches. #}
     <p class="paper-themes">
-      {%- for th in paper.themes %}{% set dot = paperIndex.themeDot[th] %}<a class="paper-theme-chip" lang="en"{% if dot %} style="--chip-dot: {{ dot }}"{% endif %} href="/anthology.html?view=papers&theme={{ th | urlencode }}">{{ th }}</a>{% endfor %}
+      {%- for th in paper.themes %}{% set dot = paperIndex.themeDot[th] %}{% set thLabel = th %}{% if _pl != "en" %}{% for k, v in corpus.themeLabels %}{% if v.en == th %}{% set thLabel = v[_pl] %}{% endif %}{% endfor %}{% endif %}<a class="paper-theme-chip"{% if thLabel == th %} lang="en"{% endif %}{% if dot %} style="--chip-dot: {{ dot }}"{% endif %} href="/anthology{{ sfx }}.html?view=papers&theme={{ th | urlencode }}">{{ thLabel }}</a>{% endfor %}
     </p>
     {%- endif %}
   </div>
@@ -74,7 +86,7 @@
 
 <section class="section-tight">
   <div class="container">
-    <article class="prose" lang="en" style="max-width: 48rem;">
+    <article class="prose" style="max-width: 48rem;">
       {%- if paper.publishedUrl %}
       {# Published version (#805). Auto-matched by author + title, so flagged a
          "Beta feature" that may be wrong. The outlet line, author byline and
@@ -84,12 +96,12 @@
       {%- set _isPreprint = paper.publishedType and ("preprint" in paper.publishedType | lower or "working" in paper.publishedType | lower) -%}
       <aside class="pub-match" aria-labelledby="pub-match-h-{{ paper.slug }}">
         <div class="pub-match-head">
-          <span class="pub-match-badge">Beta feature</span>
-          <h2 class="pub-match-title" id="pub-match-h-{{ paper.slug }}">Published version</h2>
-          {%- if paper.publishedType %}<span class="pub-type-chip">{{ paper.publishedType }}</span>{% endif %}
+          <span class="pub-match-badge">{{ pt.betaFeature }}</span>
+          <h2 class="pub-match-title" id="pub-match-h-{{ paper.slug }}">{{ pt.publishedVersion }}</h2>
+          {%- if paper.publishedType %}<span class="pub-type-chip" lang="en">{{ paper.publishedType }}</span>{% endif %}
         </div>
         <p class="pub-match-lead">
-          Presented at <a href="{{ paper.conferenceUrl }}">{{ paper.conferenceLabel }} {{ paper.year }}</a>, {% if _isPreprint %}later released as a preprint{% elif paper.publishedJournal %}later published in <em lang="en">{{ paper.publishedJournal }}</em>{% else %}later published{% endif %}{% if paper.publishedYear %} ({{ paper.publishedYear }}){% endif %}.
+          {{ pt.presentedAt }} <a href="{{ paper.conferenceUrl }}" lang="en">{{ _event }}</a>, {% if _isPreprint %}{{ pt.laterPreprint }}{% elif paper.publishedJournal %}{{ pt.laterPublishedIn }} <em lang="en">{{ paper.publishedJournal }}</em>{% else %}{{ pt.laterPublished }}{% endif %}{% if paper.publishedYear %} ({{ paper.publishedYear }}){% endif %}.
         </p>
         {%- if paper.publishedTitle %}
         {# The published title can differ from the conference title, so it is
@@ -100,33 +112,39 @@
           {%- if paper.publishedAuthors.length %}
           {# The published byline can add or drop co-authors versus the
              conference presenters, so it is listed in full. #}
-          <dt>Published as</dt><dd lang="en">{{ paper.publishedAuthors | join(', ') }}</dd>
+          <dt>{{ pt.publishedAs }}</dt><dd lang="en">{{ paper.publishedAuthors | join(', ') }}</dd>
           {%- endif %}
           {%- if paper.publishedJournal %}
-          <dt>Outlet</dt><dd lang="en">{{ paper.publishedJournal }}{% if paper.publishedVolume %}, vol.&nbsp;{{ paper.publishedVolume }}{% endif %}{% if paper.publishedIssue %}, no.&nbsp;{{ paper.publishedIssue }}{% endif %}{% if paper.publishedPages %}, pp.&nbsp;{{ paper.publishedPages }}{% endif %}</dd>
+          <dt>{{ pt.outlet }}</dt><dd><span lang="en">{{ paper.publishedJournal }}</span>{% if paper.publishedVolume %}, {{ pt.vol }}&nbsp;{{ paper.publishedVolume }}{% endif %}{% if paper.publishedIssue %}, {{ pt.no }}&nbsp;{{ paper.publishedIssue }}{% endif %}{% if paper.publishedPages %}, {{ pt.pp }}&nbsp;{{ paper.publishedPages }}{% endif %}</dd>
           {%- elif paper.publishedPublisher %}
-          <dt>Outlet</dt><dd lang="en">{{ paper.publishedPublisher }}</dd>
+          <dt>{{ pt.outlet }}</dt><dd lang="en">{{ paper.publishedPublisher }}</dd>
           {%- endif %}
           {%- if paper.doi %}
           <dt>DOI</dt><dd><a href="https://doi.org/{{ paper.doi }}">{{ paper.doi }}</a></dd>
           {%- endif %}
         </dl>
         <div class="pub-match-actions">
-          <a class="btn btn-secondary btn-sm" href="{{ paper.publishedUrl }}" target="_blank" rel="noopener">{{ icon("external-link") }} Read the published version</a>
+          <a class="btn btn-secondary btn-sm" href="{{ paper.publishedUrl }}" target="_blank" rel="noopener">{{ icon("external-link") }} {{ pt.readPublished }}</a>
         </div>
         {# Cite controls live here when published — the citation is of the
            published version this card describes. #}
         {% include "paper-cite-block.njk" %}
-        <p class="pub-match-note">Matched automatically by comparing authors and titles, so it may be inaccurate, and the published author list can differ from the conference presenters. <a href="mailto:{{ site.contactEmail }}?subject=Publication%20match%3A%20{{ paper.slug }}">Let us know</a> if it looks wrong.</p>
+        {%- set _mailLink %}<a href="mailto:{{ site.contactEmail }}?subject=Publication%20match%3A%20{{ paper.slug }}">{{ pt.letUsKnow }}</a>{% endset %}
+        <p class="pub-match-note">{{ pt.matchNote | replace("{link}", _mailLink) | safe }}</p>
       </aside>
       {%- endif %}
       {%- if paper.abstract %}
-      <h2>Abstract</h2>
-      <p>{{ paper.abstract | markQuotes | safe }}</p>
+      <h2>{{ pt.abstract }}</h2>
+      {%- if _pl != "en" %}
+      {# Translated abstract (#1224): always labelled, with the English
+         original one click away. #}
+      <p class="paper-translation-note">{{ pt.translationNote }} <a href="/papers/{{ paper.slug }}.html" hreflang="en">{{ pt.readOriginal }}</a></p>
+      {%- endif %}
+      <p lang="{{ _pl }}">{{ paper.abstract | markQuotes | safe }}</p>
       {%- endif %}
       {%- if paper.panel %}
       {# Panel title links to that panel's anchor in the edition programme. #}
-      <p class="muted" lang="en"><strong>Panel:</strong> <a href="{{ paper.conferenceUrl }}#panel-{{ paper.panel | slugify }}">{{ paper.panel }}</a></p>
+      <p class="muted"><strong>{{ pt.panel }}</strong> <a href="{{ paper.conferenceUrl }}#panel-{{ paper.panel | slugify }}" lang="en">{{ paper.panel }}</a></p>
       {%- endif %}
       {# Adaptive Back (#889). Stands apart from the secondary actions and is a
          touch larger, with a return arrow. Baseline: a real anchor to the index
@@ -134,23 +152,24 @@
          a referrer-aware label when the reader came from a same-origin page,
          returning them to their exact filtered index + scroll. #}
       <p style="margin-top: var(--space-5);">
-        <a class="btn btn-secondary" href="/anthology.html?view=papers&amp;paper={{ paper.slug }}"
+        <a class="btn btn-secondary" href="/anthology{{ sfx }}.html?view=papers&amp;paper={{ paper.slug }}"
            data-paper-back
            data-back-conf-path="{{ paper.conferenceUrl }}"
-           data-back-event="{{ paper.conferenceLabel }} {{ paper.year }}"
-           data-back-anthology="Back to the Anthology"
-           data-back-generic="Back">{{ icon("arrow-left") }} <span data-back-label>All papers</span></a>
+           data-back-event="{{ _event }}"
+           data-back-to="{{ pt.backTo }}"
+           data-back-anthology="{{ pt.backToAnthology }}"
+           data-back-generic="{{ pt.back }}">{{ icon("arrow-left") }} <span data-back-label>{{ pt.allPapers }}</span></a>
       </p>
       <p style="margin-top: var(--space-4); display: flex; gap: var(--space-3); flex-wrap: wrap;">
-        {%- if paper.abstractUrl %}<a class="btn btn-secondary btn-sm" href="{{ paper.abstractUrl }}" target="_blank" rel="noopener">{{ icon("external-link") }} View on Indico</a>{% endif %}
-        <a class="btn btn-secondary btn-sm" href="{{ paper.conferenceUrl }}#programme">{{ icon("file-text") }} {{ paper.conferenceLabel }} {{ paper.year }} programme</a>
+        {%- if paper.abstractUrl %}<a class="btn btn-secondary btn-sm" href="{{ paper.abstractUrl }}" target="_blank" rel="noopener">{{ icon("external-link") }} {{ pt.viewIndico }}</a>{% endif %}
+        <a class="btn btn-secondary btn-sm" href="{{ paper.conferenceUrl }}#programme">{{ icon("file-text") }} {{ pt.programme | replace("{event}", _event) }}</a>
         {# Reciprocal Atlas link (#1189): the map spotlights this paper via the
            ?find= deep link the Find control reads (#1154). The apostrophe is
            percent-encoded by hand: `urlencode` follows encodeURIComponent,
            which deliberately leaves ' alone, and autoescaping then emits it
            as &#39; — a literal # in the attribute, which the link checker
            reads as an anchor. Browsers cope, the checker rightly does not. #}
-        <a class="btn btn-secondary btn-sm" href="/anthology-atlas.html?find={{ paper.title | urlencode | replace("'", "%27") }}">{{ icon("share-2") }} See this on the Atlas</a>
+        <a class="btn btn-secondary btn-sm" href="/anthology-atlas{{ sfx }}.html?find={{ paper.title | urlencode | replace("'", "%27") }}">{{ icon("share-2") }} {{ pt.seeAtlas }}</a>
       </p>
       {# Cite this paper (#805). When the paper has a confirmed publication the
          cite controls live in the published-version card above (the citation is
@@ -159,7 +178,7 @@
          RIS file imports directly into Zotero, Mendeley, EndNote and RefWorks. #}
       {%- if not paper.publishedUrl %}
       <section class="paper-cite" aria-labelledby="cite-h-{{ paper.slug }}">
-        <h2 class="paper-cite-title" id="cite-h-{{ paper.slug }}">Cite this presentation</h2>
+        <h2 class="paper-cite-title" id="cite-h-{{ paper.slug }}">{{ pt.citeTitle }}</h2>
         {% include "paper-cite-block.njk" %}
       </section>
       {%- endif %}
@@ -169,13 +188,13 @@
          Entries the prev/next nav below already shows are filtered out. #}
       {%- if paper.related and paper.related.length %}
       <nav class="paper-related" aria-labelledby="related-h-{{ paper.slug }}">
-        <h2 class="paper-related__title" id="related-h-{{ paper.slug }}">Related in the Anthology</h2>
+        <h2 class="paper-related__title" id="related-h-{{ paper.slug }}">{{ pt.related }}</h2>
         <ul class="paper-related__list">
           {%- for r in paper.related %}
           <li class="paper-related__item">
-            <a class="paper-related__link" href="/papers/{{ r.slug }}.html">
+            <a class="paper-related__link" href="/papers/{{ r.slug }}{{ sfx if (r.langs and _pl in r.langs) }}.html">
               <span class="paper-related__paper" lang="en">{{ r.title }}</span>
-              <span class="paper-related__meta">{{ r.conferenceLabel }} {{ r.year }}</span>
+              <span class="paper-related__meta" lang="en">{{ r.conferenceLabel }} {{ r.year }}</span>
             </a>
           </li>
           {%- endfor %}
@@ -185,16 +204,16 @@
       {# Within-edition prev/next (#889, item 3): page through this edition's
          papers in the Anthology's by-paper order, without returning to the index. #}
       {%- if paper.editionPrev or paper.editionNext %}
-      <nav class="paper-prevnext" aria-label="More from {{ paper.conferenceLabel }} {{ paper.year }}">
+      <nav class="paper-prevnext" aria-label="{{ pt.moreFrom | replace("{event}", _event) }}">
         {%- if paper.editionPrev %}
-        <a class="paper-prevnext__link paper-prevnext__prev" href="/papers/{{ paper.editionPrev.slug }}.html" rel="prev">
+        <a class="paper-prevnext__link paper-prevnext__prev" href="/papers/{{ paper.editionPrev.slug }}{{ sfx if (paper.editionPrev.langs and _pl in paper.editionPrev.langs) }}.html" rel="prev">
           {{ icon("arrow-left") }}
-          <span class="paper-prevnext__body"><span class="paper-prevnext__label">Previous in {{ paper.conferenceLabel }} {{ paper.year }}</span><span class="paper-prevnext__title" lang="en">{{ paper.editionPrev.title }}</span></span>
+          <span class="paper-prevnext__body"><span class="paper-prevnext__label">{{ pt.previousIn | replace("{event}", _event) }}</span><span class="paper-prevnext__title" lang="en">{{ paper.editionPrev.title }}</span></span>
         </a>
         {%- endif %}
         {%- if paper.editionNext %}
-        <a class="paper-prevnext__link paper-prevnext__next" href="/papers/{{ paper.editionNext.slug }}.html" rel="next">
-          <span class="paper-prevnext__body"><span class="paper-prevnext__label">Next in {{ paper.conferenceLabel }} {{ paper.year }}</span><span class="paper-prevnext__title" lang="en">{{ paper.editionNext.title }}</span></span>
+        <a class="paper-prevnext__link paper-prevnext__next" href="/papers/{{ paper.editionNext.slug }}{{ sfx if (paper.editionNext.langs and _pl in paper.editionNext.langs) }}.html" rel="next">
+          <span class="paper-prevnext__body"><span class="paper-prevnext__label">{{ pt.nextIn | replace("{event}", _event) }}</span><span class="paper-prevnext__title" lang="en">{{ paper.editionNext.title }}</span></span>
           {{ icon("arrow-right") }}
         </a>
         {%- endif %}
@@ -217,8 +236,11 @@
   "isPartOf": { "@type": "Event", "name": "European Security Studies Conference {{ paper.year }}" },
   "publisher": { "@type": "Organization", "name": "European Initiative for Security Studies" },
   {% if paper.abstract %}"abstract": {{ paper.abstract | dump | safe }},{% endif %}
-  "inLanguage": "en",
-  "url": {{ (site.url + "/papers/" + paper.slug + ".html") | dump | safe }}
+  "inLanguage": "{{ _pl }}",
+  {%- if _pl != "en" %}
+  "translationOfWork": { "@id": {{ (site.url + "/papers/" + paper.slug + ".html") | dump | safe }} },
+  {%- endif %}
+  "url": {{ (site.url + "/papers/" + paper.slug + sfx + ".html") | dump | safe }}
 }
 </script>
 
@@ -228,10 +250,10 @@
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   "itemListElement": [
-    { "@type": "ListItem", "position": 1, "name": "EISS", "item": {{ (site.url + "/") | dump | safe }} },
-    { "@type": "ListItem", "position": 2, "name": "Anthology", "item": {{ (site.url + "/anthology.html") | dump | safe }} },
+    { "@type": "ListItem", "position": 1, "name": "EISS", "item": {{ (site.url + ("/" if _pl == "en" else "/index" + sfx + ".html")) | dump | safe }} },
+    { "@type": "ListItem", "position": 2, "name": {{ pt.anthology | dump | safe }}, "item": {{ (site.url + "/anthology" + sfx + ".html") | dump | safe }} },
     { "@type": "ListItem", "position": 3, "name": {{ (paper.conferenceLabel + " " + (paper.year | string)) | dump | safe }}, "item": {{ (site.url + paper.conferenceUrl) | dump | safe }} },
-    { "@type": "ListItem", "position": 4, "name": {{ paper.title | dump | safe }}, "item": {{ (site.url + "/papers/" + paper.slug + ".html") | dump | safe }} }
+    { "@type": "ListItem", "position": 4, "name": {{ paper.title | dump | safe }}, "item": {{ (site.url + "/papers/" + paper.slug + sfx + ".html") | dump | safe }} }
   ]
 }
 </script>

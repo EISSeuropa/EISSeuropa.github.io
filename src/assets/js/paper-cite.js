@@ -28,7 +28,7 @@
       box.hidden = !willOpen;
       btn.setAttribute("aria-expanded", String(willOpen));
       var label = btn.querySelector("[data-cite-toggle-label]");
-      if (label) label.textContent = willOpen ? "Hide BibTeX" : "Show BibTeX";
+      if (label) label.textContent = willOpen ? (btn.getAttribute("data-label-hide") || "Hide BibTeX") : (btn.getAttribute("data-label-show") || "Show BibTeX");
     });
   });
 
@@ -58,7 +58,7 @@
     ta.style.opacity = "0";
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand("copy"); flash(btn, "Copied"); } catch (e) { /* no-op */ }
+    try { document.execCommand("copy"); flash(btn, btn.getAttribute("data-label-copied") || "Copied"); } catch (e) { /* no-op */ }
     document.body.removeChild(ta);
   }
 
@@ -68,7 +68,7 @@
       if (!pre) return;
       var text = pre.innerText;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () { flash(btn, "Copied"); }, function () { fallbackCopy(text, btn); });
+        navigator.clipboard.writeText(text).then(function () { flash(btn, btn.getAttribute("data-label-copied") || "Copied"); }, function () { fallbackCopy(text, btn); });
       } else {
         fallbackCopy(text, btn);
       }

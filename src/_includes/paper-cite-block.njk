@@ -6,12 +6,13 @@
    until paper-cite.js reveals it, so no-JS readers see no dead buttons; the
    page's citation_* metadata still lets reference-manager connectors save it. #}
 {% from "icons.njk" import icon %}
+{%- set pt = i18n[lang or "en"].paper -%}
 <div class="paper-cite-actions" data-cite hidden>
-  <button class="btn btn-secondary btn-sm" type="button" data-cite-toggle aria-expanded="false" aria-controls="cite-bib-{{ paper.slug }}">{{ icon("file-text") }} <span data-cite-toggle-label>Show BibTeX</span></button>
-  <button class="btn btn-secondary btn-sm" type="button" data-cite-download="bib" data-cite-name="{{ paper.slug }}">{{ icon("download") }} Download .bib</button>
-  <button class="btn btn-secondary btn-sm" type="button" data-cite-download="ris" data-cite-name="{{ paper.slug }}" data-cite-ris="{{ paper.ris }}">{{ icon("download") }} Download .ris</button>
+  <button class="btn btn-secondary btn-sm" type="button" data-cite-toggle data-label-show="{{ pt.showBibtex }}" data-label-hide="{{ pt.hideBibtex }}" aria-expanded="false" aria-controls="cite-bib-{{ paper.slug }}">{{ icon("file-text") }} <span data-cite-toggle-label>{{ pt.showBibtex }}</span></button>
+  <button class="btn btn-secondary btn-sm" type="button" data-cite-download="bib" data-cite-name="{{ paper.slug }}">{{ icon("download") }} {{ pt.downloadBib }}</button>
+  <button class="btn btn-secondary btn-sm" type="button" data-cite-download="ris" data-cite-name="{{ paper.slug }}" data-cite-ris="{{ paper.ris }}">{{ icon("download") }} {{ pt.downloadRis }}</button>
 </div>
 <div class="pub-bibtex" id="cite-bib-{{ paper.slug }}" hidden>
-  <button class="pub-bibtex-copy" type="button" data-bibtex-copy>Copy</button>
+  <button class="pub-bibtex-copy" type="button" data-bibtex-copy data-label-copied="{{ pt.copied }}">{{ pt.copy }}</button>
   <pre data-cite-bibtex><code>{{ paper.bibtex }}</code></pre>
 </div>

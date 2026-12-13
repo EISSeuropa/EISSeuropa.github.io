@@ -41,7 +41,7 @@
     var confPath = el.getAttribute("data-back-conf-path");
     var label;
     if (confPath && path === confPath) {
-      label = "Back to " + (el.getAttribute("data-back-event") || "the conference");
+      label = (el.getAttribute("data-back-to") || "Back to {event}").replace("{event}", el.getAttribute("data-back-event") || "the conference");
     } else if (/\/(anthology|papers|speakers)(\.(fr|de))?\.html$/.test(path)) {
       label = el.getAttribute("data-back-anthology") || "Back to the Anthology";
     } else {

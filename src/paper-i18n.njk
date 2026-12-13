@@ -1,0 +1,23 @@
+---
+pagination:
+  data: paperPagesI18n
+  size: 1
+  alias: paper
+  addAllPagesToCollections: true
+layout: base.njk
+permalink: "/papers/{{ paper.slug }}.{{ paper.lang }}.html"
+navKey: "navigator"
+ogType: article
+eleventyComputed:
+  lang: "{{ paper.lang }}"
+  metaImage: "{% if paperCards[paper.slug] %}/assets/images/papers/{{ paper.slug }}.jpg{% else %}/assets/images/anthology-meta.jpg{% endif %}"
+  metaImageAlt: "{{ paperCards[paper.slug].alt | safe if paperCards[paper.slug] }}"
+  title: "{{ paper.title | safe }}"
+  description: "{{ (paper.authorNames | join(', ') + ' (' + paper.conferenceName + '). ' + (paper.abstract or '') | striptags) | trim | truncate(200) | safe }}"
+---
+{# Translated paper landing page (#1224): /papers/<slug>.<lang>.html, one per
+   translation in paperTranslations.js. Same body as /papers/<slug>.html, with
+   the chrome from i18n.js and the abstract in the page's language, labelled
+   as an EISS translation. The English page stays the one Google Scholar
+   indexes: base.njk emits the citation_* meta on English pages only. #}
+{% include "paper-page-body.njk" %}
