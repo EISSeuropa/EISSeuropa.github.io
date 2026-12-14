@@ -596,6 +596,24 @@
       "slug": "giulia-bretel-de-simone"
     },
     {
+      "name": "Uveis Smajli",
+      "role": "Support Staff",
+      "alt": "Uveis Smajli",
+      "photo": "/assets/images/board/uveis-smajli.jpg",
+      "position": "Cybersecurity & Policy Researcher | COO Kit Center",
+      "institution": "Kit Center",
+      "country": "Kosovo",
+      "bio": "Uveis Smajli is a final-year Cybersecurity student at Kolegji AAB in Pristina and COO at Kit Center L.L.C., specializing in offensive security, cyber diplomacy, and European security policy. A former policy research intern at the Kosovar Centre for Security Studies (KCSS) and two-time DCAF Young Faces fellow, he has published on Kosovo’s regional cyber resilience and spoken at Balkan Cyber Security Days 2026.",
+      "links": {
+        "linkedin": "https://www.linkedin.com/in/uveissmjl"
+      },
+      "roleEndDate": "2027-02-26",
+      "cohort": "winter-2027",
+      "joined": "2026-12-13",
+      "socialConsent": true,
+      "slug": "uveis-smajli"
+    },
+    {
       "name": "Irina Sofronie",
       "role": "Support Staff",
       "alt": "M Irina Sofronie",
