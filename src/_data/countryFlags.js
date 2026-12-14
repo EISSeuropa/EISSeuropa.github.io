@@ -58,6 +58,10 @@ const ALIASES = {
   "portugal": "pt",
   "hungary": "hu",
   "serbia": "rs",
+  // Kosovo has no ISO 3166-1 code; "xk" is the user-assigned code
+  // used by the EU, Unicode and circle-flags.
+  "kosovo": "xk",
+  "republic of kosovo": "xk",
   "turkey": "tr",
   "türkiye": "tr",
   "turkiye": "tr",
