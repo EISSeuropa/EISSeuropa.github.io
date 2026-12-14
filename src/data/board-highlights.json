@@ -2,24 +2,6 @@
   "features": [
     {
       "kind": "feature",
-      "site": "NetSec",
-      "n": 2167,
-      "title": "Section bar, collapsible closed panels, key dates first",
-      "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2167",
-      "at": "2026-11-13",
-      "lines": 2151
-    },
-    {
-      "kind": "feature",
-      "site": "EISS",
-      "n": 2141,
-      "title": "Section bar, collapsible closed panels, key dates timeline",
-      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2141",
-      "at": "2026-11-13",
-      "lines": 1600
-    },
-    {
-      "kind": "feature",
       "site": "EISS",
       "n": 2220,
       "title": "Weekly welcome to people who join EISS",
@@ -44,6 +26,24 @@
       "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2160",
       "at": "2026-11-15",
       "lines": 777
+    },
+    {
+      "kind": "feature",
+      "site": "EISS",
+      "n": 2369,
+      "title": "Monthly approval of #EISS10 posts, with a check that blocks the merge",
+      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2369",
+      "at": "2026-12-03",
+      "lines": 577
+    },
+    {
+      "kind": "feature",
+      "site": "NetSec",
+      "n": 2238,
+      "title": "Weekly welcome to new Directory members, dry run",
+      "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2238",
+      "at": "2026-11-18",
+      "lines": 569
     }
   ],
   "fixes": [
@@ -93,5 +93,5 @@
       "lines": 208
     }
   ],
-  "since": "2026-11-13"
+  "since": "2026-11-14"
 }
