@@ -160,20 +160,58 @@ jobs:
     if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
-    # Caps a hung job at minutes rather than the 6-hour default. Real runs
-    # finish in about one minute; this is headroom, not a target.
-    timeout-minutes: 10
+    # Caps a hung job rather than the 6-hour default. Real runs finish in
+    # about one minute. The cap leaves room for one wait on the token's
+    # hourly reset (up to 62 minutes, below) and a second 8-minute deploy, so
+    # the job fails, and the alarm reports it, before the cap cancels it.
+    timeout-minutes: 75
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment-retry.outputs.page_url }}
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
         # The action gives up on a hung Pages deployment after 8 minutes and
         # fails the run, which the failure alarm reports. Its default of 10
         # minutes matched the job's cap, and the job cap won by a second, so
         # a hung deploy ended as `cancelled`, which the alarm ignores. That
         # happened on 4 and 10 November 2026 and left the live site stale.
+        with:
+          timeout: 480000
+
+      # The build's data files (dashboard.js, netsecReport.js, systemHealth.js,
+      # latestReleases.js) and deploy-pages share the GITHUB_TOKEN's hourly
+      # allowance. After a busy hour of builds, deploy-pages got "403 API rate
+      # limit exceeded" and the live site stayed stale (#2082). When the first
+      # attempt fails with the allowance used up, wait for the reset and deploy
+      # once more. Any other failure, or a second failure, fails the job and
+      # the failure alarm reports it. Reading /rate_limit costs no allowance.
+      - name: Wait for the API allowance to reset
+        id: ratelimit
+        if: steps.deployment.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          read -r remaining reset < <(gh api rate_limit --jq '.resources.core | "\(.remaining) \(.reset)"')
+          echo "Core allowance: ${remaining} left, resets at $(date -u -d "@${reset}" +%H:%M:%S) UTC."
+          if [ "${remaining}" -gt 20 ]; then
+            echo "::error::The deploy failed with ${remaining} API calls left, so the rate limit was not the cause. Not retrying."
+            exit 1
+          fi
+          wait=$(( reset - $(date +%s) + 30 ))
+          [ "${wait}" -lt 0 ] && wait=0
+          if [ "${wait}" -gt 3720 ]; then
+            echo "::error::The reset is ${wait} seconds away, beyond the 62 minutes this job can wait."
+            exit 1
+          fi
+          echo "::warning::The deploy hit the API rate limit. Waiting ${wait} seconds for the reset, then deploying once more (#2082)."
+          sleep "${wait}"
+
+      - name: Deploy to GitHub Pages (after the reset)
+        id: deployment-retry
+        if: steps.deployment.outcome == 'failure' && steps.ratelimit.outcome == 'success'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
         with:
           timeout: 480000
