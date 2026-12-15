@@ -434,11 +434,18 @@ def check_external(url, _retry=True, _attempt=1):
         # broken.
         if isinstance(reason_e, socket.gaierror) and reason_e.errno == socket.EAI_AGAIN:
             return _again("unreachable")
+        # A refused connection (ECONNREFUSED, errno 111) is the host's
+        # server being down for the moment, with the address still right.
+        # www.fpn.bg.ac.rs, the ESSC 2027 host, answered 503 for hours on
+        # 1 Nov 2026 and refused the scheduled run's connection on 15 Dec
+        # 2026, while serving the page normally the same morning. A 503
+        # already ends as a warning (#2092), so the refusal now does too.
         if (
             "UNEXPECTED_EOF_WHILE_READING" in str(e)
             or "SSLEOFError" in e.__class__.__name__
-            or isinstance(reason_e, ConnectionResetError)
+            or isinstance(reason_e, (ConnectionResetError, ConnectionRefusedError))
             or "connection reset by peer" in str(e).lower()
+            or "connection refused" in str(e).lower()
         ):
             return _again("unreachable")
         # A connect timeout arrives wrapped in URLError; a read timeout does
@@ -509,7 +516,7 @@ if not internal_only and external_links:
                 # unconditionally for the same reason: a host that does this
                 # every run should be visible, not quietly excused (#1423).
                 print(
-                    f"  ⚠ {url}  (connection cut on {len(TIMEOUT_SCHEDULE)} attempts — "
+                    f"  ⚠ {url}  (connection cut or refused on {len(TIMEOUT_SCHEDULE)} attempts — "
                     f"unreachable from CI, not counted as broken)"
                 )
             elif status in ("HTTP 502", "HTTP 503", "HTTP 504"):

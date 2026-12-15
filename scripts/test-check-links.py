@@ -201,6 +201,20 @@ urllib.request.urlopen = ns['urllib'].request.urlopen = real
 print(f'  connection reset every time -> {st!r} after {resets["n"]} attempt(s)')
 fails += [] if st == 'unreachable' else ['a reset connection should report unreachable, not broken']
 
+# A refused connection is the host's server down for the moment: retried, then
+# reported as unreachable like a reset. www.fpn.bg.ac.rs failed the scheduled
+# run of 15 Dec 2026 this way while serving the page normally.
+refusals = {'n': 0}
+def conn_refused(req, **kw):
+    refusals['n'] += 1
+    raise urllib.error.URLError(ConnectionRefusedError(111, 'Connection refused'))
+ns['TIMEOUT_PAUSES'] = (0.05, 0.05)
+urllib.request.urlopen = ns['urllib'].request.urlopen = conn_refused
+u, st = check_external(f'{base}/ok')
+urllib.request.urlopen = ns['urllib'].request.urlopen = real
+print(f'  connection refused every time -> {st!r} after {refusals["n"]} attempt(s)')
+fails += [] if st == 'unreachable' and refusals['n'] == 3 else ['a refused connection should be tried 3 times, then report unreachable, not broken']
+
 # A temporary resolver failure (EAI_AGAIN) is retried and then reported as
 # unreachable, like a reset: it says nothing about the domain (#2447). A domain
 # that does not exist (EAI_NONAME) stays broken, pinned in report_case('dns').
