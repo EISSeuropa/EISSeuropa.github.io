@@ -22,7 +22,7 @@ the log alone does not count.
 | Channel | IT alerts (admin@) | Day-to-day notices (arthur.laudrain@) |
 |---|---|---|
 | Apps Script triggers | Every trigger is owned by admin@ and has a failure notification: immediately for the backups, daily for the rest. Google emails the owner | Not used |
-| Apps Script `MailApp` | Errors a script catches: to `ADMIN` (to add in `workspace-ops`, see below) | To `COORDINATOR` in `intern-lifecycle` |
+| Apps Script `MailApp` | Errors a script catches: `alert_` emails `ADMIN` (see below) | To `COORDINATOR` in `intern-lifecycle` |
 | GitHub Actions | `failure-alarm.yml` opens or threads an issue assigned to `vars.IT_ALERT_ASSIGNEES` | Issues and PRs assigned to `vars.NOTICE_ASSIGNEES` |
 | Status web app | A problem or a missed stamp turns the dot on the Platform status tab orange or red | The Volunteers tab counts |
 | Claude routines | Reports in issue #1939 | Not used |
@@ -101,16 +101,29 @@ authoritative list is the Triggers page of each project.
 | Belvedere reminders | Published notice, once per post (#2340) | The post's authors, greeted by first name, cc management@ and staff@ (the editor through staff@). With no author found, management@ and staff@ only | As above | A Published row with no Published URL or no author found, once |
 | Belvedere reminders | Booking notice, once per post set to Ready, with its publication day (#2349). The same run sets a row to Published when its post is on the website | The post's authors, greeted by first name, cc the editor. With no author found, the editor only | As above. A failed write to the tracker or an unreadable `/blog/index.json` counts as a problem on the status web app and is retried next run | None |
 
-## Known gaps, to close in `workspace-ops`
+## Caught errors and notices in `workspace-ops`
 
-- Several `catch` blocks in `intern-lifecycle` only write to the log
-  (for example a failed note about a waiting draft, a failed roster
-  sync, a failed heartbeat). They need an IT alert to admin@.
-- No day-to-day notice is sent when a volunteer application arrives,
-  when a Joining Form is waiting for approval, or when an account is
-  marked Ready to delete. The dashboard counts them, but nothing reaches
-  arthur.laudrain@.
-- The other Apps Script projects need the same review.
+The gaps listed here until December 2026 were closed by `workspace-ops`
+PR #71, merged on 30 November 2026.
+
+- In `intern-lifecycle`, every `catch` that used to write only to the
+  log now calls `alert_(step, error)`. It emails `ADMIN` with the
+  project, the step and the error, at most once per step per day.
+- `intern-lifecycle` sends three day-to-day notices to `COORDINATOR`:
+
+| Function | Notice | When |
+|---|---|---|
+| `onFormSubmit` | "Joining Form waiting for approval: name, role" | Each Joining Form answer |
+| `processApproved` | "Volunteer applications received: N", with the name and cohort of each | Hourly, for applications since the last notice |
+| `markForDeletion` | "Ready to delete: name, account" | Daily, for rows newly marked in that run |
+
+- In backups, directory-export, indico-dates and release-notes,
+  `heartbeat_` is the last call of each run and rethrows, so the
+  trigger's failure notification reaches admin@.
+- The Tests workflow in `workspace-ops` runs
+  `.github/scripts/check-silent-catch.mjs`. It fails on a `catch` that
+  only calls `console.*` or `Logger.log`, unless the line carries
+  `// ok-silent: reason`.
 
 ## Adding or changing an automation
 
