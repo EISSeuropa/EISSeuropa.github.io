@@ -91,6 +91,7 @@ HREF_RE = re.compile(r'<a\s+[^>]*?\bhref\s*=\s*["\']([^"\']+)["\']', re.IGNORECA
 # HEAD with a 404 for live help pages, which the 403/405 fallback misses.
 GET_HOSTS = {
     "docs.google.com", "forms.google.com", "support.google.com",
+    "docs.fcc.gov",  # 405 on HEAD (#2425)
 }
 
 # Hosts we deliberately skip. Three categories collapse here. (a)
@@ -317,12 +318,14 @@ def _http_status(e):
     return 429 if e.code == 429 else f"HTTP {e.code}"
 
 
-def check_external(url, _retry=True, _attempt=1):
+def check_external(url, _retry=True, _attempt=1, _method=None):
     parsed = urllib.parse.urlparse(url)
     host = parsed.hostname or ""
     if host in SKIP_HOSTS or any(host == d or host.endswith("." + d) for d in SKIP_DOMAINS):
         return (url, "skip")
-    method = "GET" if parsed.hostname in GET_HOSTS else "HEAD"
+    # `_method` carries GET through the retries once a HEAD has been refused,
+    # so a later attempt does not go back to HEAD (#2425).
+    method = _method or ("GET" if parsed.hostname in GET_HOSTS else "HEAD")
     headers = {
         "User-Agent": "Mozilla/5.0 (EISS link checker; +https://eiss-europa.com)",
         "Accept": "*/*",
@@ -341,7 +344,7 @@ def check_external(url, _retry=True, _attempt=1):
         that cut the connection, so the report can say which happened."""
         if _attempt < len(TIMEOUT_SCHEDULE):
             time.sleep(TIMEOUT_PAUSES[_attempt - 1])
-            return check_external(url, _retry=_retry, _attempt=_attempt + 1)
+            return check_external(url, _retry=_retry, _attempt=_attempt + 1, _method=method)
         return (url, verdict)
 
     try:
@@ -349,13 +352,13 @@ def check_external(url, _retry=True, _attempt=1):
     except urllib.error.HTTPError as e:
         # 4xx + 5xx are errors; 3xx is followed by urllib by default.
         # Some hosts 403/405 on HEAD but 200 on GET, so retry with GET.
-        if method == "HEAD" and e.code in (403, 405) and parsed.hostname not in GET_HOSTS:
-            try:
-                return (url, _do("GET", _make_ssl_ctx(verify=True)))
-            except urllib.error.HTTPError as e2:
-                return (url, _http_status(e2))
-            except Exception as e2:
-                return (url, f"err: {e2}")
+        # The GET goes through this same function, so a timeout, a cut
+        # connection or a 5xx on it gets the patience the HEAD would have had.
+        # It used to be a bare request whose every exception counted as
+        # broken: docs.fcc.gov answered 405 to HEAD, then timed out on GET,
+        # and failed #2421 and #2422 on 9 Dec 2026 (#2425).
+        if method == "HEAD" and e.code in (403, 405):
+            return check_external(url, _retry=_retry, _attempt=_attempt, _method="GET")
         # A 5xx is the server faltering, not the link being wrong. Academic
         # and institutional hosts routinely 503 under automated load while
         # serving visitors perfectly well, and with no retry a single blip
@@ -405,6 +408,12 @@ def check_external(url, _retry=True, _attempt=1):
                 return (url, _do(method, _make_ssl_ctx(verify=False)))
             except urllib.error.HTTPError as e2:
                 return (url, _http_status(e2))
+            except (TimeoutError, socket.timeout):
+                return _again()
+            except urllib.error.URLError as e2:
+                if "timed out" in str(getattr(e2, "reason", "")).lower():
+                    return _again()
+                return (url, f"err: {e2.__class__.__name__}: {e2}")
             except Exception as e2:
                 return (url, f"err: {e2.__class__.__name__}: {e2}")
         # A TLS connection cut mid-handshake or mid-read is the same class of
