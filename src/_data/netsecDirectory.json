@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-07T18:23:37+00:00",
-  "count": 147,
+  "generated_at": "2026-12-12T20:45:55+00:00",
+  "count": 156,
   "source": "https://netsec-cost.eu/directory-index.json",
   "members": [
     {
@@ -112,6 +112,17 @@
       "role": "Management Committee · Netherlands",
       "affiliation": "University of Amsterdam",
       "photo": "https://netsec-cost.eu/assets/images/people/alisa-kerschbaum.jpeg"
+    },
+    {
+      "name": "Prof. Alper Kaliber",
+      "name_key": "alper kaliber",
+      "aliases": [],
+      "slug": "alper-kaliber",
+      "url": "https://netsec-cost.eu/people/alper-kaliber.html",
+      "orcid": "0000-0002-0160-8566",
+      "role": null,
+      "affiliation": "Sabanci University (Turkey)",
+      "photo": "https://netsec-cost.eu/assets/images/people/alper-kaliber.jpg"
     },
     {
       "name": "Prof. Ana E. Juncos",
@@ -268,6 +279,17 @@
       "photo": "https://netsec-cost.eu/assets/images/people/betul-dogan-akkas.jpg"
     },
     {
+      "name": "Prof. Brendan Walker-Munro",
+      "name_key": "brendan munro",
+      "aliases": [],
+      "slug": "brendan-walker-munro",
+      "url": "https://netsec-cost.eu/people/brendan-walker-munro.html",
+      "orcid": "0000-0001-5484-1145",
+      "role": null,
+      "affiliation": "Southern Cross University",
+      "photo": null
+    },
+    {
       "name": "Carla Sofia Ferreira Fernandes",
       "name_key": "carla fernandes",
       "aliases": [],
@@ -299,6 +321,17 @@
       "role": null,
       "affiliation": "Universidade Portucalense, IPRI-NOVA",
       "photo": null
+    },
+    {
+      "name": "Dr Chi-Hsuan Cheng",
+      "name_key": "chi cheng",
+      "aliases": [],
+      "slug": "chi-hsuan-cheng",
+      "url": "https://netsec-cost.eu/people/chi-hsuan-cheng.html",
+      "orcid": "0000-0002-5983-4398",
+      "role": null,
+      "affiliation": "Independent Researcher, Amsterdam (PhD, University of Southampton)",
+      "photo": "https://netsec-cost.eu/assets/images/people/chi-hsuan-cheng.jpg"
     },
     {
       "name": "Dr Chiara Libiseller",
@@ -354,6 +387,17 @@
       "role": "Management Committee · Cyprus",
       "affiliation": "University of Nicosia",
       "photo": "https://netsec-cost.eu/assets/images/people/constantinos-adamides.jpg"
+    },
+    {
+      "name": "Dr Daniel Romera Mejías",
+      "name_key": "daniel mejias",
+      "aliases": [],
+      "slug": "daniel-romera-mejias",
+      "url": "https://netsec-cost.eu/people/daniel-romera-mejias.html",
+      "orcid": "0009-0008-8284-4851",
+      "role": null,
+      "affiliation": "Universidad de Sevilla",
+      "photo": "https://netsec-cost.eu/assets/images/people/daniel-romera-mejias.jpg"
     },
     {
       "name": "Dr Daniela Mechkaroska",
@@ -664,6 +708,17 @@
       "photo": "https://netsec-cost.eu/assets/images/people/immanuel-rummel.jpg"
     },
     {
+      "name": "Ms Isabella Neumann",
+      "name_key": "isabella neumann",
+      "aliases": [],
+      "slug": "isabella-neumann",
+      "url": "https://netsec-cost.eu/people/isabella-neumann.html",
+      "orcid": "0000-0002-7798-2706",
+      "role": null,
+      "affiliation": "University of Coimbra",
+      "photo": "https://netsec-cost.eu/assets/images/people/isabella-neumann.jpg"
+    },
+    {
       "name": "Ms Isabelle Haynes",
       "name_key": "isabelle haynes",
       "aliases": [],
@@ -873,6 +928,17 @@
       "photo": "https://netsec-cost.eu/assets/images/people/laurentiu-plesca.jpg"
     },
     {
+      "name": "Mr Lennaert Jonkers",
+      "name_key": "lennaert jonkers",
+      "aliases": [],
+      "slug": "lennaert-jonkers",
+      "url": "https://netsec-cost.eu/people/lennaert-jonkers.html",
+      "orcid": null,
+      "role": null,
+      "affiliation": "DevelopMinded",
+      "photo": null
+    },
+    {
       "name": "Mr Leonardo Pesci",
       "name_key": "leonardo pesci",
       "aliases": [],
@@ -983,6 +1049,17 @@
       "photo": null
     },
     {
+      "name": "Dr María Lozano Vicario",
+      "name_key": "maria vicario",
+      "aliases": [],
+      "slug": "maria-lozano-vicario",
+      "url": "https://netsec-cost.eu/people/maria-lozano-vicario.html",
+      "orcid": "0009-0006-8410-6655",
+      "role": null,
+      "affiliation": "UNED",
+      "photo": null
+    },
+    {
       "name": "Dr Marie Robin",
       "name_key": "marie robin",
       "aliases": [],
@@ -1058,17 +1135,6 @@
       "role": null,
       "affiliation": "University of Genoa",
       "photo": "https://netsec-cost.eu/assets/images/people/mattia-sguazzini.jpg"
-    },
-    {
-      "name": "Mr Maximilian",
-      "name_key": "",
-      "aliases": [],
-      "slug": "maximilian",
-      "url": "https://netsec-cost.eu/people/maximilian.html",
-      "orcid": null,
-      "role": null,
-      "affiliation": "SciencesPo Paris, Center for International Studies (CERI)",
-      "photo": "https://netsec-cost.eu/assets/images/people/maximilian.jpg"
     },
     {
       "name": "Mr Maximilian Reinold",
@@ -1247,6 +1313,17 @@
       "photo": "https://netsec-cost.eu/assets/images/people/noela-mahmutaj.jpg"
     },
     {
+      "name": "Dr Noemi Nardi",
+      "name_key": "noemi nardi",
+      "aliases": [],
+      "slug": "noemi-nardi",
+      "url": "https://netsec-cost.eu/people/noemi-nardi.html",
+      "orcid": "0009-0004-5367-4065",
+      "role": null,
+      "affiliation": "University of Padova",
+      "photo": "https://netsec-cost.eu/assets/images/people/noemi-nardi.jpg"
+    },
+    {
       "name": "Prof. Olivier Schmitt",
       "name_key": "olivier schmitt",
       "aliases": [],
@@ -1355,6 +1432,17 @@
       "role": "WG4 Leader · Management Committee · Greece",
       "affiliation": "University of Macedonia",
       "photo": "https://netsec-cost.eu/assets/images/people/revecca-pedi.jpg"
+    },
+    {
+      "name": "Dr Reza Javadi",
+      "name_key": "reza javadi",
+      "aliases": [],
+      "slug": "reza-javadi",
+      "url": "https://netsec-cost.eu/people/reza-javadi.html",
+      "orcid": "0009-0005-6691-4790",
+      "role": null,
+      "affiliation": "University of Tehran",
+      "photo": "https://netsec-cost.eu/assets/images/people/reza-javadi.jpg"
     },
     {
       "name": "Mr Richard Skalt",
@@ -1575,6 +1663,17 @@
       "role": null,
       "affiliation": "Vienna School of International Studies, University of Vienna",
       "photo": "https://netsec-cost.eu/assets/images/people/vasiliki-plessia-aravani.jpg"
+    },
+    {
+      "name": "Mr Vladyslav Vilihura",
+      "name_key": "vladyslav vilihura",
+      "aliases": [],
+      "slug": "vladyslav-vilihura",
+      "url": "https://netsec-cost.eu/people/vladyslav-vilihura.html",
+      "orcid": "0000-0002-1137-2382",
+      "role": null,
+      "affiliation": "V. N. Karazin Kharkiv National University",
+      "photo": "https://netsec-cost.eu/assets/images/people/vladyslav-vilihura.jpg"
     },
     {
       "name": "Dr Wendy He",
