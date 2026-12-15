@@ -526,18 +526,20 @@ delete it manually.
 
 Editing `src/_data/board.json` by hand does not hold: the next sync
 rebuilds the entry from the Sheet and writes the Form's value back.
-That happened to Sanne Verschuren's website link, whose site serves no
-working HTTPS, so the `https://` URL her entry carries is dead in a
-real browser and fails the external-link CI gate on every
+That happened in 2026 to a board member's website link, whose site
+then served no working HTTPS, so the `https://` URL in the Form was
+dead in a real browser and failed the external-link CI gate on every
 HTML-touching PR. It was corrected by hand and reverted by the next
-sync ([#1115](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/1115)),
-and now that the workflow runs every second day a hand fix lasts two days at most.
+sync ([#1115](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/1115)).
+The pin below held it until the site served HTTPS again, and was
+removed on 15 December 2026.
 
-So pin it in `scripts/board-source.json` instead:
+To pin a link, add a row to `url_overrides` in
+`scripts/board-source.json` (the table is empty now):
 
 ```json
 "url_overrides": {
-  "https://www.sanneverschuren.com": "http://www.sanneverschuren.com"
+  "https://www.example.org": "http://www.example.org"
 }
 ```
 
