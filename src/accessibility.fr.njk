@@ -124,6 +124,20 @@ alternates:
         corrigés puis testés à nouveau, et chaque page de premier niveau en anglais, en français et en
         allemand a ensuite été vérifiée à 320&nbsp;pixels. Le résultat figure au <a href="#rgaa">§8</a>.
       </p>
+      <p>
+        En <strong>décembre&nbsp;2026</strong>, nous avons de nouveau vérifié le contraste des couleurs
+        sur les 102 pages de premier niveau en anglais, en français et en allemand, dans les deux
+        thèmes. <a href="https://github.com/dequelabs/axe-core" target="_blank" rel="noopener">axe-core&nbsp;4.14</a> n'a relevé aucun défaut. Une seconde vérification masque le texte de chaque page
+        rendue et mesure l'arrière-plan sous chaque ligne de texte. Elle atteint le texte posé sur des
+        photographies, des dégradés et des surfaces translucides, qu'axe laisse à l'examen manuel. Elle
+        a relevé <strong>dix endroits</strong> sous le minimum : le bouton
+        <em>Soumettre sur Indico</em> de la page d'accueil en thème sombre (2,08:1), deux boutons de la
+        feuille de route en blanc sur la page claire, la mention <em>Prochaine conférence</em> sur la
+        photo de la page d'accueil (3,1:1), les légendes des photos des pages Recherche et Initiative (3,3:1), et cinq
+        libellés et liens sur des fonds teintés ou atténués, entre 3,8:1 et 4,49:1. Les dix ont été
+        corrigés le 15&nbsp;décembre&nbsp;2026. Relancées après les corrections, les deux vérifications
+        ne trouvent plus aucun texte sous le minimum.
+      </p>
 
       <h2 id="known-limitations">3. Limites connues</h2>
       <ol>
@@ -142,6 +156,8 @@ alternates:
           <em>Atténuation :</em> nous avons vérifié manuellement que le texte sur ces surfaces respecte
           le niveau AA dans les deux thèmes, et le menu mobile a été basculé sur un arrière-plan
           totalement opaque pour que les éléments de menu ne soient jamais superposés au contenu héros.
+          En décembre 2026, le texte de ces surfaces a aussi été mesuré à partir des pixels rendus,
+          dans les deux thèmes.
         </li>
         <li>
           <strong>Photos des archives de conférences.</strong> Certaines images des pages d'archive
@@ -330,7 +346,7 @@ alternates:
       </ul>
 
       <p class="meta">
-        Déclaration préparée : 14 mai 2026 · Dernière revue : 25 octobre 2026 · Prochaine revue prévue :
+        Déclaration préparée : 14 mai 2026 · Dernière revue : 15 décembre 2026 · Prochaine revue prévue :
         14 mai 2027 ou lors d'un changement majeur de conception.
       </p>
     </article>

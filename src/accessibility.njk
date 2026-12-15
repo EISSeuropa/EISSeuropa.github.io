@@ -117,6 +117,19 @@ alternates:
         top-level page in English, French and German was then checked at 320&nbsp;pixels. The result
         is in <a href="#rgaa">§8</a>.
       </p>
+      <p>
+        In <strong>December&nbsp;2026</strong> we checked colour contrast again on the 102 top-level
+        pages in English, French and German, in both colour schemes. <a href="https://github.com/dequelabs/axe-core" target="_blank" rel="noopener">axe-core&nbsp;4.14</a> reported no failures. A
+        second check hid the text of each rendered page and measured the background under every line
+        of text. It reaches text over photographs, gradients and translucent surfaces, which axe leaves
+        for manual review. It found <strong>ten places</strong> below the minimum: the
+        <em>Submit on Indico</em> button on the homepage in the dark scheme (2.08:1), two roadmap
+        buttons in white on the light page, the <em>Next conference</em> label over the homepage photo
+        (3.1:1), the photo captions on the Research and Initiative pages (3.3:1), and five labels and links on tinted
+        or faded backgrounds, between 3.8:1 and 4.49:1. All ten were fixed on
+        15&nbsp;December&nbsp;2026. Run again after the fixes, neither check finds text below the
+        minimum.
+      </p>
 
       <h2 id="known-limitations">3. Known limitations</h2>
       <ol>
@@ -134,7 +147,8 @@ alternates:
           effective foreground/background contrast through a filter.
           <em>Mitigation:</em> we have manually verified that text on these surfaces meets AA
           in both themes, and the mobile menu drawer was switched to a fully opaque background
-          so menu items are never overlaid on hero content.
+          so menu items are never overlaid on hero content. In December 2026 the text on these
+          surfaces was also measured from the rendered pixels in both themes.
         </li>
         <li>
           <strong>Archive conference photos.</strong> Some images in the 2019 - 2024 archive
@@ -314,7 +328,7 @@ alternates:
       </ul>
 
       <p class="meta">
-        Statement prepared: 14 May 2026 · Last reviewed: 25 October 2026 · Next scheduled review:
+        Statement prepared: 14 May 2026 · Last reviewed: 15 December 2026 · Next scheduled review:
         14 May 2027 or upon major design change.
       </p>
     </article>
