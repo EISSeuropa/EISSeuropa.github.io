@@ -15,8 +15,8 @@ const report = require("../src/_data/netsecReport.js");
 const all = report.months();
 const [newest, older] = all;
 // The stored file: the newest month at the current VERSION, the one before at an old one.
-const published = [{ version: 1, start: newest.start, end: newest.end, tag: "live-current" },
-                   { version: 0, start: older.start, end: older.end, tag: "live-old" }];
+const published = [{ version: report.VERSION, start: newest.start, end: newest.end, tag: "live-current" },
+                   { version: report.VERSION - 1, start: older.start, end: older.end, tag: "live-old" }];
 const store = (list) => fs.writeFileSync(report.STORE(), JSON.stringify(list));
 store(published);
 let apiCalls = 0;
@@ -65,6 +65,30 @@ console.warn = () => {};
   });
   assert.strictEqual(peak, 10, "no more than ten calls at once");
   assert.deepStrictEqual(got, [...Array(140).keys()].map((i) => i * 2));
+
+  // A renamed member (a new id, since the id follows the name) is neither a
+  // leaver nor a joiner (#2095). Made-up people.
+  const p = (id, name, affiliation, country, orcid = "") => ({ id, name, affiliation, country, orcid });
+  const before = { members: [
+    p("ana-silva", "Dr Ana Silva", "Univ. A", "Portugal"),
+    p("jo-berg", "Jo Berg", "Univ. B", "Norway", "https://orcid.org/0000-0002-1825-0097"),
+    p("li-wei", "Li Wei", "Univ. C", "China"),
+    p("max-roe", "Max Roe", "Univ. D", "Ireland", "0000-0003-0000-0000"),
+  ] };
+  const after = { members: [
+    p("anabela-silva", "Prof. Anabela Silva", "Univ. A", "Portugal"),
+    p("johanna-berg-holm", "Johanna Berg-Holm", "Univ. E", "Sweden", "0000-0002-1825-0097"),
+    p("li-wei", "Li Wei", "Univ. C", "China"),
+    p("kim-roe", "Kim Roe", "Univ. D", "Ireland", "0000-0001-5109-3700"),
+    p("new-person", "New Person", "Univ. F", "Spain"),
+  ] };
+  // Ana Silva pairs on surname, affiliation and country, Jo Berg on her ORCID.
+  // Max Roe and Kim Roe share the rest but have two different ORCIDs.
+  const d = report.directory(before, after);
+  assert.deepStrictEqual(d.joined.map((c) => c.name), ["Kim Roe", "New Person"], "a surname match with two different ORCIDs is two people");
+  assert.deepStrictEqual(d.left.map((c) => c.name), ["Max Roe"]);
+  assert.strictEqual(d.from, 4);
+  assert.strictEqual(d.to, 5);
 
   console.warn = quiet;
   console.log(`netsec-report: all checks passed (${all.length} months since ${all[all.length - 1].start})`);

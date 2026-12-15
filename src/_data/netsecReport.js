@@ -24,7 +24,7 @@ const STORE = () => path.join(process.env.EISS_DATA_DIR || path.join(__dirname, 
 // The first month with data/wg.json at both ends (it was added on 30 May 2026).
 const FIRST = "2026-06-01";
 // Bump when the report's logic changes, so the live copy is not reused.
-const VERSION = 1;
+const VERSION = 2;
 
 function headers() {
   const h = { Accept: "application/vnd.github+json" };
@@ -56,11 +56,30 @@ function diff(before, after, key) {
 const person = (m) => ({ name: m.name, country: m.country });
 const byNameCountry = (m) => `${m.name}|${m.country}`;
 
+const bare = (n) => n.replace(/^((Prof|Dr|Mr|Ms|Mrs|Mx)\.?\s+)+/, "");
+const orcidOf = (m) => (String(m.orcid || "").match(/\d{4}-\d{4}-\d{4}-\d{3}[\dX]/i) || [""])[0].toUpperCase();
+const surname = (n) => bare(String(n || "")).trim().split(/\s+/).pop().toLowerCase();
+// One member under two ids. Both ORCIDs decide when both entries have one,
+// otherwise the surname, affiliation and country must all match.
+function sameMember(a, b) {
+  const [oa, ob] = [orcidOf(a), orcidOf(b)];
+  if (oa && ob) return oa === ob;
+  return surname(a.name) === surname(b.name) && a.affiliation === b.affiliation && a.country === b.country;
+}
+
 function directory(b0, b1) {
-  const { joined, left } = diff(b0.members, b1.members, (m) => m.id);
+  const diffed = diff(b0.members, b1.members, (m) => m.id);
+  // A NetSec id follows the name, so a renamed member reads as one leaver and
+  // one joiner (a given name written out in full, July 2026). Such a pair is dropped
+  // from both lists (#2095).
+  const joined = [...diffed.joined], left = [];
+  for (const m of diffed.left) {
+    const i = joined.findIndex((j) => sameMember(m, j));
+    if (i >= 0) joined.splice(i, 1);
+    else left.push(m);
+  }
   const card = (m) => ({ name: m.name, affiliation: m.affiliation, country: m.country, url: `https://netsec-cost.eu/people/${m.id}.html` });
   // A to Z by name, titles aside, as the email lists them.
-  const bare = (n) => n.replace(/^((Prof|Dr|Mr|Ms|Mrs|Mx)\.?\s+)+/, "");
   const az = (a, b) => bare(a.name).localeCompare(bare(b.name), "en");
   return { from: b0.members.length, to: b1.members.length, joined: joined.map(card).sort(az), left: left.map(card).sort(az) };
 }
@@ -225,6 +244,8 @@ module.exports.compute = compute;
 module.exports.STORE = STORE;
 module.exports.lastMonth = lastMonth;
 module.exports.months = months;
+module.exports.directory = directory;
+module.exports.VERSION = VERSION;
 module.exports.inBatches = inBatches;
 module.exports.linkCurrent = linkCurrent;
 module.exports.reports = reports;
