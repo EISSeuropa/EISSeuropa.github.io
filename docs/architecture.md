@@ -159,6 +159,7 @@ third-party actions (#56, #1762, #1776, #1934).
 | `link-check.yml` → `check-links.sh` | Every internal/external link + `#fragment` in `_site/` resolves. |
 | `i18n-drift.yml` → `check-i18n-drift.py` | Every FR/DE page matches its EN source hash (`data/i18n-state.json`). |
 | `i18n-drift.yml` → `check-i18n-keys.js` | EN/FR/DE chrome catalogs have identical key sets. |
+| `sanity-check.yml`, first step | Every file in `.github/workflows/` parses as YAML, so a workflow that runs only after merge cannot land broken (#1734). |
 | `sanity-check.yml` → `check-build-sanity.mjs` | Every paper page present in `sitemap.xml` (§#1293 guard: a paginated template silently contributes only its first page), no Finder/iCloud `name 2.ext` duplicates in the build input, no duplicate `_data` object keys, no empty/junk `href`/`src`, no scheme-less `board.json` links, no markup class left undefined in `site.css` (§14 unstyled-feature guard), and no class styled bare as the selector subject in two different `site.css` sections (§15 cross-block collision guard, CLAUDE.md issue #241). |
 | `sanity-check.yml` → `a11y_lint.py` | No accessibility findings (missing landmarks / alt / labels, heading-hierarchy gaps, duplicate IDs, accessible-name absence). |
 | `sanity-check.yml` → `check-citations.mjs` | Every paper's BibTeX/RIS export is well-formed: braces balance, LaTeX specials escaped (`doi`/`url` deliberately verbatim), RIS carries `TY`/`ER` and CRLF, acronyms brace-protected. A broken `.bib` fails in a reader's LaTeX compile, never in the build. |

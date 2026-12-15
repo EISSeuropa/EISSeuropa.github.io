@@ -52,6 +52,24 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # A workflow that runs only after merge (push, schedule, dispatch) has
+      # no other gate on its own syntax: #1709 merged an invalid
+      # sync-orcid.yml that then failed silently for four days (#1734).
+      # PyYAML comes with the runner's system Python.
+      - name: Check every workflow file is valid YAML
+        run: |
+          python3 -c '
+          import glob, sys, yaml
+          bad = 0
+          for f in sorted(glob.glob(".github/workflows/*.y*ml")):
+              try:
+                  yaml.safe_load(open(f, encoding="utf-8"))
+              except yaml.YAMLError as e:
+                  print(f"::error file={f}::not valid YAML: {e}".replace("\n", " "))
+                  bad = 1
+          sys.exit(bad)
+          '
+
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
