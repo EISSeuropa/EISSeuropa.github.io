@@ -8462,7 +8462,9 @@ a.open-panel-link:focus-visible {
   position: absolute;
   inset: auto 0 0 0;
   padding: var(--space-6) var(--space-5) var(--space-4);
-  background: linear-gradient(to top, hsl(222 40% 8% / 0.78), transparent);
+  /* Solid to 55%, as .research-photo: the fade alone gave 2.4:1 at
+     390px over the bright part of the ESSC 2025 photo. */
+  background: linear-gradient(to top, hsl(222 40% 8% / 0.78) 55%, transparent);
   color: #fff;
   font-size: var(--fs-sm);
   font-weight: 600;

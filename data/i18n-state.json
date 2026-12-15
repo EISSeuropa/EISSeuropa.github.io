@@ -144,13 +144,13 @@
     "src/accessibility.njk": {
       "fr": {
         "file": "src/accessibility.fr.njk",
-        "source_sha1": "4b5ba5b783ae76c6380402c6783a3a249e4bea8c",
+        "source_sha1": "8ba469e7830aaba46575a89181cf2bd57521e487",
         "translated_on": "2026-12-15",
         "status": "beta"
       },
       "de": {
         "file": "src/accessibility.de.njk",
-        "source_sha1": "4b5ba5b783ae76c6380402c6783a3a249e4bea8c",
+        "source_sha1": "8ba469e7830aaba46575a89181cf2bd57521e487",
         "translated_on": "2026-12-15",
         "status": "beta"
       }
