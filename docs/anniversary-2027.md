@@ -93,8 +93,8 @@ tracked in [#1883](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/188
   characters at most).
 - `scripts/derive-anniversary-logo.py`: the two marks
   (`src/assets/images/brand/eiss-10-lockup.svg`, the anniversary logo, and
-  `eiss-10-roundel.svg`, the profile picture) and the export set of logos,
-  profile pictures, banners and email images. See `BRAND.md` for the marks.
+  `eiss-10-roundel.svg`, the seal) and the export set of logos, profile
+  pictures (lockup and "10" side by side), banners and email images. See `BRAND.md` for the marks.
 - `scripts/campaign-metrics.py`: the logic behind the metrics workflow,
   runnable locally.
 

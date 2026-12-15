@@ -8,8 +8,12 @@ Two marks, both built on the unaltered EISS lockup:
                      email header, signature, banners.
 
     eiss-10-roundel  a seal: the full name round the ring, the lockup and
-                     "10 YEARS" inside, 2017 · 2027 at the foot. Made for
-                     the circular crop of social profile pictures.
+                     "10 YEARS" inside, 2017 · 2027 at the foot. For
+                     circular crops in print and slides.
+
+The social profile pictures use a third layout, export only: the lockup, the
+divider and the "10" side by side, 2017–2027 under them. The roundel's ring
+lettering is unreadable at the 40 to 48 px of a LinkedIn notification.
 
 New lettering is Inter (the brand typeface), outlined from the self-hosted
 woff2 so every SVG renders without the font installed.
@@ -145,6 +149,25 @@ def mark_roundel(theme: str):
     return body, (11.5, 11.5, 388.5, 388.5)
 
 
+def mark_profile(theme: str):
+    """The profile picture, in a 400 × 400 box: the lockup, the divider and
+    the "10" 330 wide, 2017–2027 under them. Inside the circular crop too."""
+    t, n, _ = THEMES[theme]
+    x0, y0, y1 = LOCKUP_BOX[0], LOCKUP_BOX[1], LOCKUP_BOX[3]
+    h10 = (BASE - y0) / INTER_CAP
+    d10, w10 = text("10", h10, 270, BASE, 800, -2)
+    full = 270 - x0 + w10
+    s = 330 / full
+    ox, oy = 200 - full * s / 2 - x0 * s, 200 - (y1 - y0) * s / 2 - y0 * s + 6
+    years = n if theme in ("white", "on-dark", "on-blue") else t
+    dy, wy = text("2017–2027", 28, 0, 0, 700, 2)
+    dy, _ = text("2017–2027", 28, 200 - wy / 2, 200 + (y1 - y0) * s / 2 + 50, 700, 2)
+    body = (f'<g transform="translate({ox:.2f} {oy:.2f}) scale({s:.4f})">{lockup(theme)}'
+            f'<line x1="254" y1="{y0 + 4}" x2="254" y2="{BASE}" stroke="{t}" stroke-width="2" opacity="0.35"/>'
+            f'<path d="{d10}" fill="{t}"/></g><path d="{dy}" fill="{years}"/>')
+    return body, (0, 0, 400, 400)
+
+
 MARKS = {"eiss-10-lockup": mark_lockup, "eiss-10-roundel": mark_roundel}
 TITLE = "EISS, ten years, 2017–2027"
 
@@ -186,15 +209,16 @@ MESH = ('<defs>'
         '</defs><rect width="{w}" height="{h}" fill="hsl(210,33%,98%)"/>'
         '<rect width="{w}" height="{h}" fill="url(#m1)"/><rect width="{w}" height="{h}" fill="url(#m2)"/><rect width="{w}" height="{h}" fill="url(#m3)"/>')
 
-L, R = mark_lockup, mark_roundel
+L, R, P = mark_lockup, mark_roundel, mark_profile
 # path: (svg source, png width or None for the svg's own size)
 EXPORTS = {
     # logo files: transparent, for documents, slides and partner kits
     **{f"logo/eiss-10-lockup-{t}": (tight(L, t), 2400) for t in ("colour", "white", "black")},
     **{f"logo/eiss-10-roundel-{t}": (tight(R, t), 2400) for t in ("colour", "white", "black")},
-    # profile pictures: the platforms crop to a circle, and the roundel is one
-    "profile/profile-800-white": (canvas(R, "colour-on-white", 800, 800, 0.97), None),
-    "profile/profile-800-blue": (canvas(R, "on-blue", 800, 800, 0.97), None),
+    # profile pictures: LinkedIn crops to a rounded square, X and Bluesky to a circle.
+    # The white one is in use (chosen 15 December 2026).
+    "profile/profile-800-white": (canvas(P, "colour-on-white", 800, 800, 1), None),
+    "profile/profile-800-blue": (canvas(P, "on-blue", 800, 800, 1), None),
     # banners: the profile picture overlaps bottom left on all four platforms, so the logo sits right
     "banners/x-mastodon-1500x500": (canvas(L, "colour", 1500, 500, 0.4, "right", mesh=True), None),
     "banners/x-mastodon-1500x500-blue": (canvas(L, "on-blue", 1500, 500, 0.4, "right"), None),
