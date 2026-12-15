@@ -13,6 +13,7 @@
  *   node scripts/confirm-publication.mjs <slug> [<slug> ...]    # accept a match
  *   node scripts/confirm-publication.mjs --reject <slug> ...    # mark a non-match
  *   node scripts/confirm-publication.mjs --auto-high            # accept ALL high-band matches
+ *   node scripts/confirm-publication.mjs --dataset <slug> ...   # same work, deposited as a dataset
  *
  * --auto-high is the scheduled workflow's hands-off path: high-confidence
  * matches are recorded automatically (and removed from the queue), surfacing
@@ -20,6 +21,11 @@
  * --reject records a (paper, doi) pair in data/publication-rejects.json so the
  * matcher stops re-proposing a match validated as wrong. A match left alone
  * just stays in the queue.
+ * --dataset records a candidate that is the same work deposited as a dataset
+ * (figshare, Zenodo, a data repository). It goes under the entry's `datasets`
+ * list, never as publishedUrl/doi, so the paper page shows a "Data for this
+ * paper" box instead of a published version and the paper stays open to a
+ * later journal match.
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -45,7 +51,8 @@ function writeSorted(p, obj) {
   writeFileSync(p, JSON.stringify(sorted, null, 2) + "\n");
 }
 // A paperLinks entry from a candidate. `auto` flags the hands-off path.
-const linkOf = (c, auto) => ({
+// Any datasets already recorded for the paper (--dataset) are carried over.
+const linkOf = (c, auto, prev = {}) => ({
   doi: c.doi || null,
   publishedUrl: c.publishedUrl || (c.doi ? `https://doi.org/${c.doi}` : null),
   publishedTitle: c.candidateTitle || null,
@@ -54,6 +61,7 @@ const linkOf = (c, auto) => ({
   source: c.matchedVia || "manual",
   ...(auto ? { auto: true } : {}),
   verifiedOn: today,
+  ...(prev.datasets ? { datasets: prev.datasets } : {}),
 });
 
 // ── --list ───────────────────────────────────────────────────────────────
@@ -62,7 +70,7 @@ if (!args.length || args[0] === "--list") {
     console.log(`[${c.band}] ${c.slug}\n    "${c.paperTitle}" (${c.paperYear})\n    → ${c.doi}  "${c.candidateTitle}" (${c.candidateYear})`);
   }
   const high = candidates.filter((c) => c.band === "high").length;
-  console.log(`\n${candidates.length} candidate(s) (${high} high, ${candidates.length - high} review).\n  accept:    node scripts/confirm-publication.mjs <slug> ...\n  reject:    node scripts/confirm-publication.mjs --reject <slug> ...\n  auto-high: node scripts/confirm-publication.mjs --auto-high`);
+  console.log(`\n${candidates.length} candidate(s) (${high} high, ${candidates.length - high} review).\n  accept:    node scripts/confirm-publication.mjs <slug> ...\n  reject:    node scripts/confirm-publication.mjs --reject <slug> ...\n  auto-high: node scripts/confirm-publication.mjs --auto-high\n  dataset:   node scripts/confirm-publication.mjs --dataset <slug> ...`);
   process.exit(0);
 }
 
@@ -73,7 +81,7 @@ if (args[0] === "--auto-high") {
   let n = 0;
   for (const c of candidates) {
     if (c.band === "high" && c.doi) {
-      links[c.slug] = linkOf(c, true);
+      links[c.slug] = linkOf(c, true, links[c.slug]);
       n++;
     } else {
       remaining.push(c);
@@ -82,6 +90,34 @@ if (args[0] === "--auto-high") {
   writeSorted(LINKS, links);
   writeFileSync(CANDIDATES, JSON.stringify(remaining, null, 2) + "\n");
   console.log(`Auto-confirmed ${n} high-confidence match(es) into src/_data/paperLinks.json; ${remaining.length} left in the review queue.`);
+  process.exit(0);
+}
+
+// ── --dataset: record the candidate as the paper's dataset ────────────────
+if (args[0] === "--dataset") {
+  const links = readJson(LINKS);
+  const done = new Set();
+  for (const slug of args.slice(1)) {
+    const c = candidates.find((x) => x.slug === slug);
+    if (!c || !c.doi) { console.error(`! no candidate with a DOI for slug "${slug}" — skipped`); continue; }
+    const entry = links[slug] || (links[slug] = {});
+    const list = entry.datasets || (entry.datasets = []);
+    if (!list.some((d) => d.doi === c.doi)) {
+      list.push({
+        doi: c.doi,
+        url: c.publishedUrl || `https://doi.org/${c.doi}`,
+        title: c.candidateTitle || null,
+        year: c.candidateYear || null,
+        source: c.matchedVia || "manual",
+        verifiedOn: today,
+      });
+    }
+    done.add(slug);
+    console.log(`✓ dataset ${slug} → ${c.doi}`);
+  }
+  writeSorted(LINKS, links);
+  writeFileSync(CANDIDATES, JSON.stringify(candidates.filter((c) => !done.has(c.slug)), null, 2) + "\n");
+  console.log(`\n${done.size} dataset(s) recorded in src/_data/paperLinks.json.`);
   process.exit(0);
 }
 
@@ -111,7 +147,7 @@ if (reject) {
   for (const slug of slugs) {
     const c = candidates.find((x) => x.slug === slug);
     if (!c) { console.error(`! no candidate with slug "${slug}" — skipped`); continue; }
-    links[slug] = linkOf(c, false);
+    links[slug] = linkOf(c, false, links[slug]);
     n++;
     console.log(`✓ recorded ${slug} → ${links[slug].doi}`);
   }

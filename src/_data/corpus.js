@@ -498,6 +498,7 @@ for (const p of papers) {
   if (!link) continue;
   p.publishedUrl = link.publishedUrl || p.publishedUrl;
   p.doi = link.doi || p.doi;
+  if (link.datasets && link.datasets.length) p.datasets = link.datasets; // "Data for this paper" box
 }
 
 // Resolve each paper's landing-page URL (#794), so the by-person view can link
@@ -520,7 +521,7 @@ for (const p of papers) {
 }
 for (const p of papers) {
   const lead = firstByKey.get(urlKey(p));
-  const hasPage = !!(lead.abstract || lead.publishedUrl || lead.doi || lead.prize);
+  const hasPage = !!(lead.abstract || lead.publishedUrl || lead.doi || lead.prize || lead.datasets);
   p.paperUrl = hasPage && lead.slug ? `/papers/${lead.slug}.html` : null;
 }
 

@@ -38,7 +38,13 @@ const orcidMembers = require("../src/_data/orcidWorks.json");
 // the paper, so a genuinely better match can still surface later.
 let rejects = {};
 try { rejects = require("../data/publication-rejects.json"); } catch { /* none yet */ }
-const isRejected = (slug, doi) => (rejects[slug] || []).includes(doi);
+// A DOI confirmed as the paper's dataset (confirm-publication.mjs --dataset)
+// is not a published version either, so it is skipped the same way. The paper
+// stays in the pool, so a later journal version can still surface.
+let paperLinks = {};
+try { paperLinks = require("../src/_data/paperLinks.json"); } catch { /* none yet */ }
+const isDataset = (slug, doi) => ((paperLinks[slug] || {}).datasets || []).some((d) => d.doi === doi);
+const isRejected = (slug, doi) => (rejects[slug] || []).includes(doi) || isDataset(slug, doi);
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "data", "publication-candidates.json");

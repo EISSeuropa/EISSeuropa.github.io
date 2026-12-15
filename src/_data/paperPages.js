@@ -87,6 +87,9 @@ module.exports = function () {
         publishedUrl: p.publishedUrl || null,
         doi: p.doi || null,
         prize: p.prize || null, // Best Paper Prize winner
+        // Confirmed datasets for the same work (confirm-publication.mjs
+        // --dataset): { doi, url, title, year }. Never a published version.
+        datasets: link.datasets || [],
 
         // Published-version detail, for the "followed by a publication in …"
         // line on the page. Only set when a match has been confirmed.

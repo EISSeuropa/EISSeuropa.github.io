@@ -106,6 +106,7 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ### Added
 
+- **Datasets on Anthology paper pages.** A paper whose author has deposited a dataset from the same research shows a "Data for this paper" box above the abstract, with the dataset title, its DOI and a link to view it, in English, French and German. A dataset does not count as a published version: the paper keeps its conference citation and no "Published" chip. The first is "Fragile Control" (ESSC 2026), with its figshare dataset. Maintainers record one with `confirm-publication.mjs --dataset <slug>`.
 - **Anthology abstracts in French and German.** Each of the 294 Anthology papers with an abstract has a French page (`/papers/<slug>.fr.html`) and a German page (`/papers/<slug>.de.html`). The abstract is shown in the page's language under a note that it is an EISS translation and that the English abstract submitted by the authors is authoritative, with a link to the original. Titles, names, affiliations and panels stay in their original language, theme labels use their French and German names, and the language switcher on every paper page offers EN, FR and DE. Google Scholar keeps reading the English pages only. A CI check flags any new abstract without a French or German translation. Part of [#1224](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/1224).
 
 ### Changed

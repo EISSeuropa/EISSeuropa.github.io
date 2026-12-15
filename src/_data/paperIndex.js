@@ -168,6 +168,7 @@ for (const p of corpus.papers || []) {
     publishedUrl: p.publishedUrl || null,
     doi: p.doi || null,
     prize: p.prize || null, // Best Paper Prize winner (badge + always a landing page)
+    datasets: p.datasets || null, // confirmed datasets (a landing page, no "Published" chip)
   });
 }
 
@@ -190,7 +191,7 @@ for (const p of papers) {
 // land on: an abstract or an external published-version link. The rest are
 // still deep-linkable by their slug anchor in the list below.
 for (const p of papers) {
-  p.hasPage = !!(p.abstract || p.publishedUrl || p.doi || p.prize);
+  p.hasPage = !!(p.abstract || p.publishedUrl || p.doi || p.prize || p.datasets);
   p.paperUrl = p.hasPage && p.slug ? `/papers/${p.slug}.html` : null;
 }
 

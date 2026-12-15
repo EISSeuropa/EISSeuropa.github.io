@@ -5898,6 +5898,52 @@ a.programme-live-tag:focus-visible {
   flex-wrap: wrap;
   gap: var(--space-3);
 }
+
+/* Dataset box on a /papers/<slug> page: the same work deposited as data
+   (confirm-publication.mjs --dataset). Neutral, not the amber caution card. */
+.paper-data {
+  margin: 0 0 var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--bg-elev);
+}
+/* Scoped past `.prose h2`, as for .pub-match-title. */
+.paper-data .paper-data-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.paper-data .paper-data-lead {
+  margin: 0 0 var(--space-3);
+}
+.paper-data .paper-data-list {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+.paper-data .paper-data-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem var(--space-3);
+  margin: 0 0 var(--space-2);
+}
+.paper-data-name { font-weight: 600; }
+.paper-data-doi {
+  font-size: var(--fs-sm);
+  word-break: break-word;
+}
+.paper-data .paper-data-note {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
 .pub-bibtex {
   position: relative;
   margin-top: var(--space-3);
