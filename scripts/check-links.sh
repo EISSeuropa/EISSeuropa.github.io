@@ -446,6 +446,11 @@ def check_external(url, _retry=True, _attempt=1):
             or isinstance(reason_e, (ConnectionResetError, ConnectionRefusedError))
             or "connection reset by peer" in str(e).lower()
             or "connection refused" in str(e).lower()
+            # The server aborting its own handshake with an "internal error"
+            # alert. johnhelferich.com redirects to j-h.mystrikingly.com,
+            # whose server did this on a re-run on 15 Dec 2026 and completed
+            # the handshake for the next run two minutes later.
+            or "TLSV1_ALERT_INTERNAL_ERROR" in str(e)
         ):
             return _again("unreachable")
         # A connect timeout arrives wrapped in URLError; a read timeout does

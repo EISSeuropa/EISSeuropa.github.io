@@ -215,6 +215,20 @@ urllib.request.urlopen = ns['urllib'].request.urlopen = real
 print(f'  connection refused every time -> {st!r} after {refusals["n"]} attempt(s)')
 fails += [] if st == 'unreachable' and refusals['n'] == 3 else ['a refused connection should be tried 3 times, then report unreachable, not broken']
 
+# A server that aborts its own TLS handshake with an "internal error" alert is
+# retried, then reported as unreachable (j-h.mystrikingly.com, 15 Dec 2026).
+alerts = {'n': 0}
+def tls_alert(req, **kw):
+    alerts['n'] += 1
+    raise urllib.error.URLError(
+        _ssl.SSLError(1, '[SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1011)'))
+ns['TIMEOUT_PAUSES'] = (0.05, 0.05)
+urllib.request.urlopen = ns['urllib'].request.urlopen = tls_alert
+u, st = check_external(f'{base}/ok')
+urllib.request.urlopen = ns['urllib'].request.urlopen = real
+print(f'  TLS internal-error alert every time -> {st!r} after {alerts["n"]} attempt(s)')
+fails += [] if st == 'unreachable' and alerts['n'] == 3 else ['a TLS internal-error alert should be tried 3 times, then report unreachable, not broken']
+
 # A temporary resolver failure (EAI_AGAIN) is retried and then reported as
 # unreachable, like a reset: it says nothing about the domain (#2447). A domain
 # that does not exist (EAI_NONAME) stays broken, pinned in report_case('dns').
