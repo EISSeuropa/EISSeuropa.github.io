@@ -78,6 +78,7 @@ you accept:
 node scripts/confirm-publication.mjs --list           # show pending candidates
 node scripts/confirm-publication.mjs <slug> [<slug> ...]   # accept
 node scripts/confirm-publication.mjs --reject <slug> ...   # mark a non-match
+node scripts/confirm-publication.mjs --dataset <slug> ...  # same work, deposited as a dataset
 ```
 
 Each accepted slug is copied into `src/_data/paperLinks.json`. Rebuild
@@ -90,6 +91,28 @@ a validated non-match does not keep coming back in the weekly queue.
 Rejection is per pair, not per paper, so a genuinely better match for the
 same paper can still surface later. (A match you simply have not looked at
 yet just stays in the queue.)
+
+### Datasets: `--dataset`
+
+A candidate can be the same work deposited as data (figshare, Zenodo or
+another data repository) with no journal or preprint behind it. Its DOI
+resolves to a record typed "Dataset". Accepting it as a published version
+would put a "Published" chip and "Read the published version" on the paper
+page and count it in the Research page's published figure, so record it
+with `--dataset` instead.
+
+`--dataset` appends `{ doi, url, title, year, source, verifiedOn }` to the
+entry's `datasets` list in `paperLinks.json` and never sets `publishedUrl`
+or `doi`. The paper page then shows a neutral "Data for this paper" box
+(`.paper-data`, in EN, FR and DE) above the abstract, with the dataset
+title, its DOI and a "View the dataset" button. The paper keeps its
+conference citation, gets no "Published" chip and stays in the matcher's
+pool, which skips the recorded dataset DOI, so a later journal version can
+still be proposed. Accepting that journal version keeps the `datasets`
+list. A paper with a dataset and no abstract still gets a landing page.
+
+The first case was "Fragile Control" (ESSC 2026, Eliza Gheorghe), matched
+against her figshare dataset "De Facto States and Nuclear Security" (2026).
 
 Judge each one on the merits. A strong match keeps most of the title and
 the same author across a plausible gap. A weak one shares only a theme

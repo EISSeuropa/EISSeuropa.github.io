@@ -133,6 +133,26 @@
         <p class="pub-match-note">{{ pt.matchNote | replace("{link}", _mailLink) | safe }}</p>
       </aside>
       {%- endif %}
+      {%- if paper.datasets and paper.datasets.length %}
+      {# Datasets for the same work (confirm-publication.mjs --dataset). Kept
+         apart from the published-version card: a dataset is not a publication,
+         so it adds no "Published" chip and no citation change. #}
+      <aside class="paper-data" aria-labelledby="paper-data-h-{{ paper.slug }}">
+        <h2 class="paper-data-title" id="paper-data-h-{{ paper.slug }}">{{ icon("database") }} {{ pt.datasetTitle }}</h2>
+        <p class="paper-data-lead">{{ pt.datasetLead }}</p>
+        <ul class="paper-data-list">
+          {%- for d in paper.datasets %}
+          <li class="paper-data-item">
+            {%- if d.title %}<span><span class="paper-data-name" lang="en">“{{ d.title }}”</span>{% if d.year %} ({{ d.year }}){% endif %}</span>{% endif %}
+            <span class="paper-data-doi">DOI <a href="https://doi.org/{{ d.doi }}">{{ d.doi }}</a></span>
+            <a class="btn btn-secondary btn-sm" href="{{ d.url }}" target="_blank" rel="noopener">{{ icon("external-link") }} {{ pt.viewDataset }}</a>
+          </li>
+          {%- endfor %}
+        </ul>
+        {%- set _dataMail %}<a href="mailto:{{ site.contactEmail }}?subject=Dataset%20link%3A%20{{ paper.slug }}">{{ pt.letUsKnow }}</a>{% endset %}
+        <p class="paper-data-note">{{ pt.datasetNote | replace("{link}", _dataMail) | safe }}</p>
+      </aside>
+      {%- endif %}
       {%- if paper.abstract %}
       <h2>{{ pt.abstract }}</h2>
       {%- if _pl != "en" %}
