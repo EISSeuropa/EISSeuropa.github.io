@@ -2667,8 +2667,10 @@ a.apps-belvedere-title:hover { color: var(--accent); text-decoration: underline;
 /* ---------- home-map ----------
    Homepage host-city timeline (home-map.njk): a ruled row of cities with a
    dot on the rule for each, past editions in the accent, the next host larger
-   and pulsing, the rail after it grey. Wraps into rows on
-   narrow screens. */
+   and pulsing, the rail after it grey. On desktop each stop takes an equal
+   share of the row but never less than its label ("Thessalonique" needs
+   150px), so a ninth or tenth host city still fits one row (#1850). Equal
+   grid columns could not hold nine. Becomes a vertical rail below 70rem. */
 .home-map__head {
   display: flex;
   flex-wrap: wrap;
@@ -2685,8 +2687,10 @@ a.apps-belvedere-title:hover { color: var(--accent); text-decoration: underline;
   text-wrap: balance;
 }
 .home-map__list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  display: flex;
+  /* ponytail: about eleven stops fill the 1088px row at 70rem. Past that the
+     row wraps instead of overflowing, and the breakpoint needs raising. */
+  flex-wrap: wrap;
   row-gap: var(--space-6);
   margin: 0;
   padding: 0;
@@ -2694,6 +2698,8 @@ a.apps-belvedere-title:hover { color: var(--accent); text-decoration: underline;
 }
 .home-map__stop {
   position: relative;
+  flex: 1 1 0;
+  min-width: max-content;
   padding: var(--space-5) var(--space-3) 0 0;
   border-top: 2px solid var(--accent);
 }
@@ -2741,17 +2747,19 @@ a.apps-belvedere-title:hover { color: var(--accent); text-decoration: underline;
   70%  { box-shadow: 0 0 0 12px transparent; }
   100% { box-shadow: 0 0 0 6px var(--accent-soft); }
 }
-/* Below 70rem the eight stops no longer fit one row, and a wrapped row of
-   rails reads as a table. So the list becomes one vertical rail down the
-   left, a city and its years per line. The dot centres on the 2px rail
+/* Below 70rem the stops no longer fit one row, and a wrapped row of rails
+   reads as a table. So the list becomes one vertical rail down the left, a
+   city and its years per line. The dot centres on the 2px rail
    (left edge of the padding box, minus half the rail and half the dot). */
 @media (max-width: 69.999rem) {
   .home-map__list {
+    display: grid;
     grid-template-columns: 1fr;
     row-gap: 0;
     max-width: 36rem;
   }
   .home-map__stop {
+    min-width: 0;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
