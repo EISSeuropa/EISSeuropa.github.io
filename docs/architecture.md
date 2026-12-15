@@ -145,8 +145,11 @@ on a sync's `*/auto` PR branch, it opens (or threads a comment onto) a
 `CI alarm` issue, labelled `automated` + `bug` and assigned to the
 maintainer accounts so it arrives as a notification. It ignores
 `cancelled`, since superseded runs are cancelled on purpose, and a
-person's own PRs. Pure `gh` CLI, no third-party actions (#56, #1762,
-#1776).
+person's own PRs. A daily run at 06:41 UTC also files every
+`startup_failure` of the last 26 hours, which does not always send
+`workflow_run`, and skips a run already on its issue. A comment that
+GitHub answers with a 502 or 504 is retried twice. Pure `gh` CLI, no
+third-party actions (#56, #1762, #1776, #1934).
 
 ## CI gates (on PRs)
 
