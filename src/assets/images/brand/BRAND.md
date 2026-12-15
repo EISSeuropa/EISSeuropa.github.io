@@ -57,7 +57,9 @@ add lettering in Inter, outlined so the files need no font.
 | File | Use |
 |---|---|
 | `eiss-10-lockup.svg` | The anniversary logo: lockup, hairline divider, a "10" as tall as the lockup, "YEARS" over 2017–2027. Email header, signature, social banners. The pattern ESO used for its 50th. On the site until ESSC 2027: header (430 to 880 px and from 1040 px), footer and the /initiative hero, behind `anniversaryLogo` in `src/_data/site.js`. |
-| `eiss-10-roundel.svg` | A seal for the circular crop of social profile pictures: "EUROPEAN INITIATIVE FOR SECURITY STUDIES" round the ring, the lockup and "10 YEARS" inside, 2017 · 2027 at the foot. The anniversary seal universities and learned societies use. The ring text drops out below about 64 px, where the lockup and "10" still carry. |
+| `eiss-10-roundel.svg` | A seal for circular crops in print and slides: "EUROPEAN INITIATIVE FOR SECURITY STUDIES" round the ring, the lockup and "10 YEARS" inside, 2017 · 2027 at the foot. The anniversary seal universities and learned societies use. The ring text drops out below about 64 px, so the roundel is not the social profile picture. |
+
+The social profile picture (export only, white background in use since 15 December 2026) sets the lockup, the divider and the "10" side by side, with 2017–2027 under them. It reads at the 40 to 48 px of a LinkedIn notification and fits the circular crop of X and Bluesky.
 
 Both follow the recolouring contract below. The export set (transparent
 logos, profile pictures, banners for X, Mastodon, Bluesky and LinkedIn, email
