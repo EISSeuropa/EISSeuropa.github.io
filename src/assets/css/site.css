@@ -6894,7 +6894,9 @@ a.paper-theme-chip:focus-visible { border-color: var(--accent); color: var(--acc
   padding: 0.25rem 0.625rem;
   border-radius: 999px;
   background: white;
-  color: var(--accent);
+  /* The light-theme accent in both themes: the pill stays white, and the
+     dark-theme accent on white measured 2.08:1. */
+  color: hsl(203 100% 36%);
   text-decoration: none;
   font-weight: 600;
   font-size: var(--fs-sm);
