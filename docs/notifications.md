@@ -52,7 +52,7 @@ list in `failure-alarm.yml`.
 | `campaign-metrics.yml` | Monthly | Failure alarm | Issue to `NOTICE_ASSIGNEES` |
 | `check-social-credentials.yml` | By hand | Failure alarm | None |
 | `close-milestone.yml` | By hand | Failure alarm | None |
-| `deploy.yml` | Push, daily, PRs | Failure alarm | None |
+| `deploy.yml` | Push, daily, PRs | Failure alarm. A deploy that hits the API rate limit waits for the reset and tries once more, with a warning on the run, and alarms only if that fails too (#2082) | None |
 | `failure-alarm.yml` | When a listed workflow ends | Itself: a failed alarm shows in the Actions tab only, and its own failure is the one gap this table accepts | None |
 | `i18n-drift.yml` | Push, PRs | Failure alarm (bot PRs only) | None |
 | `link-check.yml` | Schedule, PRs | Failure alarm | None |
