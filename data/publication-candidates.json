@@ -16,9 +16,9 @@
     "verified": false,
     "llmVerdict": {
       "verdict": "same_work",
-      "rationale": "The candidate title 'De Facto States and Nuclear Security' is a close, more general version of the conference paper's core argument about de facto states and nuclear security - a very specific and unusual topic unlikely to coincide by chance. The 2026 publication year matches the conference year (reasonable lag), and the title shift from a descriptive case-specific title to a broader one is a common editorial change. The ORCID source implies association with the author's profile. The strong topical overlap outweighs the lack of explicit author confirmation on the candidate.",
+      "rationale": "The candidate's title 'De Facto States and Nuclear Security' is a more general phrasing of the conference paper's core thesis about de facto states degrading nuclear security, a very natural title change toward print. The topical overlap is essentially identical and specific (a niche intersection of de facto states and nuclear security). The ORCID source implies it is linked to the author's own profile, consistent with Dr Gheorghe's authorship, and the 2026 publication year fits a reasonable lag with ESSC 2026. These align strongly.",
       "model": "claude-opus-4-8",
-      "judgedOn": "2026-12-07"
+      "judgedOn": "2026-12-15"
     }
   }
 ]
