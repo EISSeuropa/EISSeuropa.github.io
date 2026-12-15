@@ -70,6 +70,21 @@ function stripHtml(s) {
     .trim();
 }
 
+// Text an author pasted above the abstract itself, which Indico keeps as part
+// of the description (#2446): an "Abstract:" or "**Abstract**" heading, an
+// "Authors:" line with the names on the line after it, and the "Closed panel
+// paper proposal: paper abstract" form label. Matched only at the start, and
+// only with a colon, bold markers or a line break after the word, so an
+// abstract that opens with "Abstract notions..." keeps its first word. A
+// Markdown escape such as "R\\&D" loses its backslash.
+function stripLabels(s) {
+  return String(s || "")
+    .replace(/^\s*\**\s*abstract\s*\**\s*(?::|\*\*|\r?\n)\s*\**/i, "")
+    .replace(/^\s*authors?:[ \t]*(?:\r?\n)?[^\r\n]*\r?\n/i, "")
+    .replace(/^\s*closed panel paper proposal:[^\r\n]*\r?\n/i, "")
+    .replace(/\\&/g, "&");
+}
+
 // Mirror of the normaliser in archiveProgrammesEnriched.js — keep in step.
 function normTitle(t) {
   return String(t || "")
@@ -101,7 +116,7 @@ for (const [year, id] of Object.entries(EVENTS)) {
   const contribs = json?.results?.[0]?.contributions || [];
   let n = 0;
   for (const c of contribs) {
-    const abstract = stripHtml(c.description);
+    const abstract = stripHtml(stripLabels(c.description));
     if (!abstract) continue;
     const key = `${year}::${normTitle(c.title)}`;
     if (out[key]) { collisions++; continue; } // keep first; year-scoped collisions are rare

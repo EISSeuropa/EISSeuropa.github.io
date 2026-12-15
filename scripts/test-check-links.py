@@ -18,6 +18,7 @@ SKIP_HOSTS are pinned:
     other 5xx/DNS -> still broken
     hanging host   -> every attempt in TIMEOUT_SCHEDULE is made, then reported
                       as slow rather than broken (#1417)
+    HEAD 405, GET hangs -> the same, with every retry on GET (#2425)
 
 No framework and no dependencies. Run it directly:
 
@@ -265,6 +266,24 @@ print(f'  hanging host -> {st!r} after {len(connections)} attempt(s)')
 fails += [] if (st == 'timeout' and len(connections) == 3) else \
     ['a hanging host should exhaust TIMEOUT_SCHEDULE and report "timeout", not broken']
 
+# A host that refuses HEAD (405) and then hangs on GET is slow, not broken.
+# The GET fallback used to return its timeout as "err: ...", which failed
+# #2421 and #2422 on docs.fcc.gov (#2425). Every retry must stay on GET.
+methods = []
+class HeadRefusedGetHangs(http.server.BaseHTTPRequestHandler):
+    def do_HEAD(self):
+        methods.append('HEAD'); self.send_response(405); self.end_headers()
+    def do_GET(self):
+        methods.append('GET'); time.sleep(1)
+    def log_message(self, *a): pass
+srv5 = socketserver.ThreadingTCPServer(('127.0.0.1', 0), HeadRefusedGetHangs)
+srv5.daemon_threads = True
+threading.Thread(target=srv5.serve_forever, daemon=True).start()
+u, st = check_external(f'http://127.0.0.1:{srv5.server_address[1]}/slow')
+print(f'  HEAD 405, GET hangs -> {st!r} after {methods}')
+fails += [] if (st == 'timeout' and methods == ['HEAD', 'GET', 'GET', 'GET']) else \
+    ['a timeout on the GET fallback should take the timeout schedule on GET and end as "timeout"']
+
 # The skip list file: parsed by the script's own loader, at most 200
 # domains, bare lower-case domains, no duplicates, and none of EISS's own.
 lstart = inline.index('def load_skip_domains')
@@ -286,5 +305,6 @@ srv.shutdown()
 srv2.shutdown()
 srv3.shutdown()
 srv4.shutdown()
+srv5.shutdown()
 print('\nFAIL: ' + '; '.join(fails) if fails else '\nall link-check behaviours correct')
 sys.exit(1 if fails else 0)

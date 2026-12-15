@@ -265,7 +265,8 @@ full-name card and everything else shares the archive card.
 them. Add the edition's year → Indico event id to the `EVENTS` map in
 [`scripts/sync-abstracts.mjs`](../scripts/sync-abstracts.mjs) and run
 `node scripts/sync-abstracts.mjs`. It refreshes
-`src/_data/paperAbstracts.json`; `archiveProgrammesEnriched.js` merges
+`src/_data/paperAbstracts.json`, with any leading "Abstract:" heading,
+"Authors:" line or form label removed (#2446). `archiveProgrammesEnriched.js` merges
 each abstract onto the matching programme entry by title, and the
 archive programme grid renders it. Matching is exact on the normalised
 title, so an abstract whose Indico title differs from the transcription
