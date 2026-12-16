@@ -47,7 +47,16 @@ leaves the matched text out, since it would only repeat the header. The
 back link and the initials on the profile page are `data-pagefind-ignore`. NetSec directory members in the netsec-cost.eu group get
 the same card from their bio stubs (`kind:bio`, `photo`, `position`,
 `affiliation`, `country`), and link to their NetSec profile page,
-`/people/<slug>.html` in the page's language.
+`/people/<slug>.html` in the page's language. A NetSec role joins its
+parts with " · " and names the country among them ("Management
+Committee · Serbia · WG1 Leader"). The card drops the country part, which
+the flag shows, and gives each other part a chip of its own. A chip has
+`--radius-sm` corners, a pill on one line and a rounded box when a long
+role wraps on a phone.
+
+The NetSec hovercard in the speakers index (`speaker-netsec-card`) is
+`data-pagefind-ignore`: it repeats the speaker's NetSec role and
+affiliation, and its spans ran into one another in excerpts.
 
 Until December 2026, search-only stubs at `/search/bios/<lang>/<slug>.html`
 indexed each person too, from before the profile pages existed. A name

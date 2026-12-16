@@ -82,8 +82,10 @@
           {# Hovercard, aria-hidden (the chip link carries the accessible name).
              The photo is deferred by the card's display:none until hover/focus,
              so no cross-origin request to netsec-cost.eu fires on page load;
-             no-referrer keeps the EISS URL out of that request. #}
-          <span class="speaker-netsec-card" aria-hidden="true">
+             no-referrer keeps the EISS URL out of that request. Search skips
+             it: its spans ran into one another in excerpts ("EjdusManagement
+             Committee"), and the NetSec card itself is in NetSec's results. #}
+          <span class="speaker-netsec-card" aria-hidden="true" data-pagefind-ignore>
             {%- if s.netsec.photo %}<img class="speaker-netsec-card-photo" src="{{ s.netsec.photo }}" alt="" loading="lazy" width="48" height="48" referrerpolicy="no-referrer">{% endif %}
             <span class="speaker-netsec-card-body">
               <span class="speaker-netsec-card-name" lang="en">{{ s.name }}</span>
