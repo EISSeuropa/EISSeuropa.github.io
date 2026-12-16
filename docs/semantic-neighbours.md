@@ -68,5 +68,9 @@ python3 -m venv .venv && .venv/bin/pip install -r scripts/requirements-semantic.
 FASTEMBED_CACHE_PATH=.cache/fastembed .venv/bin/python scripts/build-semantic-neighbours.py
 ```
 
-`--offline-netsec` skips the NetSec part. Until NetSec publishes
-`keywords`, the script skips that part on its own and says so.
+`--offline-netsec` skips the NetSec part and writes empty NetSec lists.
+When the NetSec directory index lists no `keywords` (a fetch that works
+but a field that has gone), the script writes nothing and exits 1, so
+the workflow run fails and `failure-alarm.yml` alerts admin@. NetSec's
+`keywords` field (netsec.github.io #2395) must be live before this
+workflow first runs on `master`.

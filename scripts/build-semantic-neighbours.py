@@ -5,8 +5,9 @@ Embeds, at build time and never in the visitor's browser:
   - each paper that has a landing page: its title and abstract;
   - each NetSec Directory member: their research keywords, from
     https://netsec-cost.eu/directory-index.json (the `keywords` field,
-    EISSeuropa/netsec.github.io#2395). Until NetSec publishes that field,
-    the NetSec part is skipped and the script says so.
+    EISSeuropa/netsec.github.io#2395). When the index lists no keywords,
+    the script writes nothing and exits 1, so the weekly run fails and
+    alerts instead of emptying every paper's NetSec list.
 
 with sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 (Apache-2.0,
 384 dimensions, about 220 MB) through fastembed on ONNX, and writes
@@ -131,7 +132,11 @@ def main() -> int:
     else:
         members = load_members(args.directory)
         if not members:
-            print(f"NetSec part skipped: {DIRECTORY_URL} lists no member keywords yet.")
+            # Writing the file now would empty every paper's NetSec list in
+            # the next data PR. Fail, so failure-alarm.yml alerts admin@.
+            print(f"::error::{args.directory or DIRECTORY_URL} lists no member keywords. "
+                  "Nothing written. Run with --offline-netsec to refresh the papers alone.")
+            return 1
     if members:
         member_vecs = embed(model, ["Research interests: " + ", ".join(m["keywords"]) for m in members])
         member_slugs = [m["slug"] for m in members]
