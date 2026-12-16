@@ -25,7 +25,7 @@ the log alone does not count.
 | Apps Script `MailApp` | Errors a script catches: `alert_` emails `ADMIN` (see below) | To `COORDINATOR` in `intern-lifecycle` |
 | GitHub Actions | `failure-alarm.yml` opens or threads an issue assigned to `vars.IT_ALERT_ASSIGNEES` | Issues and PRs assigned to `vars.NOTICE_ASSIGNEES` |
 | Status web app | A problem or a missed stamp turns the dot on the Platform status tab orange or red | The Volunteers tab counts |
-| Claude routines | Reports in issue #1939 | Not used |
+| Claude scheduled tasks | A failed or missed run opens a "Scheduled task alarm" issue, assigned like the failure alarm (see below). Reports in issue #1939 | Emails from admin@ to arthur.laudrain@ (see below) |
 
 GitHub notifies a person at the email address of their GitHub account,
 so the repository variables decide the inbox:
@@ -124,6 +124,23 @@ PR #71, merged on 30 November 2026.
   `.github/scripts/check-silent-catch.mjs`. It fails on a `catch` that
   only calls `console.*` or `Logger.log`, unless the line carries
   `// ok-silent: reason`.
+
+## Claude scheduled tasks (EISS Claude Team account)
+
+Scheduled tasks on the maintainer's EISS Claude Team account. Each run is a fresh cloud session. The schedule, prompt and run history of each are on the account's scheduled tasks page. Each run appends a row to the "Claude scheduled tasks ledger" Sheet in EISS Restricted > DevOps, which also records the items already handled so that nothing is done twice.
+
+| Task | Runs | IT alert on failure | Day-to-day notice |
+|---|---|---|---|
+| Daily maintainer triage | Daily, 07:38 Casablanca time | Itself: it opens or updates a "Scheduled task alarm" issue for any task whose last run failed or did not happen, and the Monday briefing checks the triage's own runs | None. It comments on CI alarm issues (one re-run of a transient failure from a fixed list of workflows that publish nothing, then closes the issue if it passes) and posts a "Data check" comment on member-data PRs |
+| Monday maintainer briefing | Mondays, 08:35 Casablanca time | Daily maintainer triage | Email from admin@ to arthur.laudrain@: PRs to merge, alarms, drafts to send, volunteers, Belvedere, deadlines and system status |
+| Daily supervisor drafts | Weekdays, 09:38 Casablanca time | Daily maintainer triage | Email from admin@ to arthur.laudrain@ for each Belvedere first pass (tracked suggestions in the draft) and each reference letter draft (a Doc in EISS Restricted) |
+| Monthly documentation consistency review | 3rd of each month, 09:51 Casablanca time | Daily maintainer triage | Report in issue #1939 |
+| Quarterly backlog sweep | 10 January, April, July and October, 09:38 Casablanca time | Daily maintainer triage | Report in issue #1939 and an email from admin@ to arthur.laudrain@. It only comments on issues |
+| Decisions log fortnightly update | 1st and 15th of each month | Daily maintainer triage | Report in issue #1939 |
+| NetSec monthly report | First working day of each month | Daily maintainer triage | Email from admin@ to management@ and staff@ |
+| Close clasp advisories issue #2258 | Wednesdays, until #2258 is closed, then it deletes itself | Daily maintainer triage | A comment on #2258 |
+
+None of these tasks merges a pull request, deletes a file or shares one. Drafts, applications and other personal data stay in Google Workspace and go only to arthur.laudrain@.
 
 ## Adding or changing an automation
 
