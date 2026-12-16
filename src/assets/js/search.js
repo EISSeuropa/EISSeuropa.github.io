@@ -57,6 +57,12 @@
   // of its own, so its results never crowd out this site's and a failure
   // there only empties its group.
   const sister = overlay.getAttribute("data-search-sister") || "";
+  const sisterRoot = sister || "https://netsec-cost.eu/";
+  // The sister site's lockups for its group label (#2494), one per theme.
+  const SISTER_LOGOS = [
+    ["assets/images/brand/netsec-lockup-primary-nav.png", "light"],
+    ["assets/images/brand/netsec-lockup-white-nav.png", "dark"],
+  ];
   const Expand = window.EissSearchExpand || null;
 
   // How many results of this site to show, how many of the sister site's,
@@ -181,58 +187,6 @@
   // One listbox option. The option IS the row, with no nested <a>: ARIA
   // forbids focusable descendants inside role="option". Activation happens
   // via Enter on the active option or a click on the row.
-  // PROTOTYPE (#site-distinction): ?sv=a|b|c|d picks a design.
-  const SV = new URLSearchParams(location.search).get("sv") || "";
-  if (SV) overlay.setAttribute("data-sv", SV);
-  const SISTER_ROOT = sister.replace(/pagefind\/?$/, "");
-  const logoImg = (src, cls, h) => { const i = document.createElement("img"); i.src = src; i.alt = ""; i.className = cls; i.height = h; return i; };
-  const nsLogo = (cls) => {
-    const w = document.createElement("span"); w.className = "sv-logo " + cls;
-    w.appendChild(logoImg(SISTER_ROOT + "assets/images/brand/netsec-lockup-primary-nav.png", "sv-logo-light", 22));
-    w.appendChild(logoImg(SISTER_ROOT + "assets/images/brand/netsec-lockup-white-nav.png", "sv-logo-dark", 22));
-    return w;
-  };
-  const nsMark = () => logoImg(SISTER_ROOT + "assets/images/brand/netsec-mark-nav.png", "sv-mark", 16);
-  const eissMark = () => logoImg("/assets/favicon.svg", "sv-mark", 16);
-  const crumb = (url) => { try { const u = new URL(url); return (u.host + u.pathname).replace(/\.html$/, "").replace(/\/$/, "").split("/").join(" › "); } catch (e) { return url; } };
-  const protoDecorate = (nOwn, nOther) => {
-    if (!SV) return;
-    const group = resultsEl.querySelector(".search-group");
-    const label = group && group.querySelector(".search-group-label");
-    const sisterRows = group ? [...group.querySelectorAll('[role="option"]')] : [];
-    if (SV === "a" && label) {
-      label.textContent = "";
-      label.append(nsLogo(""), Object.assign(document.createElement("span"), { className: "sv-host", textContent: "Results from netsec-cost.eu" }));
-      sisterRows.forEach((li) => { const a = document.createElement("span"); a.className = "sv-ext"; a.textContent = "↗"; a.setAttribute("aria-hidden", "true"); li.appendChild(a); });
-    }
-    if (SV === "b") {
-      sisterRows.forEach((li) => {
-        const body = li.querySelector(".search-result-body");
-        const src = document.createElement("span"); src.className = "sv-source";
-        src.append(nsMark(), Object.assign(document.createElement("span"), { textContent: crumb(li.dataset.url) }));
-        body.insertBefore(src, body.firstChild);
-      });
-    }
-    if (SV === "c" || SV === "d") {
-      if (label) { label.textContent = ""; label.append(nsMark(), Object.assign(document.createElement("span"), { className: "sv-name", textContent: "NetSec" }), Object.assign(document.createElement("span"), { className: "sv-host", textContent: "netsec-cost.eu" })); }
-      // This site's rows as a labelled group too.
-      const ownRows = [...resultsEl.querySelectorAll(':scope > [role="option"]')];
-      if (ownRows.length) {
-        const g = document.createElement("li"); g.className = "search-group search-group--own"; g.setAttribute("role", "none");
-        const ul = document.createElement("ul"); ul.className = "search-group-list"; ul.setAttribute("role", "group"); ul.setAttribute("aria-labelledby", "search-group-own");
-        const l = document.createElement("li"); l.className = "search-group-label"; l.id = "search-group-own"; l.setAttribute("role", "presentation");
-        l.append(eissMark(), Object.assign(document.createElement("span"), { className: "sv-name", textContent: "EISS" }), Object.assign(document.createElement("span"), { className: "sv-host", textContent: "eiss-europa.com" }));
-        ul.appendChild(l); ownRows.forEach((r) => ul.appendChild(r)); g.appendChild(ul); resultsEl.insertBefore(g, resultsEl.firstChild);
-      }
-      if (SV === "c" && nOther && !filtersEl.hidden) {
-        const chip = document.createElement("button"); chip.type = "button"; chip.className = "search-filter sv-chip";
-        chip.append(nsMark(), document.createTextNode(` NetSec (${nOther})`));
-        chip.addEventListener("click", () => group && group.scrollIntoView({ block: "start", behavior: "smooth" }));
-        filtersEl.appendChild(chip);
-      }
-    }
-  };
-
   const renderOption = (d, sisterResult) => {
     const li = document.createElement("li");
     li.className = "search-result";
@@ -265,6 +219,14 @@
       li.appendChild(body);
     }
 
+    if (sisterResult) {
+      // An arrow at the end of the row: it opens the other site.
+      const ext = document.createElement("span");
+      ext.className = "search-result-external";
+      ext.setAttribute("aria-hidden", "true");
+      ext.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg>';
+      li.appendChild(ext);
+    }
     li.addEventListener("click", () => go(li.dataset.url));
     options.push(li);
     return li;
@@ -474,14 +436,30 @@
       label.className = "search-group-label";
       label.id = "search-group-sister";
       label.setAttribute("role", "presentation");
-      label.textContent = strings.fromSister;
+      // NetSec's own lockup, coloured and white for the dark theme, served
+      // by netsec-cost.eu (#2494). The label's text names the site, so the
+      // pictures are decorative.
+      SISTER_LOGOS.forEach(([file, variant]) => {
+        const img = document.createElement("img");
+        img.className = `search-group-logo search-group-logo--${variant}`;
+        img.src = new URL(file, sisterRoot).href;
+        img.alt = "";
+        img.height = 24;
+        img.loading = "lazy";
+        img.decoding = "async";
+        img.addEventListener("error", () => img.remove());
+        label.appendChild(img);
+      });
+      const labelText = document.createElement("span");
+      labelText.className = "search-group-name";
+      labelText.textContent = strings.fromSister;
+      label.appendChild(labelText);
       list.appendChild(label);
       shownOther.forEach((d) => list.appendChild(renderOption(d, true)));
       group.appendChild(list);
       frag.appendChild(group);
     }
     resultsEl.appendChild(frag);
-    protoDecorate(shownOwn.length, shownOther.length);
     activeIndex = -1;
     input.removeAttribute("aria-activedescendant");
     input.setAttribute("aria-expanded", "true");
