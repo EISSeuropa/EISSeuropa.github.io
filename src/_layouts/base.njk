@@ -292,14 +292,13 @@
   </div>
 
   {# data-pagefind-body scopes the Pagefind index to page content (the
-     chrome above/below is data-pagefind-ignore). REQUIRED: the bio-search
-     stubs (search-bios.njk) carry data-pagefind-body, and Pagefind's rule
-     is that once *any* page has it, pages *without* it are dropped from
-     the index — so every real page must declare it here too, or only the
-     stubs get indexed. See docs/search.md. `searchExclude: true` in
+     chrome above/below is data-pagefind-ignore). Pagefind's rule is that
+     once *any* page has it, pages *without* it are dropped from the index,
+     so a template with its own data-pagefind-body needs every real page to
+     declare it here too. See docs/search.md. `searchExclude: true` in
      front-matter leaves it off, which drops that page from the index. #}
   {#- The result type the search box's chips sort by (#2483), from the URL.
-      Bio stubs set their own `kind:person` in search-bios.njk. -#}
+      Profile pages add `kind:person` in board-profile-body.njk. -#}
   {%- set _su = page.url or "" -%}
   {%- if r/^\/papers\//.test(_su) -%}{%- set _stype = "paper" -%}
   {%- elif r/^\/20\d\d(\.(fr|de))?\.html$/.test(_su) -%}{%- set _stype = "conference" -%}

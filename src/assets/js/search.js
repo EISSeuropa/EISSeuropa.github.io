@@ -169,7 +169,7 @@
 
   const go = (url) => { if (url) window.location.assign(url); };
 
-  // The chip a result belongs to. Bio stubs carry kind:person, every other
+  // The chip a result belongs to. Profile pages carry kind:person, every other
   // page a type from base.njk. Belvedere posts sit under the News chip.
   const kindOf = (d) => {
     const meta = d.meta || {};
@@ -191,52 +191,157 @@
 
     const meta = d.meta || {};
 
-    // People results (bio stubs) carry a headshot + role as Pagefind
-    // metadata; render a thumbnail and a role pill. Only this site's person
-    // results get a thumbnail. Regular pages otherwise show whatever image
-    // Pagefind auto-extracts first (a board member's face on /board, a
-    // speaker on /YYYY, a logo elsewhere), which reads as wrong, and the
-    // sister site's image paths are relative to that site.
-    if (!sisterResult && meta.image && meta.kind === "person") {
-      const img = document.createElement("img");
-      img.className = "search-result-thumb";
-      img.src = meta.image;
-      img.alt = "";
-      img.loading = "lazy";
-      li.appendChild(img);
+    // A person: this site's profile pages (kind:person, #2486) and the
+    // NetSec directory's bio stubs in the sister group (kind:bio).
+    if (meta.kind === "person" || (sisterResult && meta.kind === "bio")) {
+      renderPerson(li, d, meta, sisterResult);
+    } else {
+      const body = document.createElement("span");
+      body.className = "search-result-body";
+      const title = document.createElement("span");
+      title.className = "search-result-title";
+      title.textContent = meta.title ? meta.title.replace(/\s+—\s+NetSec directory$/, "") : d.url;
+      body.appendChild(title);
+      if (!sisterResult && meta.edition) {
+        // A paper's edition, "ESSC 2024" (#2483).
+        const edition = document.createElement("span");
+        edition.className = "search-result-role";
+        edition.textContent = meta.edition;
+        body.appendChild(edition);
+      }
+      appendExcerpt(body, d);
+      li.appendChild(body);
     }
 
-    const body = document.createElement("span");
-    body.className = "search-result-body";
+    li.addEventListener("click", () => go(li.dataset.url));
+    options.push(li);
+    return li;
+  };
 
-    const title = document.createElement("span");
-    title.className = "search-result-title";
-    title.textContent = meta.title ? meta.title.replace(/\s+—\s+NetSec directory$/, "") : d.url;
-    body.appendChild(title);
-
-    if (!sisterResult && meta.role) {
-      const role = document.createElement("span");
-      role.className = "search-result-role";
-      role.textContent = meta.responsibility ? `${meta.role} · ${meta.responsibility}` : meta.role;
-      body.appendChild(role);
-    } else if (!sisterResult && meta.edition) {
-      // A paper's edition, "ESSC 2024" (#2483).
-      const edition = document.createElement("span");
-      edition.className = "search-result-role";
-      edition.textContent = meta.edition;
-      body.appendChild(edition);
-    }
-
+  // Pagefind returns excerpt HTML with <mark> around the hit terms.
+  const appendExcerpt = (body, d) => {
     const excerpt = document.createElement("span");
     excerpt.className = "search-result-excerpt";
     // Pagefind returns excerpt HTML with <mark> around the hit terms.
     excerpt.innerHTML = d.excerpt;
     body.appendChild(excerpt);
+  };
 
+  // Two letters for a person without a photo: first and last name, with
+  // the title ("Dr", "Prof.") left out.
+  const initialsOf = (name) => {
+    const words = String(name || "")
+      .replace(/^(prof(essor)?|dr|mr|mrs|ms|mx)\.?\s+/i, "")
+      .split(/\s+/)
+      .filter(Boolean);
+    if (!words.length) return "";
+    const first = words[0][0] || "";
+    const last = words.length > 1 ? words[words.length - 1][0] || "" : "";
+    return (first + last).toUpperCase();
+  };
+
+  // A NetSec bio stub redirects to the directory. Link straight to the
+  // member's profile page in the same language instead.
+  const netsecProfileUrl = (url) => {
+    const m = String(url).match(/\/search\/bios\/(en|fr|de)\/([^/?#.]+)\.html/);
+    if (!m) return url;
+    return new URL(`/people/${m[2]}${m[1] === "en" ? "" : "." + m[1]}.html`, url).href;
+  };
+
+  // The person card (#2486): photo or initials, name, role, affiliation
+  // with a flag, and the matched text.
+  // Lower case, accents dropped, for comparing a highlighted word with a name.
+  const plain = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  // True when every highlighted word of the excerpt is part of the name:
+  // the card already shows the name, so the excerpt would only repeat it.
+  const onlyNameMatched = (excerpt, name) => {
+    const marks = [...String(excerpt || "").matchAll(/<mark>([^<]*)<\/mark>/g)]
+      .map((m) => plain(m[1]).replace(/[^\p{L}\p{N}]+/gu, " ").trim())
+      .filter(Boolean);
+    const words = plain(name).split(/[^\p{L}\p{N}]+/u);
+    return marks.length > 0 && marks.every((m) => m.split(" ").every((w) => words.includes(w)));
+  };
+  const renderPerson = (li, d, meta, sisterResult) => {
+    li.classList.add("search-result--person");
+    const name = (meta.title || d.url).replace(/\s+—\s+NetSec directory$/, "");
+
+    const avatar = document.createElement("span");
+    avatar.className = "search-avatar";
+    avatar.setAttribute("aria-hidden", "true");
+    const photo = meta.photo ? new URL(meta.photo, sisterResult ? d.url : window.location.href).href : "";
+    const initials = document.createElement("span");
+    initials.className = "search-avatar-initials";
+    initials.textContent = meta.initials || initialsOf(name);
+    avatar.appendChild(initials);
+    if (photo) {
+      const img = document.createElement("img");
+      img.src = photo;
+      img.alt = "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      // A missing photo falls back to the initials underneath.
+      img.addEventListener("error", () => img.remove());
+      avatar.appendChild(img);
+    }
+    li.appendChild(avatar);
+
+    const body = document.createElement("span");
+    body.className = "search-result-body";
+    const head = document.createElement("span");
+    head.className = "search-person-head";
+    const title = document.createElement("span");
+    title.className = "search-result-title";
+    title.textContent = name;
+    head.appendChild(title);
+    const iso = sisterResult ? meta.country : meta.flag;
+    // NetSec stubs give the country as a code. Its name in the page's
+    // language labels the flag. NetSec roles end with the English name
+    // ("Management Committee · France"), which comes off, since the flag
+    // already shows it.
+    const regionName = (code, lang) => {
+      try { return new Intl.DisplayNames([lang, "en"], { type: "region" }).of(code.toUpperCase()) || ""; } catch (e) { return ""; }
+    };
+    const sisterIso = sisterResult && /^[a-z]{2}$/.test(iso || "");
+    const countryName = sisterIso ? regionName(iso, document.documentElement.lang || "en") : meta.country || "";
+    let roleText = sisterResult ? meta.role || meta.position : meta.role;
+    const enName = sisterIso ? regionName(iso, "en") : "";
+    if (roleText && enName && roleText.endsWith(` · ${enName}`)) roleText = roleText.slice(0, -(enName.length + 3));
+    if (roleText) {
+      const role = document.createElement("span");
+      role.className = "search-person-role";
+      role.textContent = roleText;
+      head.appendChild(role);
+    }
+    body.appendChild(head);
+
+    const lines = [];
+    if (!sisterResult && meta.responsibility) lines.push(meta.responsibility);
+    if (meta.affiliation) lines.push(meta.affiliation);
+    if (lines.length || iso) {
+      const detail = document.createElement("span");
+      detail.className = "search-person-detail";
+      if (iso && /^[a-z]{2}$/.test(iso)) {
+        const flag = document.createElement("img");
+        flag.className = "search-person-flag";
+        flag.src = `/assets/images/flags/${iso}.svg`;
+        flag.alt = countryName;
+        flag.width = 16;
+        flag.height = 16;
+        flag.loading = "lazy";
+        flag.addEventListener("error", () => flag.remove());
+        detail.appendChild(flag);
+      }
+      const text = document.createElement("span");
+      text.textContent = lines.join(" · ");
+      detail.appendChild(text);
+      body.appendChild(detail);
+    }
+
+    // A search for the name shows the card alone. A match in the bio, the
+    // research themes or the publications adds the excerpt around it.
+    if (!onlyNameMatched(d.excerpt, name)) appendExcerpt(body, d);
     li.appendChild(body);
-    li.addEventListener("click", () => go(d.url));
-    options.push(li);
-    return li;
+    if (sisterResult && meta.kind === "bio") li.dataset.url = netsecProfileUrl(d.url);
   };
 
   // The chip row only earns its space when the results mix types.

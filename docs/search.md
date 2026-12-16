@@ -27,39 +27,42 @@ notice instead of erroring. **This is expected.** The modal chrome,
 keyboard shortcuts, and open/close still work locally for layout checks;
 only results need the deployed index.
 
-## Per-person search (bio stubs)
+## People in search (#2486)
 
-`/board` is one page, so indexing it whole means a name search returns
-the board page, not the person. To make individual people searchable
-(NetSec parity), `src/_data/searchBios.js` flattens `board.json`
-(members + support) into one record per person per locale, and
-`src/search-bios.njk` emits a minimal stub at
-`/search/bios/<lang>/<slug>.html` for each. Pagefind indexes the stub's
-body (name, role, affiliation, themes); the stub is `noindex` for search
-engines and redirects a human click to the canonical board anchor
-`/board[.lang].html#<slug>`. The anchor id is rendered by
-`person-card.njk` from the same slug (`boardSorted.js`), so the two
-always line up — keep the two `slugify` copies identical.
+Each board and support member has a profile page, `/board/<slug>.html`
+(and `.fr`, `.de`), from `board-profile.njk`. The profile page is what
+search finds for a person. `board-profile-body.njk` adds Pagefind
+metadata in a hidden block: `kind:person`, `photo`, `initials`, `role`,
+`responsibility`, `affiliation`, `flag` (ISO code) and `country`. Each
+value is the element's text or an attribute, so commas in a role or an
+institution stay intact. The photo uses the key `photo`, since Pagefind
+fills `image` with the first picture on the page (a flag) when a person
+has none.
 
-Stubs are `eleventyExcludeFromCollections`, so they never reach
-`sitemap.xml` or the visual sitemap.
+`search.js` renders these as a person card: a round photo (or the
+initials on a tinted disc), the name, the role as a pill, the
+responsibility and affiliation with a round flag, and two lines of
+matched text. When every highlighted word is part of the name, the card
+leaves the matched text out, since it would only repeat the header. The
+back link and the initials on the profile page are `data-pagefind-ignore`. NetSec directory members in the netsec-cost.eu group get
+the same card from their bio stubs (`kind:bio`, `photo`, `position`,
+`affiliation`, `country`), and link to their NetSec profile page,
+`/people/<slug>.html` in the page's language.
+
+Until December 2026, search-only stubs at `/search/bios/<lang>/<slug>.html`
+indexed each person too, from before the profile pages existed. A name
+search then listed the person twice with the same title (#2486). The
+stubs are gone.
 
 ## Verifying after deploy (issue #359)
 
-The bio-stub indexing can only be confirmed on the deployed site (the
-index isn't built locally). After a deploy, check on
-<https://eiss-europa.com>:
+After a deploy, check on <https://eiss-europa.com>:
 
-1. Searching a board member's name (e.g. "Hugo Meijer") returns that
-   person as a top result, and clicking it lands on their card on
-   `/board`.
+1. Searching a board member's name (e.g. "Hugo Meijer") returns their
+   person card once, and it opens their profile page.
 2. Searching a research theme (e.g. "deterrence") surfaces the relevant
    people.
-3. The same holds on the FR and DE sites (the per-locale stubs).
-
-If results don't appear, confirm the deploy ran `pagefind --site _site`
-after the build and that `/search/bios/` is present in the published
-output.
+3. The same holds on the FR and DE sites.
 
 ## Results from netsec-cost.eu (#2480)
 

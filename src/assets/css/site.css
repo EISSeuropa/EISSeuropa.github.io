@@ -7380,13 +7380,89 @@ body.search-open { overflow: hidden; }
 .search-result:hover {
   background: var(--bg-tinted);
 }
-.search-result-thumb {
+/* The person card (#2486): one per person, from their profile page, and
+   NetSec directory members in the netsec-cost.eu group. */
+.search-result--person { align-items: center; }
+.search-avatar {
+  position: relative;
   flex: none;
-  width: 2.5rem;
-  height: 3.125rem; /* 4:5, matching the board cards */
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(135deg, hsl(203 40% 90%) 0%, hsl(203 50% 80%) 100%);
+  box-shadow: 0 0 0 2px var(--bg-elev), 0 0 0 3px var(--border);
+  transition: box-shadow 0.15s ease;
+}
+.search-result--person[aria-selected="true"] .search-avatar,
+.search-result--person:hover .search-avatar {
+  box-shadow: 0 0 0 2px var(--bg-elev), 0 0 0 4px var(--accent);
+}
+.search-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  border-radius: var(--radius-sm);
-  background: var(--bg-tinted);
+  object-position: 50% 22%;
+}
+.search-avatar-initials {
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  letter-spacing: 0.02em;
+  color: hsl(203 60% 28%);
+}
+[data-theme="dark"] .search-avatar {
+  background: linear-gradient(135deg, hsl(203 30% 22%) 0%, hsl(203 40% 16%) 100%);
+}
+[data-theme="dark"] .search-avatar-initials { color: hsl(203 80% 82%); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .search-avatar {
+    background: linear-gradient(135deg, hsl(203 30% 22%) 0%, hsl(203 40% 16%) 100%);
+  }
+  :root:not([data-theme="light"]) .search-avatar-initials { color: hsl(203 80% 82%); }
+}
+.search-person-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--space-2);
+  margin-bottom: 2px;
+}
+.search-person-head .search-result-title { margin-bottom: 0; }
+.search-person-role {
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.search-person-detail {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+.search-person-flag {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px var(--border);
+}
+.search-result--person .search-result-excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 .search-result-body { min-width: 0; }
 .search-result-title {
