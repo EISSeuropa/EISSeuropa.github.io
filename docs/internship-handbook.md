@@ -238,13 +238,16 @@ on with it. No reason needed, and it counts against nothing. Work you
 started and stopped is still work you did, and we would rather know
 than have it sit there looking claimed.
 
-## The two review jobs, in detail
+## The review job, in detail
 
-Both are open pull requests waiting on a named person. Both are
-judgement work, which is why they are waiting on a person rather than
-being merged.
+One review job is open. It is judgement work, which is why it waits on
+a person rather than a script.
 
-### PR #1264 — the ROR affiliation matches
+### The ROR affiliation matches (#1248)
+
+The automated pass merged in #1264 on 9 November 2026. The 98 entries
+it left for review are under `review` in `data/ror-candidates.json`,
+and the review itself is tracked in #1248.
 
 The corpus holds 389 distinct affiliation strings as the authors wrote
 them. `scripts/match-ror.mjs` resolves them against the
@@ -289,41 +292,16 @@ The tail is defence academies, ministries and think tanks, which is
 exactly the set an automated matcher is worst at. Expect to search for
 the institution rather than recognise it.
 
-### PR #1265 — the French abstract translations
+### The French and German abstracts
 
-Thirty-six papers have a French-affiliated author and thirteen of those
-carry an abstract. The pull request holds draft French for all
-thirteen, held back from the site until a French speaker signs them
-off.
-
-Two things to know before reading them.
-
-**These are EISS translations, not the authors' words.** The English
-abstract stays authoritative and is what the site renders. Whether an
-author should be asked before we publish a French version of their own
-abstract is still open in #1224.
-
-**Five of the thirteen English originals are themselves defective**,
-and each is flagged per slug under `sourceIssues` rather than quietly
-smoothed over:
-
-| Paper | Defect |
-|---|---|
-| Nuclear Futures (2026) | Switches person mid-text |
-| Multilateral Maritime Exercises (2024) | Garbled clauses and a stray parenthesis |
-| Changing Threat Perceptions (2023) | Truncated, stops mid-argument |
-| Climate Change and the US Military (2019) | Grammatical error in the source |
-| Norway and the Arctic (2019) | An escaping artefact in the text |
-
-The drafts translate for sense rather than reproducing the errors.
-**That is a judgement you are expected to be able to overrule**, which
-is the reason each one is flagged instead of hidden. If you think a
-defect should be carried across rather than tidied, say so on the pull
-request.
-
-The truncated one is worth chasing at source. The corpus is carrying a
-partial abstract, which is a data problem rather than a translation
-problem.
+The French abstract drafts that used to be the second review job are
+done. French and German translations of all 294 Anthology abstracts
+went live in December 2026 (#2441, #2442, #2447), each labelled as an
+EISS translation, with the English abstract authoritative. An author
+who asks to have a translation removed gets it removed (#1224).
+`scripts/check-abstract-translations.mjs` fails CI when an abstract
+has no translation, so a newly synced ESSC abstract keeps it red until
+someone translates the abstract and stamps it (`--stamp fr|de <slug>`).
 
 ## House style
 

@@ -398,11 +398,13 @@ this release when the milestones were replanned.
   and carries no licence. #795 weighs the Crossref per-paper
   alternative, which carries a recurring membership cost and stays
   undecided.
-- **The corpus, readable in French** — the French Anthology comes out
-  of beta on a declared scope (the interface, the seventeen theme
-  labels, and the abstracts of papers with at least one
-  French-affiliated author), with a CI check that fails when an
-  in-scope entry loses its translation
+- **The corpus, readable in French** — French and German translations
+  of all 294 Anthology abstracts went live in December 2026
+  ([#2447](https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2447)),
+  and `scripts/check-abstract-translations.mjs` fails CI when an
+  abstract has no translation or changed after it was translated. What
+  remains is taking the French Anthology out of beta on a declared
+  scope (the interface, the seventeen theme labels and the abstracts)
   ([#1224](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/1224), L).
   An annual French-language note on the corpus is the companion piece
   ([#1250](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/1250), M).
@@ -416,9 +418,10 @@ this release when the milestones were replanned.
   Underneath it, corpus affiliations resolve to ROR identifiers so that
   a country figure can state its own coverage
   ([#1248](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/1248),
-  M). The automated pass is drafted in
+  M). The automated pass merged in
   [#1264](https://github.com/EISSeuropa/EISSeuropa.github.io/pull/1264)
-  and waits on human review: two wrong matches scored above 0.97.
+  in November 2026. The 98 entries it left wait on human review: two
+  wrong matches scored above 0.97.
 - **The theme vocabulary, deposited** — the SKOS files at
   `/vocab/themes/` get a Zenodo deposit under their own SemVer, prepared
   in [#1606](https://github.com/EISSeuropa/EISSeuropa.github.io/pull/1606)
