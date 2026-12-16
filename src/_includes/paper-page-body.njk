@@ -55,6 +55,8 @@
       <span aria-current="page" lang="en">{{ paper.title }}</span>
     </nav>
     <h1 lang="en">{{ paper.title }}</h1>
+    {#- The edition under the title in site search results (#2483). #}
+    <span hidden data-pagefind-ignore data-pagefind-meta="edition:{{ _event }}"></span>
     {%- if paper.prize %}
     {# European Security Studies Prize winner (EISS × Journal of Strategic
        Studies). EN only, like the rest of this page. #}
@@ -215,6 +217,25 @@
             <a class="paper-related__link" href="/papers/{{ r.slug }}{{ sfx if (r.langs and _pl in r.langs) }}.html">
               <span class="paper-related__paper" lang="en">{{ r.title }}</span>
               <span class="paper-related__meta" lang="en">{{ r.conferenceLabel }} {{ r.year }}</span>
+            </a>
+          </li>
+          {%- endfor %}
+        </ul>
+      </nav>
+      {%- endif %}
+      {# NetSec researchers (#2484): up to three NetSec Directory members whose
+         research keywords are closest to this paper's title and abstract, from
+         the build-time similarity in semanticNeighbours.json. Same component as
+         the related list. Names stay in their own language. #}
+      {%- if paper.netsec and paper.netsec.length %}
+      <nav class="paper-related" aria-labelledby="netsec-h-{{ paper.slug }}">
+        <h2 class="paper-related__title" id="netsec-h-{{ paper.slug }}">{{ pt.netsec }}</h2>
+        <ul class="paper-related__list">
+          {%- for m in paper.netsec %}
+          <li class="paper-related__item">
+            <a class="paper-related__link" href="{{ m.url }}">
+              <span class="paper-related__paper">{{ m.name }}</span>
+              {%- if m.affiliation %}<span class="paper-related__meta">{{ m.affiliation }}</span>{% endif %}
             </a>
           </li>
           {%- endfor %}

@@ -12,7 +12,7 @@
  * committee put them in the same room), a shared research theme weakest
  * because many papers share one. Ties break toward the nearer edition.
  *
- * Input is paperIndex-shaped rows: { authors[], theme[], panel, year }.
+ * Input is paperIndex-shaped rows: { slug, authors[], theme[], panel, year }.
  * Author identity goes through the shared NetSec-compatible nameKey, so
  * spelling and diacritic variants of the same person still join.
  *
@@ -24,6 +24,12 @@ const nameKey = require("./nameKey.js");
 const WEIGHT_AUTHOR = 5;
 const WEIGHT_PANEL = 3;
 const WEIGHT_THEME = 2;
+// Text similarity (#2484), on the paper pages only: paperPages.js passes the
+// build-time neighbours of semanticNeighbours.json, the Atlas does not. A
+// cosine of 0.62 (the stored minimum) adds 0.7, a near-duplicate subject at
+// 0.85 adds 3: more than a shared theme, less than a shared author.
+const WEIGHT_SEMANTIC = 10;
+const SEMANTIC_FLOOR = 0.55;
 
 // Per-paper matching sets, built once so the pairwise loop stays cheap.
 function indexOf(papers) {
@@ -34,10 +40,12 @@ function indexOf(papers) {
 }
 
 // For each paper, its top `max` neighbours as { index, score, dist }, best
-// first. Papers with no shared anything get an empty list.
-function neighbours(papers, max) {
+// first. Papers with no shared anything get an empty list. `similar`, when
+// given, maps a slug to [[slug, cosine], ...] (semanticNeighbours.json).
+function neighbours(papers, max, similar) {
   const meta = indexOf(papers);
   return papers.map((p, i) => {
+    const sims = new Map((similar && similar[p.slug]) || []);
     const scored = [];
     for (let j = 0; j < papers.length; j++) {
       if (j === i) continue;
@@ -47,10 +55,12 @@ function neighbours(papers, max) {
       let sharedThemes = 0;
       for (const t of meta[j].themes) if (meta[i].themes.has(t)) sharedThemes++;
       const samePanel = p.panel && q.panel === p.panel && q.year === p.year;
+      const sim = sims.get(q.slug) || 0;
       const score =
         sharedAuthors * WEIGHT_AUTHOR +
         (samePanel ? WEIGHT_PANEL : 0) +
-        sharedThemes * WEIGHT_THEME;
+        sharedThemes * WEIGHT_THEME +
+        (sim > SEMANTIC_FLOOR ? (sim - SEMANTIC_FLOOR) * WEIGHT_SEMANTIC : 0);
       if (score > 0) scored.push({ index: j, score, dist: Math.abs((q.year || 0) - (p.year || 0)) });
     }
     scored.sort(
@@ -63,4 +73,4 @@ function neighbours(papers, max) {
   });
 }
 
-module.exports = { neighbours, WEIGHT_AUTHOR, WEIGHT_PANEL, WEIGHT_THEME };
+module.exports = { neighbours, WEIGHT_AUTHOR, WEIGHT_PANEL, WEIGHT_THEME, WEIGHT_SEMANTIC };

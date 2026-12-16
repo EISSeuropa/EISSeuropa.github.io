@@ -27,32 +27,82 @@
   const closeBtn = overlay.querySelector("[data-search-close]");
   const triggers = document.querySelectorAll("[data-search-trigger]");
 
-  // Strings handed over by the layout. Fall back to plain English so a
-  // missing data-attribute never renders an empty string.
+  // Strings handed over by the layout (the whole `search` block of i18n.js).
+  // Fall back to plain English so a missing data-attribute never renders an
+  // empty string.
+  const stringsEl = document.querySelector("[data-search-strings]");
+  const lang = (stringsEl && stringsEl.getAttribute("data-search-lang")) || document.documentElement.lang || "en";
   const strings = (() => {
-    const el = document.querySelector("[data-search-strings]");
     let parsed = {};
-    if (el) {
-      try { parsed = JSON.parse(el.getAttribute("data-search-strings")); } catch (_) {}
+    if (stringsEl) {
+      try { parsed = JSON.parse(stringsEl.getAttribute("data-search-strings")); } catch (_) {}
     }
     return Object.assign({
       noResults: "No results found.",
       unavailable: "Search is available on the published site.",
       searching: "Searching…",
       results: "Results: {n}",
+      partial: "No page has all of these words. Showing pages with: {words}.",
+      fromSister: "From netsec-cost.eu",
+      themeLink: "Papers on {theme} in the Anthology Atlas",
+      filters: { all: "All", paper: "Papers", person: "People", conference: "Conferences", news: "News and Belvedere", page: "Other pages" },
     }, parsed);
   })();
 
+  const themeEl = overlay.querySelector("[data-search-theme]");
+  const filtersEl = overlay.querySelector("[data-search-filters]");
+  // The sister site's index (#2480), merged when both run the same Pagefind.
+  const sister = overlay.getAttribute("data-search-sister") || "";
+  const sisterOrigin = sister ? new URL(sister).origin : "";
+  const Expand = window.EissSearchExpand || null;
+
+  // How many results of this site to show, how many of the sister site's,
+  // and how many to load so the type chips can count them (#2483).
+  const SHOW = 8;
+  const SHOW_SISTER = 3;
+  const LOAD = 24;
+  // Chip order. `news` covers news and Belvedere posts.
+  const KINDS = ["all", "paper", "person", "conference", "news", "page"];
+
   let pagefind = null;
   let pagefindFailed = false;
+  let matcher = null; // synonym matcher (#2482), null until loaded or if absent
+  let vocab = null;
   let lastFocused = null;
   let debounce = null;
+  let current = null; // { query, own[], sister[], partialWords, themes } of the last search
+  let activeKind = "all";
 
   // Listbox state: the rendered option <li>s and the index of the active
   // one (-1 = none). The input owns DOM focus throughout; the active option
   // is communicated to assistive tech via aria-activedescendant.
   let options = [];
   let activeIndex = -1;
+
+  const fetchJson = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+
+  // Merge the sister index only when both entry files report the same
+  // Pagefind version: indexes from different versions may not read each
+  // other. link-check.yml raises an IT alert when they differ.
+  const mergeSister = async (mod) => {
+    if (!sister || typeof mod.mergeIndex !== "function") return;
+    try {
+      const [own, other] = await Promise.all([
+        fetchJson("/pagefind/pagefind-entry.json"),
+        fetchJson(sister + "pagefind/pagefind-entry.json"),
+      ]);
+      if (!own || !other || own.version !== other.version) return;
+      await mod.mergeIndex(sister + "pagefind/");
+    } catch (_) {
+      // Search carries on with this site's index.
+    }
+  };
+
+  const loadVocabulary = async () => {
+    if (!Expand) return;
+    vocab = await fetchJson("/data/search-synonyms.json");
+    if (vocab) matcher = Expand.buildMatcher(vocab);
+  };
 
   const loadPagefind = async () => {
     if (pagefind || pagefindFailed) return pagefind;
@@ -63,6 +113,7 @@
       if (mod.options) {
         await mod.options({ excerptLength: 24 });
       }
+      await Promise.all([mergeSister(mod), loadVocabulary()]);
       pagefind = mod;
     } catch (_) {
       pagefindFailed = true;
@@ -76,6 +127,13 @@
     activeIndex = -1;
     input.setAttribute("aria-expanded", "false");
     input.removeAttribute("aria-activedescendant");
+  };
+
+  const clearExtras = () => {
+    themeEl.replaceChildren();
+    themeEl.hidden = true;
+    filtersEl.replaceChildren();
+    filtersEl.hidden = true;
   };
 
   const setStatus = (message) => {
@@ -98,80 +156,171 @@
 
   const go = (url) => { if (url) window.location.assign(url); };
 
-  const renderResults = async (results) => {
+  // The chip a result belongs to. Bio stubs carry kind:person, every other
+  // page a type from base.njk. Belvedere posts sit under the News chip.
+  const kindOf = (d) => {
+    const meta = d.meta || {};
+    if (meta.kind === "person") return "person";
+    if (meta.type === "belvedere") return "news";
+    return KINDS.includes(meta.type) ? meta.type : "page";
+  };
+
+  const isSister = (d) => !!sisterOrigin && String(d.url || "").indexOf(sisterOrigin) === 0;
+
+  // One listbox option. The option IS the row, with no nested <a>: ARIA
+  // forbids focusable descendants inside role="option". Activation happens
+  // via Enter on the active option or a click on the row.
+  const renderOption = (d, sisterResult) => {
+    const li = document.createElement("li");
+    li.className = "search-result";
+    li.id = `search-result-${options.length}`;
+    li.setAttribute("role", "option");
+    li.setAttribute("aria-selected", "false");
+    li.dataset.url = d.url;
+
+    const meta = d.meta || {};
+
+    // People results (bio stubs) carry a headshot + role as Pagefind
+    // metadata; render a thumbnail and a role pill. Only this site's person
+    // results get a thumbnail. Regular pages otherwise show whatever image
+    // Pagefind auto-extracts first (a board member's face on /board, a
+    // speaker on /YYYY, a logo elsewhere), which reads as wrong, and the
+    // sister site's image paths are relative to that site.
+    if (!sisterResult && meta.image && meta.kind === "person") {
+      const img = document.createElement("img");
+      img.className = "search-result-thumb";
+      img.src = meta.image;
+      img.alt = "";
+      img.loading = "lazy";
+      li.appendChild(img);
+    }
+
+    const body = document.createElement("span");
+    body.className = "search-result-body";
+
+    const title = document.createElement("span");
+    title.className = "search-result-title";
+    title.textContent = meta.title ? meta.title.replace(/\s+—\s+NetSec directory$/, "") : d.url;
+    body.appendChild(title);
+
+    if (!sisterResult && meta.role) {
+      const role = document.createElement("span");
+      role.className = "search-result-role";
+      role.textContent = meta.responsibility ? `${meta.role} · ${meta.responsibility}` : meta.role;
+      body.appendChild(role);
+    } else if (!sisterResult && meta.edition) {
+      // A paper's edition, "ESSC 2024" (#2483).
+      const edition = document.createElement("span");
+      edition.className = "search-result-role";
+      edition.textContent = meta.edition;
+      body.appendChild(edition);
+    }
+
+    const excerpt = document.createElement("span");
+    excerpt.className = "search-result-excerpt";
+    // Pagefind returns excerpt HTML with <mark> around the hit terms.
+    excerpt.innerHTML = d.excerpt;
+    body.appendChild(excerpt);
+
+    li.appendChild(body);
+    li.addEventListener("click", () => go(d.url));
+    options.push(li);
+    return li;
+  };
+
+  // The chip row only earns its space when the results mix types.
+  const renderFilters = (own) => {
+    filtersEl.replaceChildren();
+    const counts = { all: own.length };
+    own.forEach((d) => { const k = kindOf(d); counts[k] = (counts[k] || 0) + 1; });
+    const kinds = KINDS.filter((k) => k !== "all" && counts[k]);
+    if (kinds.length < 2) {
+      filtersEl.hidden = true;
+      activeKind = "all";
+      return;
+    }
+    ["all"].concat(kinds).forEach((k) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "search-filter";
+      chip.dataset.searchFilter = k;
+      chip.setAttribute("aria-pressed", k === activeKind ? "true" : "false");
+      chip.textContent = `${(strings.filters && strings.filters[k]) || k} (${counts[k]})`;
+      filtersEl.appendChild(chip);
+    });
+    filtersEl.hidden = false;
+  };
+
+  const renderTheme = (themes) => {
+    themeEl.replaceChildren();
+    const key = themes && themes[0];
+    const th = key && vocab && vocab.themes && vocab.themes[key];
+    const url = th && th.url && (th.url[lang] || th.url.en);
+    if (!url) {
+      themeEl.hidden = true;
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = url;
+    a.textContent = strings.themeLink.replace("{theme}", (th.label && (th.label[lang] || th.label.en)) || key);
+    themeEl.appendChild(a);
+    themeEl.hidden = false;
+  };
+
+  const renderResults = () => {
     clearResults();
-    if (!results.length) {
+    const { own, sister: other, partialWords, themes } = current;
+    renderTheme(themes);
+    if (!own.length && !other.length) {
+      filtersEl.hidden = true;
       setStatus(strings.noResults);
       return;
     }
-    // Cap the rendered set so a broad query doesn't flood the listbox.
-    const top = results.slice(0, 8);
+    renderFilters(own);
+    // A chip shows every loaded result of its type, as its count says.
+    const shownOwn = activeKind === "all" ? own.slice(0, SHOW) : own.filter((d) => kindOf(d) === activeKind);
+    const shownOther = activeKind === "all" ? other.slice(0, SHOW_SISTER) : [];
+    const total = shownOwn.length + shownOther.length;
     // Say how many came back (RGAA 7.5): the listbox appearing is silent.
-    setStatus(strings.results.replace("{n}", String(top.length)));
-    const data = await Promise.all(top.map((r) => r.data()));
+    const count = strings.results.replace("{n}", String(total));
+    setStatus(partialWords ? `${strings.partial.replace("{words}", partialWords.join(", "))} ${count}` : count);
+
     const frag = document.createDocumentFragment();
-    data.forEach((d, i) => {
-      // The option IS the row — no nested <a>. ARIA forbids focusable
-      // descendants inside role="option"; activation happens via Enter on
-      // the active option or a click on the row.
-      const li = document.createElement("li");
-      li.className = "search-result";
-      li.id = `search-result-${i}`;
-      li.setAttribute("role", "option");
-      li.setAttribute("aria-selected", "false");
-      li.dataset.url = d.url;
-
-      const meta = d.meta || {};
-
-      // People results (bio stubs) carry a headshot + role as Pagefind
-      // metadata; render a thumbnail and a role pill. Only person results
-      // get a thumbnail — regular pages otherwise show whatever image
-      // Pagefind auto-extracts first (a board member's face on /board, a
-      // speaker on /YYYY, a logo elsewhere), which reads as wrong.
-      if (meta.image && meta.kind === "person") {
-        const img = document.createElement("img");
-        img.className = "search-result-thumb";
-        img.src = meta.image;
-        img.alt = "";
-        img.loading = "lazy";
-        li.appendChild(img);
-      }
-
-      const body = document.createElement("span");
-      body.className = "search-result-body";
-
-      const title = document.createElement("span");
-      title.className = "search-result-title";
-      title.textContent = meta.title ? meta.title : d.url;
-      body.appendChild(title);
-
-      if (meta.role) {
-        const role = document.createElement("span");
-        role.className = "search-result-role";
-        role.textContent = meta.responsibility ? `${meta.role} · ${meta.responsibility}` : meta.role;
-        body.appendChild(role);
-      }
-
-      const excerpt = document.createElement("span");
-      excerpt.className = "search-result-excerpt";
-      // Pagefind returns excerpt HTML with <mark> around the hit terms.
-      excerpt.innerHTML = d.excerpt;
-      body.appendChild(excerpt);
-
-      li.appendChild(body);
-      li.addEventListener("click", () => go(d.url));
-      frag.appendChild(li);
-      options.push(li);
-    });
+    shownOwn.forEach((d) => frag.appendChild(renderOption(d, false)));
+    if (shownOther.length) {
+      // The sister site's results as a labelled group of the listbox.
+      const group = document.createElement("li");
+      group.className = "search-group";
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-labelledby", "search-group-sister");
+      const label = document.createElement("span");
+      label.className = "search-group-label";
+      label.id = "search-group-sister";
+      label.textContent = strings.fromSister;
+      const list = document.createElement("ul");
+      list.className = "search-group-list";
+      list.setAttribute("role", "none");
+      shownOther.forEach((d) => list.appendChild(renderOption(d, true)));
+      group.appendChild(label);
+      group.appendChild(list);
+      frag.appendChild(group);
+    }
     resultsEl.appendChild(frag);
     activeIndex = -1;
     input.removeAttribute("aria-activedescendant");
     input.setAttribute("aria-expanded", "true");
   };
 
+  const resultsOf = (searches) => searches.map((s) => (s && s.results) || []);
+
+  // One query: the query itself, its synonym variants (#2482), and when
+  // nothing has every word, each word on its own (#2481).
   const runQuery = async (term) => {
     const query = term.trim();
     clearResults();
+    clearExtras();
+    activeKind = "all";
+    current = null;
     if (!query) {
       setStatus("");
       return;
@@ -182,15 +331,49 @@
       return;
     }
     setStatus(strings.searching);
-    const search = await pf.search(query);
+    const expansion = matcher ? Expand.expand(query, matcher) : { variants: [], themes: [] };
+    const searches = await Promise.all([query].concat(expansion.variants).map((q) => pf.search(q)));
+    let merged = Expand ? Expand.mergeResults(resultsOf(searches)) : resultsOf(searches)[0];
+    let partialWords = null;
+    if (!merged.length && Expand) {
+      const words = Expand.partialTerms(query);
+      if (words.length) {
+        const perWord = await Promise.all(words.map((w) => pf.search(w)));
+        const lists = resultsOf(perWord);
+        merged = Expand.mergeResults(lists, true);
+        partialWords = words.filter((w, i) => lists[i].length);
+      }
+    }
     // A newer keystroke may have superseded this query while awaiting.
     if (input.value.trim() !== query) return;
-    await renderResults(search.results);
+    const data = await Promise.all(merged.slice(0, LOAD).map((r) => r.data()));
+    if (input.value.trim() !== query) return;
+    current = {
+      query,
+      own: data.filter((d) => !isSister(d)),
+      sister: data.filter(isSister),
+      partialWords: partialWords && partialWords.length ? partialWords : null,
+      themes: expansion.themes,
+    };
+    renderResults();
   };
+
+  // A chip re-renders from the results in hand, so the ranking is untouched.
+  filtersEl.addEventListener("click", (e) => {
+    const chip = e.target.closest("[data-search-filter]");
+    if (!chip || !current) return;
+    activeKind = chip.dataset.searchFilter;
+    renderResults();
+    const again = filtersEl.querySelector(`[data-search-filter="${activeKind}"]`);
+    if (again) again.focus();
+  });
 
   // Focusable elements inside the dialog. Results are NOT here — they are
   // reached with the arrow keys via aria-activedescendant, not Tab.
-  const focusables = () => [input, closeBtn].filter((el) => el && !el.disabled);
+  // In document order: the input, the close button, then the theme link and
+  // the type chips when shown.
+  const focusables = () => Array.from(dialog.querySelectorAll("input, button, a[href]"))
+    .filter((el) => !el.disabled && !el.closest("[hidden]"));
 
   // Seal the rest of the page off while the dialog is open: `inert` removes
   // it from the tab order and the accessibility tree, so aria-modal is
@@ -224,18 +407,32 @@
     setBackgroundInert(false);
     input.value = "";
     clearResults();
+    clearExtras();
+    current = null;
     setStatus("");
     if (lastFocused && typeof lastFocused.focus === "function") {
       lastFocused.focus();
     }
   };
 
-  triggers.forEach((btn) => btn.addEventListener("click", open));
+  // A trigger with data-search-query opens the box with that query run, as
+  // the dashboard's "Search everywhere" row does (#2485).
+  triggers.forEach((btn) => btn.addEventListener("click", (e) => {
+    const query = btn.getAttribute("data-search-query");
+    if (btn.tagName === "A") e.preventDefault();
+    open();
+    if (query) {
+      input.value = query;
+      runQuery(query);
+    }
+  }));
   if (closeBtn) closeBtn.addEventListener("click", close);
 
   overlay.addEventListener("click", (e) => {
-    // Click on the backdrop (outside the dialog) closes.
-    if (!dialog.contains(e.target)) close();
+    // Click on the backdrop (outside the dialog) closes. Only the overlay
+    // itself is the backdrop: a chip re-renders the row it sits in, so by
+    // the time the click reaches here its target is no longer in the dialog.
+    if (e.target === overlay) close();
   });
 
   input.addEventListener("input", () => {

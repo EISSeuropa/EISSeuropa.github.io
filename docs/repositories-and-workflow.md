@@ -46,6 +46,9 @@ change both, or keep the old shape.
 | NetSec | `directory-index.json` at the site root | EISS `sync-netsec-directory.yml` and `scripts/sync-netsec-directory.mjs`: Anthology authors link to NetSec profiles |
 | EISS | `/data/authors-index.json` | NetSec `scripts/build-profile-pages.py`: profiles link to the Anthology |
 | EISS | `/data/anthology-index.json` | NetSec `assets/js/essc-programme.js`: the ESSC programme links papers |
+| EISS and NetSec | The Pagefind index at `/pagefind/` (`pagefind-entry.json` and its shards), published by each deploy with the same Pagefind version | The other site's search box, through Pagefind's `mergeIndex`: results from both sites (EISS `src/assets/js/search.js`, NetSec `assets/js/site.js`, #2480). Each side merges only while the versions match. The weekly `link-check.yml` run here alerts when they differ |
+| EISS | `/data/search-synonyms.json` (`groups[].terms`, `groups[].theme`, `themes.<key>.label` and `.url` per locale) | EISS `src/assets/js/search.js` and NetSec `assets/js/site.js`: query expansion and the theme link (#2482). Both sites carry `search-expand.js`, kept identical |
+| NetSec | `keywords` in `directory-index.json` | EISS `scripts/build-semantic-neighbours.py` in `semantic-neighbours.yml` (Tuesdays): NetSec researchers on Anthology paper pages (#2484) |
 | NetSec | `data/events.json` on `main` (`uid`, `displayDate`, `applicationDeadline`) | EISS `src/_data/netsecEvents.js`: the Training School dates on `/2027` (EN, FR, DE) and `/NetSecSchool.html`, and through it `src/_data/dashboard.js`: Timeline tiles on the internal dashboard |
 | NetSec | `data/bios.json`, `data/wg.json`, `data/mc-members.json` and the git history of `main` | EISS `src/_data/netsecReport.js`: the NetSec report tab |
 | NetSec and EISS | Workflow runs | EISS `src/_data/systemHealth.js`: Platform status tab |

@@ -55,13 +55,14 @@ list in `failure-alarm.yml`.
 | `deploy.yml` | Push, daily, PRs | Failure alarm. A deploy that hits the API rate limit waits for the reset and tries once more, with a warning on the run, and alarms only if that fails too (#2082) | None |
 | `failure-alarm.yml` | When a listed workflow ends, and daily at 06:41 UTC for runs that failed at startup in the last 26 hours | Itself: a failed alarm shows in the Actions tab only, and its own failure is the one gap this table accepts | None |
 | `i18n-drift.yml` | Push, PRs | Failure alarm (bot PRs only) | None |
-| `link-check.yml` | Schedule, PRs | Failure alarm | None |
+| `link-check.yml` | Mondays, PRs. On Mondays and by hand it also checks that the two sites publish their search indexes with the same Pagefind version (#2480) | Failure alarm, also when the Pagefind versions differ | None |
 | `linkedin-version-check.yml` | Monthly | Failure alarm | Bot PR |
 | `news-merge.yml` | Publish label on a PR | Failure alarm (bot PRs only) | None |
 | `news-preview.yml` | News PRs | Failure alarm (bot PRs only) | None |
 | `news-publish.yml` | News issue labelled | Failure alarm | PR to the approvers |
 | `roadmap-refresh.yml` | Daily | Failure alarm | None (auto-merged) |
 | `sanity-check.yml` | PRs | Failure alarm (bot PRs only) | None |
+| `semantic-neighbours.yml` | Tuesdays, push (#2484) | Failure alarm | None (auto-merged) |
 | `social-post.yml` | Push to the news or campaign data, weekday mornings | Failure alarm, also for a held #EISS10 post or a failed NetSec reshare | None |
 | `social-queue.yml` | Monthly, on the 15th | Failure alarm | PR to `NOTICE_ASSIGNEES` and `SOCIAL_ASSIGNEE` |
 | `sync-board.yml` | Every second day | Failure alarm | PR to the profile approvers |
