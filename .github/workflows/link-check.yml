@@ -9,6 +9,10 @@
 #     it)
 #   - manual dispatch from the Actions tab
 #
+# The scheduled and manual runs also check that eiss-europa.com and
+# netsec-cost.eu publish their search indexes with the same Pagefind
+# version (scripts/check-pagefind-pairing.mjs, #2480).
+#
 # Status: **gating**. The script exits non-zero on any broken link
 # (internal or external) and the workflow fails accordingly. The
 # pre-existing untranslated-page nav-synthesis breakage that gated
@@ -92,3 +96,12 @@ jobs:
 
       - name: Run link check
         run: ./scripts/check-links.sh --quiet
+
+      # Both search boxes read the sister site's Pagefind index only while
+      # the two sites publish it with the same Pagefind version (#2480). Reads
+      # the two live sites, so it runs on the weekly schedule and by hand, and
+      # never on a pull request: a Pagefind bump on one side must not fail for
+      # the other side. A failure reaches admin@ through failure-alarm.yml.
+      - name: Check the two sites' Pagefind versions match
+        if: ${{ always() && github.event_name != 'pull_request' }}
+        run: node scripts/check-pagefind-pairing.mjs

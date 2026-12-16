@@ -44,6 +44,7 @@ on:
       - Sync NetSec directory links
       - Sync member ORCID works
       - Sync publication matches
+      - Refresh semantic neighbours
       - Refresh roadmap surfaces
       - Abstract coverage report
       - Anniversary social queue

@@ -4,7 +4,9 @@
    deployed site (the deploy workflow runs `pagefind --site _site`), so on
    local dev the modal renders the "unavailable" notice instead of erroring.
    data-pagefind-ignore keeps the modal chrome out of the index. #}
-<div class="search-overlay" data-search-overlay hidden data-pagefind-ignore="all">
+{#- data-search-sister: the sister site whose Pagefind index search.js merges
+    in (#2480), when both indexes come from the same Pagefind version. #}
+<div class="search-overlay" data-search-overlay hidden data-pagefind-ignore="all" data-search-sister="https://netsec-cost.eu/">
   <div class="search-dialog"
        role="dialog"
        aria-modal="true"
@@ -42,6 +44,10 @@
       </button>
     </div>
     <div class="search-status" data-search-status role="status" aria-live="polite"></div>
+    {#- A link to the Anthology theme the query names (#2482), filled by search.js. #}
+    <p class="search-theme" data-search-theme hidden></p>
+    {#- Result-type chips (#2483): toggle buttons, shown when the results mix types. #}
+    <div class="search-filters" role="group" aria-label="{{ t.search.filterLabel }}" data-search-filters hidden></div>
     <ul class="search-results"
         id="search-results"
         role="listbox"

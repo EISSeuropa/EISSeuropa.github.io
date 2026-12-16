@@ -1,0 +1,7 @@
+# Python dependencies for scripts/build-semantic-neighbours.py (#2484), kept
+# apart from requirements.txt so the deploy does not install ONNX Runtime.
+# semantic-neighbours.yml installs them. Exact pin: a new fastembed or
+# model runtime can move every similarity score, so a bump is a Dependabot
+# pull request whose rerun shows the change.
+
+fastembed==0.10.0

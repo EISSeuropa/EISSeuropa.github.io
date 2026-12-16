@@ -18,7 +18,7 @@ Maintainer-facing docs for [eiss-europa.com](https://eiss-europa.com)
 | [qa-checklist.md](qa-checklist.md) | Release / pre-conference Go/No-Go audit using the repo's own tooling. |
 | [qa-audit-2026-06.md](qa-audit-2026-06.md) | The June 2026 site-wide QA audit across seven dimensions: method, the 19 confirmed findings, and what each one turned into. |
 | [i18n.md](i18n.md) | Translation model (EN source + FR/DE), the drift checker, the beta ribbon. |
-| [search.md](search.md) | Pagefind search: deploy-time index, bio stubs, why local search is "unavailable". |
+| [search.md](search.md) | Pagefind search: deploy-time index, bio stubs, the NetSec index searched alongside, synonyms, the partial-match fallback, type chips, why local search is "unavailable". |
 | [board-bios-setup.md](board-bios-setup.md) | The Form → `board.json` → board page bios pipeline. |
 | [indico-programme-integration.md](indico-programme-integration.md) | The live ESSC programme grid from the Indico sync. |
 | [indico-api-token.md](indico-api-token.md) | Indico API token setup for the authenticated sync. |
@@ -29,6 +29,7 @@ Maintainer-facing docs for [eiss-europa.com](https://eiss-europa.com)
 | [news-publishing.md](news-publishing.md) | The News surface: the homepage "Latest" section, the `/news` archive, the Atom feed, and how an item gets added. |
 | [anniversary-2027.md](anniversary-2027.md) | The #EISS10 anniversary automation: the four workflows, the settings to fill in, regenerating the logos and post cards, and what to switch off in January 2028. |
 | [social-campaigns.md](social-campaigns.md) | Social media campaigns on LinkedIn and Bluesky (#EISS10, ESSC 2027): the monthly approval PR, the blocking check, the NetSec reshare, and adding a campaign. |
+| [semantic-neighbours.md](semantic-neighbours.md) | Build-time text similarity on paper pages: the model, the inputs, the thresholds, the weekly refresh. |
 | [publication-matching.md](publication-matching.md) | Linking ESSC papers to their later-published versions: the matcher, the review queue, the confirm step, the monthly sync. |
 | [anthology-corpus-note.md](anthology-corpus-note.md) | The public corpus-description note: scope, sources, the theme vocabulary, co-authorship, coverage, limitations. Drafted for deposit. |
 | [corpus-archiving.md](corpus-archiving.md) | Depositing the Anthology outside the repo: the Zenodo concept vs version DOI, where the DOI surfaces, the versioning cadence, HAL. |

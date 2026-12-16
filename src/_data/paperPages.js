@@ -17,6 +17,21 @@ const paperLinks = require("./paperLinks.json"); // confirmed publication matche
 const site = require("./site.js");
 const paperTranslations = require("./paperTranslations.js"); // { fr: { slug: abstract } } (#1224)
 const { neighbours } = require("./paperAdjacency.js"); // shared corpus adjacency (#1148/#1188)
+// Build-time text similarity (#2484): nearest papers, and NetSec Directory
+// members whose research keywords are closest. scripts/build-semantic-neighbours.py.
+const semantic = require("./semanticNeighbours.json");
+const netsecDirectory = require("./netsecDirectory.json");
+// Up to three NetSec researchers per paper, only while the Directory index
+// lists them (a departed member drops off at the next directory sync).
+const NETSEC_MAX = 3;
+const netsecBySlug = new Map((netsecDirectory.members || []).map((m) => [m.slug, m]));
+function netsecOf(slug) {
+  return ((semantic.netsec || {})[slug] || [])
+    .map(([memberSlug]) => netsecBySlug.get(memberSlug))
+    .filter((m) => m && m.url)
+    .slice(0, NETSEC_MAX)
+    .map((m) => ({ name: m.name, url: m.url, affiliation: m.affiliation || null }));
+}
 
 // Related papers (#1148): the corpus adjacency rendered as a short static
 // list on each landing page, so a paper page is no longer a dead end. The
@@ -29,7 +44,7 @@ function langsOf(slug) {
 }
 
 function computeRelated(pages) {
-  return neighbours(pages, RELATED_MAX).map((list) =>
+  return neighbours(pages, RELATED_MAX, semantic.papers).map((list) =>
     list.map(({ index }) => ({
       slug: pages[index].slug,
       title: pages[index].title,
@@ -68,6 +83,7 @@ module.exports = function () {
       return {
         themes: p.theme || [], // research-theme tags (#1149)
         related, // { slug, title, year, conferenceLabel } (#1148)
+        netsec: netsecOf(p.slug), // [{ name, url, affiliation }] (#2484)
         // { slug, title } | null — previous / next paper in this edition.
         editionPrev: linkOf(i > 0 ? grp[i - 1] : null),
         editionNext: linkOf(i < grp.length - 1 ? grp[i + 1] : null),

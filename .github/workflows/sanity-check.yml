@@ -89,6 +89,11 @@ jobs:
           node --test scripts/test-board-flags.mjs
           node scripts/check-board-flags.mjs
 
+      # The synonym list and the query expansion of site search (#2481, #2482):
+      # a term in two groups, an unknown theme key or a broken expansion.
+      - name: Test site search expansion
+        run: node --test scripts/test-search-expand.mjs
+
       - name: Run build-sanity check
         run: node scripts/check-build-sanity.mjs
 
