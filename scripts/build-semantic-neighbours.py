@@ -21,9 +21,11 @@ and semantic-neighbours.yml opens no pull request.
 
 Usage:
   pip install -r scripts/requirements-semantic.txt
-  python3 scripts/build-semantic-neighbours.py [--offline-netsec]
+  python3 scripts/build-semantic-neighbours.py [--offline-netsec | --directory PATH]
 
---offline-netsec skips the NetSec fetch (papers only). FASTEMBED_CACHE_PATH
+--offline-netsec skips the NetSec part (papers only). --directory PATH reads a
+local directory-index.json, to try a NetSec change before it deploys.
+FASTEMBED_CACHE_PATH
 sets where the model is cached. See docs/semantic-neighbours.md.
 """
 from __future__ import annotations
@@ -63,10 +65,13 @@ def load_papers() -> list[dict]:
     return json.loads(out.stdout)
 
 
-def load_members() -> list[dict]:
-    req = urllib.request.Request(DIRECTORY_URL, headers={"User-Agent": "eiss-semantic-neighbours"})
-    with urllib.request.urlopen(req, timeout=30) as res:
-        data = json.load(res)
+def load_members(path: str | None = None) -> list[dict]:
+    if path:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    else:
+        req = urllib.request.Request(DIRECTORY_URL, headers={"User-Agent": "eiss-semantic-neighbours"})
+        with urllib.request.urlopen(req, timeout=30) as res:
+            data = json.load(res)
     members = []
     for m in data.get("members", []):
         keywords = [k for k in (m.get("keywords") or []) if isinstance(k, str) and k.strip()]
@@ -102,6 +107,7 @@ def nearest(sims, keys: list[str], keep: int, floor: float, skip: int | None = N
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--offline-netsec", action="store_true", help="skip the NetSec Directory")
+    parser.add_argument("--directory", metavar="PATH", help="read a local directory-index.json in place of netsec-cost.eu")
     args = parser.parse_args()
 
     from fastembed import TextEmbedding
@@ -123,7 +129,7 @@ def main() -> int:
     if args.offline_netsec:
         print("NetSec part skipped (--offline-netsec).")
     else:
-        members = load_members()
+        members = load_members(args.directory)
         if not members:
             print(f"NetSec part skipped: {DIRECTORY_URL} lists no member keywords yet.")
     if members:
