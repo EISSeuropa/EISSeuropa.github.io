@@ -97,7 +97,7 @@ jobs:
       - name: Run link check
         run: ./scripts/check-links.sh --quiet
 
-      # Both search boxes merge the sister site's Pagefind index only while
+      # Both search boxes read the sister site's Pagefind index only while
       # the two sites publish it with the same Pagefind version (#2480). Reads
       # the two live sites, so it runs on the weekly schedule and by hand, and
       # never on a pull request: a Pagefind bump on one side must not fail for

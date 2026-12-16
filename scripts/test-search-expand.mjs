@@ -95,3 +95,61 @@ test("merged results keep each page once, best score first", () => {
   assert.equal(X.mergeResults(words, true)[0].id, "p1");
   assert.equal(X.mergeResults(words)[0].id, "p2");
 });
+
+test("searchAll falls back to single words only when no page has them all", async () => {
+  const index = { stsm: [{ id: "a", score: 2 }], switzerland: [{ id: "a", score: 1 }, { id: "b", score: 5 }] };
+  const search = async (q) => (q.includes(" ") ? [] : index[q.toLowerCase()] || []);
+  const r = await X.searchAll(search, "STSM Switzerland", null);
+  assert.deepEqual(r.results.map((x) => x.id), ["a", "b"]);
+  assert.deepEqual(r.partialWords, ["STSM", "Switzerland"]);
+  const full = await X.searchAll(search, "STSM", null);
+  assert.equal(full.partialWords, null);
+});
+
+test("settleWithin returns the fallback on rejection and on timeout", async () => {
+  assert.equal(await X.settleWithin(Promise.resolve(1), 50, 0), 1);
+  assert.equal(await X.settleWithin(Promise.reject(new Error("x")), 50, 0), 0);
+  assert.equal(await X.settleWithin(new Promise(() => {}), 20, 0), 0);
+});
+
+const entry = (version) => async () => ({ ok: true, json: async () => ({ version }) });
+
+test("sisterIndex searches its own instance when both versions match", async () => {
+  const mod = {
+    createInstance: () => ({ init: async () => {}, search: async () => ({ results: [{ id: "s1", data: async () => ({ url: "x" }) }] }) }),
+  };
+  const sister = X.sisterIndex(mod, "/pagefind/", "https://other.example/pagefind/", { fetch: entry("1.6.0") });
+  const results = await sister.search("drones");
+  assert.deepEqual(results.map((r) => r.id), ["s1"]);
+  assert.deepEqual(await sister.load(results, 3), [{ url: "x" }]);
+});
+
+test("sisterIndex resolves to nothing on a version mismatch, an error or a hang", async () => {
+  const hang = { createInstance: () => ({ init: () => new Promise(() => {}), search: async () => ({ results: [1] }) }) };
+  const broken = { createInstance: () => ({ init: async () => { throw new Error("404"); } }) };
+  const ok = { createInstance: () => ({ init: async () => {}, search: async () => ({ results: [1] }) }) };
+  let fetchCount = 0;
+  const mixed = async () => ({ ok: true, json: async () => ({ version: fetchCount++ ? "1.5.0" : "1.6.0" }) });
+  const opts = (f) => ({ fetch: f, wait: 20 });
+  assert.deepEqual(await X.sisterIndex(ok, "/p/", "https://o/p/", opts(mixed)).search("q"), []);
+  assert.deepEqual(await X.sisterIndex(broken, "/p/", "https://o/p/", opts(entry("1.6.0"))).search("q"), []);
+  assert.deepEqual(await X.sisterIndex(hang, "/p/", "https://o/p/", opts(entry("1.6.0"))).search("q"), []);
+  const offline = async () => { throw new TypeError("Failed to fetch"); };
+  assert.deepEqual(await X.sisterIndex(ok, "/p/", "https://o/p/", opts(offline)).search("q"), []);
+  const slowData = [{ data: () => new Promise(() => {}) }, { data: async () => ({ url: "y" }) }];
+  assert.deepEqual(await X.sisterIndex(ok, "/p/", "https://o/p/", opts(entry("1.6.0"))).load(slowData, 3), [{ url: "y" }]);
+});
+
+test("uniqueTitles keeps the first row of each title", () => {
+  const rows = [{ meta: { title: "Dr A" }, url: "1" }, { meta: { title: "dr a" }, url: "2" }, { url: "3" }];
+  assert.deepEqual(X.uniqueTitles(rows).map((r) => r.url), ["1", "3"]);
+});
+
+test("sisterIndex waits for a hung load once, then answers at once", async () => {
+  const hang = { createInstance: () => ({ init: () => new Promise(() => {}), search: async () => ({ results: [1] }) }) };
+  const sister = X.sisterIndex(hang, "/p/", "https://o/p/", { fetch: entry("1.6.0"), wait: 40 });
+  await sister.search("a");
+  const t0 = Date.now();
+  assert.deepEqual(await sister.search("b"), []);
+  assert.ok(Date.now() - t0 < 30);
+});

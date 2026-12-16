@@ -2,7 +2,7 @@
 // Do eiss-europa.com and netsec-cost.eu publish their search indexes with the
 // same Pagefind version? (#2480)
 //
-// Each site's search box merges the other's index only when the two
+// Each site's search box reads the other's index only when the two
 // pagefind-entry.json files report the same version, since indexes from
 // different Pagefind versions may not read each other. A Dependabot bump that
 // lands on one site and not the other silently drops the sister site's
@@ -32,7 +32,7 @@ try {
     );
     process.exit(1);
   }
-  console.log("Pagefind versions match: each search box merges the other site's index.");
+  console.log("Pagefind versions match: each search box reads the other site's index.");
 } catch (err) {
   console.error(`::error::${err.message}`);
   process.exit(1);

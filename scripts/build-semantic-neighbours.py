@@ -24,8 +24,9 @@ Usage:
   pip install -r scripts/requirements-semantic.txt
   python3 scripts/build-semantic-neighbours.py [--offline-netsec | --directory PATH]
 
---offline-netsec skips the NetSec part (papers only). --directory PATH reads a
-local directory-index.json, to try a NetSec change before it deploys.
+--offline-netsec refreshes the papers only and keeps the NetSec lists
+already in the file. --directory PATH reads a local directory-index.json,
+to try a NetSec change before it deploys.
 FASTEMBED_CACHE_PATH
 sets where the model is cached. See docs/semantic-neighbours.md.
 """
@@ -107,7 +108,7 @@ def nearest(sims, keys: list[str], keep: int, floor: float, skip: int | None = N
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--offline-netsec", action="store_true", help="skip the NetSec Directory")
+    parser.add_argument("--offline-netsec", action="store_true", help="refresh the papers only, keep the current NetSec lists")
     parser.add_argument("--directory", metavar="PATH", help="read a local directory-index.json in place of netsec-cost.eu")
     args = parser.parse_args()
 
@@ -128,7 +129,10 @@ def main() -> int:
     out_netsec = {}
     members = []
     if args.offline_netsec:
-        print("NetSec part skipped (--offline-netsec).")
+        # Papers only: the NetSec lists already in the file stay as they are.
+        if OUT.exists():
+            out_netsec = json.loads(OUT.read_text(encoding="utf-8")).get("netsec", {})
+        print("NetSec part kept from the current file (--offline-netsec).")
     else:
         members = load_members(args.directory)
         if not members:

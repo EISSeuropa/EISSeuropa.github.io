@@ -76,7 +76,11 @@ jobs:
           key: fastembed-${{ hashFiles('scripts/requirements-semantic.txt') }}
 
       - name: Recompute
-        run: python3 scripts/build-semantic-neighbours.py | tee /tmp/semantic.txt
+        # pipefail: without it the step takes tee's status, and a failed
+        # script (no NetSec keywords, a model download error) would pass.
+        run: |
+          set -o pipefail
+          python3 scripts/build-semantic-neighbours.py | tee /tmp/semantic.txt
 
       - name: Write the PR body
         run: |

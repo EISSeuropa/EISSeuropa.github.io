@@ -18,7 +18,7 @@ Maintainer-facing docs for [eiss-europa.com](https://eiss-europa.com)
 | [qa-checklist.md](qa-checklist.md) | Release / pre-conference Go/No-Go audit using the repo's own tooling. |
 | [qa-audit-2026-06.md](qa-audit-2026-06.md) | The June 2026 site-wide QA audit across seven dimensions: method, the 19 confirmed findings, and what each one turned into. |
 | [i18n.md](i18n.md) | Translation model (EN source + FR/DE), the drift checker, the beta ribbon. |
-| [search.md](search.md) | Pagefind search: deploy-time index, bio stubs, the merged NetSec index, synonyms, the partial-match fallback, type chips, why local search is "unavailable". |
+| [search.md](search.md) | Pagefind search: deploy-time index, bio stubs, the NetSec index searched alongside, synonyms, the partial-match fallback, type chips, why local search is "unavailable". |
 | [board-bios-setup.md](board-bios-setup.md) | The Form → `board.json` → board page bios pipeline. |
 | [indico-programme-integration.md](indico-programme-integration.md) | The live ESSC programme grid from the Indico sync. |
 | [indico-api-token.md](indico-api-token.md) | Indico API token setup for the authenticated sync. |

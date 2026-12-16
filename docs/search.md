@@ -63,18 +63,30 @@ output.
 
 ## Results from netsec-cost.eu (#2480)
 
-On first open, `search.js` reads both sites' `pagefind-entry.json`. When
-they report the same Pagefind version, it calls
-`mergeIndex("https://netsec-cost.eu/pagefind/")`, and every query also
-searches the NetSec index in the page's language. NetSec results come back
-with absolute URLs. They render after this site's results, at most three,
-as a labelled group of the listbox (`role="group"`, "From netsec-cost.eu").
-The keyboard order stays one list. netsec-cost.eu merges this site's index
-the same way.
+On first open, once this site's index is loaded, `search.js` reads both
+sites' `pagefind-entry.json` in the background. When they report the same
+Pagefind version, it opens the NetSec index as a Pagefind instance of its
+own (`createInstance`, wrapped by `sisterIndex()` in `search-expand.js`).
+Each query then searches the two indexes apart and in parallel, in the
+page's language, so NetSec pages never take the places of this site's
+results. NetSec results come back with absolute URLs. They render after
+this site's results, at most three, as a labelled group of the listbox (a
+`<ul role="group">` labelled "From netsec-cost.eu"). The keyboard order
+stays one list. netsec-cost.eu searches this site's index the same way.
+
+Pagefind's `mergeIndex` was tried first and dropped: it ranks both sites
+in one list, so the larger site filled the 24 results loaded, and one
+failed NetSec file made every later search on the page fail.
 
 The sister site is the `data-search-sister` attribute of the modal
-(`search-modal.njk`). When the versions differ, or a fetch fails, search
-runs on this site's index alone. Both sites pin Pagefind in
+(`search-modal.njk`). Every NetSec step has a time limit of 1.5 seconds
+and resolves to no NetSec results when it fails: the versions differ,
+the site is slow or unreachable, or a file is missing after a NetSec
+deploy. After one load that came to nothing, later queries stop waiting
+for it. This site's results never fail with it.
+
+When this site has pages with every word, NetSec pages with only some of
+the words are left out of the group. Both sites pin Pagefind in
 `package-lock.json` and Dependabot bumps each separately, so the weekly
 run of `link-check.yml` runs `scripts/check-pagefind-pairing.mjs` against
 the two live sites and fails on a mismatch, which `failure-alarm.yml`
@@ -87,10 +99,11 @@ says so (§5).
 ## When no page has every word (#2481)
 
 Pagefind returns only pages that contain every word of the query. When
-the query returns nothing and has two or more words, `search.js` searches
+the query returns nothing on this site and has two or more words, `search.js` searches
 each word of three letters or more (or a two-capital acronym) on its own,
 ranks pages found by more of the words first, and says above the results
-which words matched. The logic is `partialTerms()` and `mergeResults()` in
+which words matched. The NetSec group does the same on its own index. The
+logic is `searchAll()`, `partialTerms()` and `mergeResults()` in
 `src/assets/js/search-expand.js`.
 
 ## Synonyms and the theme link (#2482)
@@ -122,7 +135,8 @@ netsec-cost.eu carries an identical copy: change both together.
 keep `kind:person`. Paper pages also carry their `edition` ("ESSC 2024"),
 shown under the title. `search.js` loads the top 24 results and, when they
 mix types, shows toggle chips (All, Papers, People, Conferences, News and
-Belvedere, Other pages) with counts over those results. A chip re-renders
+Belvedere, Other pages). Each type chip shows its count over those
+results and lists them all. All lists the first eight and has no count. A chip re-renders
 from the results in hand and resets to All on a new query.
 
 ## Opening search with a query

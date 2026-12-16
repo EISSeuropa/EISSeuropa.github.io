@@ -8,7 +8,8 @@
 // chrome can be checked, they just can't return results without the index.
 //
 // Accessibility: the dialog is a real modal (background set `inert` while
-// open, Tab trapped between the input and the close button) and the input
+// open, Tab trapped among the dialog's visible controls: the input, the
+// theme link, the type chips and the close button) and the input
 // is a WAI-ARIA combobox driving the results listbox via
 // aria-activedescendant — Arrow/Home/End move a virtual selection, Enter
 // follows the active result, and the options carry no nested focusable
@@ -40,9 +41,10 @@
     return Object.assign({
       noResults: "No results found.",
       unavailable: "Search is available on the published site.",
+      failed: "Search failed. Please try again.",
       searching: "Searching…",
       results: "Results: {n}",
-      partial: "No page has all of these words. Showing pages with: {words}.",
+      partial: "No page on this site has all of these words. Showing pages with: {words}.",
       fromSister: "From netsec-cost.eu",
       themeLink: "Papers on {theme} in the Anthology Atlas",
       filters: { all: "All", paper: "Papers", person: "People", conference: "Conferences", news: "News and Belvedere", page: "Other pages" },
@@ -51,9 +53,10 @@
 
   const themeEl = overlay.querySelector("[data-search-theme]");
   const filtersEl = overlay.querySelector("[data-search-filters]");
-  // The sister site's index (#2480), merged when both run the same Pagefind.
+  // The sister site (#2480). Its index is searched as a Pagefind instance
+  // of its own, so its results never crowd out this site's and a failure
+  // there only empties its group.
   const sister = overlay.getAttribute("data-search-sister") || "";
-  const sisterOrigin = sister ? new URL(sister).origin : "";
   const Expand = window.EissSearchExpand || null;
 
   // How many results of this site to show, how many of the sister site's,
@@ -61,10 +64,12 @@
   const SHOW = 8;
   const SHOW_SISTER = 3;
   const LOAD = 24;
+  const LOAD_SISTER = 6;
   // Chip order. `news` covers news and Belvedere posts.
   const KINDS = ["all", "paper", "person", "conference", "news", "page"];
 
   let pagefind = null;
+  let sisterIndex = null; // Expand.sisterIndex(), null without a sister site
   let pagefindFailed = false;
   let matcher = null; // synonym matcher (#2482), null until loaded or if absent
   let vocab = null;
@@ -81,45 +86,53 @@
 
   const fetchJson = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
-  // Merge the sister index only when both entry files report the same
-  // Pagefind version: indexes from different versions may not read each
-  // other. link-check.yml raises an IT alert when they differ.
-  const mergeSister = async (mod) => {
-    if (!sister || typeof mod.mergeIndex !== "function") return;
-    try {
-      const [own, other] = await Promise.all([
-        fetchJson("/pagefind/pagefind-entry.json"),
-        fetchJson(sister + "pagefind/pagefind-entry.json"),
-      ]);
-      if (!own || !other || own.version !== other.version) return;
-      await mod.mergeIndex(sister + "pagefind/");
-    } catch (_) {
-      // Search carries on with this site's index.
-    }
-  };
-
+  // A malformed list (it is published from searchVocabulary.js) leaves
+  // search without synonyms, never without results.
   const loadVocabulary = async () => {
     if (!Expand) return;
-    vocab = await fetchJson("/data/search-synonyms.json");
-    if (vocab) matcher = Expand.buildMatcher(vocab);
+    try {
+      vocab = await fetchJson("/data/search-synonyms.json");
+      if (vocab) matcher = Expand.buildMatcher(vocab);
+    } catch (_) {
+      vocab = null;
+      matcher = null;
+    }
   };
 
-  const loadPagefind = async () => {
-    if (pagefind || pagefindFailed) return pagefind;
-    try {
-      // Vite/Eleventy must not try to resolve this at build time; the path
-      // is a runtime URL on the deployed origin.
-      const mod = await import(/* @vite-ignore */ "/pagefind/pagefind.js");
-      if (mod.options) {
-        await mod.options({ excerptLength: 24 });
-      }
-      await Promise.all([mergeSister(mod), loadVocabulary()]);
-      pagefind = mod;
-    } catch (_) {
-      pagefindFailed = true;
+  // One load per page, however many callers race to it (the opening of
+  // the dialog and a first keystroke, or a dashboard button).
+  let loading = null;
+  const loadPagefind = () => {
+    if (!loading) {
+      loading = (async () => {
+        try {
+          // Vite/Eleventy must not try to resolve this at build time; the
+          // path is a runtime URL on the deployed origin.
+          const mod = await import(/* @vite-ignore */ "/pagefind/pagefind.js");
+          if (mod.options) {
+            await mod.options({ excerptLength: 24 });
+          }
+          const ownReady = mod.init ? mod.init() : Promise.resolve();
+          if (sister && Expand) {
+            // Loads in the background once this site's index is up, so
+            // Pagefind's shared worker is this origin's. Never awaited here.
+            sisterIndex = Expand.sisterIndex(mod, "/pagefind/", sister + "pagefind/", {
+              after: ownReady,
+              pagefindOptions: { excerptLength: 24 },
+            });
+            sisterIndex.start();
+          }
+          await Promise.all([ownReady, loadVocabulary()]);
+          pagefind = mod;
+        } catch (_) {
+          pagefindFailed = true;
+        }
+        return pagefind;
+      })();
     }
-    return pagefind;
+    return loading;
   };
+
 
   const clearResults = () => {
     resultsEl.replaceChildren();
@@ -164,19 +177,6 @@
     if (meta.type === "belvedere") return "news";
     return KINDS.includes(meta.type) ? meta.type : "page";
   };
-
-  // A person can have two pages on the sister site (a profile and a
-  // search stub). One line each in the group is enough.
-  const uniqueTitles = (hits) => {
-    const seen = new Set();
-    return hits.filter((d) => {
-      const key = String((d.meta && d.meta.title) || d.url).toLowerCase();
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  };
-  const isSister = (d) => !!sisterOrigin && String(d.url || "").indexOf(sisterOrigin) === 0;
 
   // One listbox option. The option IS the row, with no nested <a>: ARIA
   // forbids focusable descendants inside role="option". Activation happens
@@ -256,7 +256,10 @@
       chip.className = "search-filter";
       chip.dataset.searchFilter = k;
       chip.setAttribute("aria-pressed", k === activeKind ? "true" : "false");
-      chip.textContent = `${(strings.filters && strings.filters[k]) || k} (${counts[k]})`;
+      // All has no count: it lists the first results, the other chips
+      // every loaded result of their type.
+      const name = (strings.filters && strings.filters[k]) || k;
+      chip.textContent = k === "all" ? name : `${name} (${counts[k]})`;
       filtersEl.appendChild(chip);
     });
     filtersEl.hidden = false;
@@ -299,20 +302,24 @@
     const frag = document.createDocumentFragment();
     shownOwn.forEach((d) => frag.appendChild(renderOption(d, false)));
     if (shownOther.length) {
-      // The sister site's results as a labelled group of the listbox.
+      // The sister site's results as a labelled group of the listbox, in
+      // the shape ARIA allows inside a <ul role="listbox">: a
+      // presentational <li> holding a <ul role="group"> whose first item
+      // is its presentational label.
       const group = document.createElement("li");
       group.className = "search-group";
-      group.setAttribute("role", "group");
-      group.setAttribute("aria-labelledby", "search-group-sister");
-      const label = document.createElement("span");
-      label.className = "search-group-label";
-      label.id = "search-group-sister";
-      label.textContent = strings.fromSister;
+      group.setAttribute("role", "none");
       const list = document.createElement("ul");
       list.className = "search-group-list";
-      list.setAttribute("role", "none");
+      list.setAttribute("role", "group");
+      list.setAttribute("aria-labelledby", "search-group-sister");
+      const label = document.createElement("li");
+      label.className = "search-group-label";
+      label.id = "search-group-sister";
+      label.setAttribute("role", "presentation");
+      label.textContent = strings.fromSister;
+      list.appendChild(label);
       shownOther.forEach((d) => list.appendChild(renderOption(d, true)));
-      group.appendChild(label);
       group.appendChild(list);
       frag.appendChild(group);
     }
@@ -322,11 +329,9 @@
     input.setAttribute("aria-expanded", "true");
   };
 
-  const resultsOf = (searches) => searches.map((s) => (s && s.results) || []);
-
   // One query: the query itself, its synonym variants (#2482), and when
   // nothing has every word, each word on its own (#2481).
-  const runQuery = async (term) => {
+  const searchOnce = async (term) => {
     const query = term.trim();
     clearResults();
     clearExtras();
@@ -343,42 +348,43 @@
     }
     setStatus(strings.searching);
     const expansion = matcher ? Expand.expand(query, matcher) : { variants: [], themes: [] };
-    const searches = await Promise.all([query].concat(expansion.variants).map((q) => pf.search(q)));
-    const merged = Expand ? Expand.mergeResults(resultsOf(searches)) : resultsOf(searches)[0];
+    // This site and the sister site, searched apart and in parallel: the
+    // query, its synonym variants (#2482), and each word alone when no
+    // page of that site has them all (#2481).
+    const ownSearch = (q) => pf.search(q).then((r) => r.results);
+    const [mine, theirs] = await Promise.all([
+      Expand ? Expand.searchAll(ownSearch, query, matcher) : ownSearch(query).then((results) => ({ results, partialWords: null })),
+      sisterIndex ? Expand.searchAll(sisterIndex.search, query, matcher) : { results: [] },
+    ]);
     // A newer keystroke may have superseded this query while awaiting.
     if (input.value.trim() !== query) return;
-    let data = await Promise.all(merged.slice(0, LOAD).map((r) => r.data()));
-    let own = data.filter((d) => !isSister(d));
-    let sisterHits = data.filter(isSister);
-    // No page on this site has every word: each word on its own, pages
-    // with more of the words first. The sister site's full matches stay
-    // when it has some.
-    let partialWords = null;
-    if (!own.length && Expand) {
-      const words = Expand.partialTerms(query);
-      if (words.length) {
-        const perWord = await Promise.all(words.map((w) => pf.search(w)));
-        const lists = resultsOf(perWord);
-        const partial = Expand.mergeResults(lists, true);
-        data = await Promise.all(partial.slice(0, LOAD).map((r) => r.data()));
-        own = data.filter((d) => !isSister(d));
-        const fromPartial = !sisterHits.length;
-        if (fromPartial) sisterHits = data.filter(isSister);
-        if (own.length || (fromPartial && sisterHits.length)) {
-          partialWords = words.filter((w, i) => lists[i].length);
-        }
-      }
-    }
+    const [own, other] = await Promise.all([
+      Promise.all(mine.results.slice(0, LOAD).map((r) => r.data())),
+      sisterIndex ? sisterIndex.load(theirs.results, LOAD_SISTER) : [],
+    ]);
     if (input.value.trim() !== query) return;
+    // Pages of the sister site with only some of the words are left out
+    // when this site has pages with all of them.
+    const sisterPartialOnly = theirs.partialWords && mine.results.length && !mine.partialWords;
+    const sisterShown = sisterPartialOnly ? [] : Expand ? Expand.uniqueTitles(other) : other;
     current = {
       query,
       own,
-      sister: uniqueTitles(sisterHits),
-      partialWords: partialWords && partialWords.length ? partialWords : null,
+      sister: sisterShown,
+      partialWords: mine.partialWords || (!own.length && sisterShown.length ? theirs.partialWords : null),
       themes: expansion.themes,
     };
     renderResults();
   };
+  // An error in a search leaves a message, never "Searching…" for good.
+  const runQuery = async (term) => {
+    try {
+      await searchOnce(term);
+    } catch (_) {
+      if (input.value.trim() === term.trim()) setStatus(strings.failed);
+    }
+  };
+
 
   // A chip re-renders from the results in hand, so the ranking is untouched.
   filtersEl.addEventListener("click", (e) => {
