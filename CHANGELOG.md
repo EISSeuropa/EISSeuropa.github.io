@@ -117,6 +117,7 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 ### Changed
 
 - When no page contains every word of a search, site search shows the pages that contain some of them and says which words matched. Closes [#2481](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2481).
+- Site search shows netsec-cost.eu results in a light blue panel under the NetSec logo, each with an arrow to show that it opens the other site. The panel has its own colours and the white logo in dark mode. Closes [#2494](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2494).
 - The privacy notice (English, French and German) says that site search loads the NetSec search index from netsec-cost.eu. The French and German text is a machine translation.
 - The accessibility statement (English, French and German) records the contrast check of December 2026: axe-core and a pixel-level check on the 102 top-level pages in both colour schemes, the ten places fixed in #2464 and here, and the date of the last review. The French and German text is a machine translation. Closes [#2465](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2465).
 - The press kit (EN, FR, DE) describes the anniversary roundel as a seal for circular crops, no longer as the profile picture. The social profile pictures now set the EISS logo and a large "10" side by side, with 2017–2027 under them, which stays readable at notification size. The French and German descriptions are machine translations.

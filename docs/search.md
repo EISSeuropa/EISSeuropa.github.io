@@ -75,7 +75,18 @@ page's language, so NetSec pages never take the places of this site's
 results. NetSec results come back with absolute URLs. They render after
 this site's results, at most three, as a labelled group of the listbox (a
 `<ul role="group">` labelled "From netsec-cost.eu"). The keyboard order
-stays one list. netsec-cost.eu searches this site's index the same way.
+stays one list.
+
+The group sits in a tinted panel in NetSec's blue (#2494). Its label shows
+NetSec's lockup before the words: `SISTER_LOGOS` in `search.js` names the
+light and dark PNGs in netsec-cost.eu's `assets/images/brand/`, loaded
+lazily from that site with empty alt text, since the label's words already
+name the site. CSS shows the one that matches the theme, and an image that
+fails to load is removed, leaving the words. Each NetSec row ends with an
+arrow (`.search-result-external`, hidden from screen readers), and the
+selected row takes the dialog's background with a ring in the panel's
+colour. netsec-cost.eu mirrors this with the EISS lockup on a panel in
+EISS blue. netsec-cost.eu searches this site's index the same way.
 
 Pagefind's `mergeIndex` was tried first and dropped: it ranks both sites
 in one list, so the larger site filled the 24 results loaded, and one

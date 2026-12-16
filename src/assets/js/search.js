@@ -57,6 +57,12 @@
   // of its own, so its results never crowd out this site's and a failure
   // there only empties its group.
   const sister = overlay.getAttribute("data-search-sister") || "";
+  const sisterRoot = sister || "https://netsec-cost.eu/";
+  // The sister site's lockups for its group label (#2494), one per theme.
+  const SISTER_LOGOS = [
+    ["assets/images/brand/netsec-lockup-primary-nav.png", "light"],
+    ["assets/images/brand/netsec-lockup-white-nav.png", "dark"],
+  ];
   const Expand = window.EissSearchExpand || null;
 
   // How many results of this site to show, how many of the sister site's,
@@ -213,6 +219,14 @@
       li.appendChild(body);
     }
 
+    if (sisterResult) {
+      // An arrow at the end of the row: it opens the other site.
+      const ext = document.createElement("span");
+      ext.className = "search-result-external";
+      ext.setAttribute("aria-hidden", "true");
+      ext.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg>';
+      li.appendChild(ext);
+    }
     li.addEventListener("click", () => go(li.dataset.url));
     options.push(li);
     return li;
@@ -422,7 +436,24 @@
       label.className = "search-group-label";
       label.id = "search-group-sister";
       label.setAttribute("role", "presentation");
-      label.textContent = strings.fromSister;
+      // NetSec's own lockup, coloured and white for the dark theme, served
+      // by netsec-cost.eu (#2494). The label's text names the site, so the
+      // pictures are decorative.
+      SISTER_LOGOS.forEach(([file, variant]) => {
+        const img = document.createElement("img");
+        img.className = `search-group-logo search-group-logo--${variant}`;
+        img.src = new URL(file, sisterRoot).href;
+        img.alt = "";
+        img.height = 24;
+        img.loading = "lazy";
+        img.decoding = "async";
+        img.addEventListener("error", () => img.remove());
+        label.appendChild(img);
+      });
+      const labelText = document.createElement("span");
+      labelText.className = "search-group-name";
+      labelText.textContent = strings.fromSister;
+      label.appendChild(labelText);
       list.appendChild(label);
       shownOther.forEach((d) => list.appendChild(renderOption(d, true)));
       group.appendChild(list);
