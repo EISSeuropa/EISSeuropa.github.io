@@ -309,22 +309,29 @@
     head.appendChild(title);
     const iso = sisterResult ? meta.country : meta.flag;
     // NetSec stubs give the country as a code. Its name in the page's
-    // language labels the flag. NetSec roles end with the English name
-    // ("Management Committee · France"), which comes off, since the flag
-    // already shows it.
+    // language labels the flag. A NetSec role joins its parts with " · "
+    // and names the country among them ("Management Committee ·
+    // Switzerland · WG1 Leader"). The country part comes off, since the
+    // flag shows it, and each other part gets a chip of its own.
     const regionName = (code, lang) => {
       try { return new Intl.DisplayNames([lang, "en"], { type: "region" }).of(code.toUpperCase()) || ""; } catch (e) { return ""; }
     };
     const sisterIso = sisterResult && /^[a-z]{2}$/.test(iso || "");
     const countryName = sisterIso ? regionName(iso, document.documentElement.lang || "en") : meta.country || "";
-    let roleText = sisterResult ? meta.role || meta.position : meta.role;
+    const roleText = sisterResult ? meta.role || meta.position : meta.role;
     const enName = sisterIso ? regionName(iso, "en") : "";
-    if (roleText && enName && roleText.endsWith(` · ${enName}`)) roleText = roleText.slice(0, -(enName.length + 3));
-    if (roleText) {
-      const role = document.createElement("span");
-      role.className = "search-person-role";
-      role.textContent = roleText;
-      head.appendChild(role);
+    const roleParts = (roleText || "").split(" · ").map((p) => p.trim())
+      .filter((p, i, all) => p && p !== enName && !(sisterResult && i > 0 && all[i - 1] === "Management Committee"));
+    if (roleParts.length) {
+      const roles = document.createElement("span");
+      roles.className = "search-person-roles";
+      roleParts.forEach((part) => {
+        const role = document.createElement("span");
+        role.className = "search-person-role";
+        role.textContent = part;
+        roles.appendChild(role);
+      });
+      head.appendChild(roles);
     }
     body.appendChild(head);
 

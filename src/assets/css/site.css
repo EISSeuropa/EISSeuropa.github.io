@@ -7382,7 +7382,8 @@ body.search-open { overflow: hidden; }
 }
 /* The person card (#2486): one per person, from their profile page, and
    NetSec directory members in the netsec-cost.eu group. */
-.search-result--person { align-items: center; }
+.search-result--person { align-items: flex-start; }
+.search-result--person .search-avatar { margin-top: 2px; }
 .search-avatar {
   position: relative;
   flex: none;
@@ -7432,9 +7433,17 @@ body.search-open { overflow: hidden; }
   margin-bottom: 2px;
 }
 .search-person-head .search-result-title { margin-bottom: 0; }
+.search-person-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+/* --radius-sm is half a one-line chip's height: a pill on one line, a
+   rounded box when a long role wraps on a phone. */
 .search-person-role {
   padding: 1px var(--space-2);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   background: var(--accent-soft);
   color: var(--accent);
   font-size: var(--fs-xs);
@@ -7443,7 +7452,7 @@ body.search-open { overflow: hidden; }
 }
 .search-person-detail {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
   margin-bottom: 2px;
   font-size: var(--fs-sm);
@@ -7451,6 +7460,7 @@ body.search-open { overflow: hidden; }
 }
 .search-person-flag {
   flex: none;
+  margin-top: 0.2em;
   width: 1rem;
   height: 1rem;
   border-radius: 50%;

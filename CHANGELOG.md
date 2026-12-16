@@ -128,6 +128,8 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ### Fixed
 
+- NetSec researchers' cards in site search show each role as its own chip and leave the country out of the role, since the flag shows it. On a phone, a long role such as "Management Committee · Switzerland · Science Communication Coordinator Co-Leader" wrapped inside one pill with the country in the middle. The photo now sits level with the name, and the flag with the first line of the affiliation.
+- Search excerpts of the Anthology page no longer run a NetSec speaker's name into their role ("EjdusManagement Committee"). The hidden NetSec card in the speakers index is left out of the search index.
 - Theme names on Anthology paper pages, the papers list and the speakers index stay separate words in site search and in copied text. Search excerpts showed them run together, as in "assistanceDeterrence". Closes [#2493](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2493).
 - Site search leaves out pages that match only the start of a searched word missing from the index. A search for "Gajdosik" listed two netsec-cost.eu pages through "(GA)" and "GACs". When the other words of a search do match, the results show the pages with those words. Closes [#2490](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2490).
 - A search for a board or support member lists them once, as a card with their photo (or initials), role, responsibility, affiliation and flag, which opens their profile page. It used to list each person twice under the same title. NetSec researchers in the netsec-cost.eu group get the same card and open their NetSec profile. Closes [#2486](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2486).
