@@ -128,6 +128,7 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ### Fixed
 
+- Theme names on Anthology paper pages, the papers list and the speakers index stay separate words in site search and in copied text. Search excerpts showed them run together, as in "assistanceDeterrence". Closes [#2493](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2493).
 - Site search leaves out pages that match only the start of a searched word missing from the index. A search for "Gajdosik" listed two netsec-cost.eu pages through "(GA)" and "GACs". When the other words of a search do match, the results show the pages with those words. Closes [#2490](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2490).
 - A search for a board or support member lists them once, as a card with their photo (or initials), role, responsibility, affiliation and flag, which opens their profile page. It used to list each person twice under the same title. NetSec researchers in the netsec-cost.eu group get the same card and open their NetSec profile. Closes [#2486](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2486).
 - The host-city timeline on the homepage keeps one row on desktop when a ninth host city is added. Each city takes an equal share of the row but never less than its name, in English, French and German. Closes [#1850](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/1850).

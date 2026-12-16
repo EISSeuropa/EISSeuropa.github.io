@@ -158,7 +158,7 @@
         {#- The dot carries the theme's Atlas hue (#1660), so a reader who has
             learned the map keeps the palette on the page. Decorative: the
             label is the meaning. #}
-        {%- for th in p.theme %}{% set dot = paperIndex.themeDot[th] %}<span class="paper-theme-chip"{% if dot %} style="--chip-dot: {{ dot }}"{% endif %}>{{ paperIndex.themeLabels[th][lang or "en"] or th }}</span>{% endfor %}
+        {%- for th in p.theme %}{% set dot = paperIndex.themeDot[th] %}<span class="paper-theme-chip"{% if dot %} style="--chip-dot: {{ dot }}"{% endif %}>{{ paperIndex.themeLabels[th][lang or "en"] or th }}</span> {% endfor %}
       </p>
       {%- endif %}
     </article>
