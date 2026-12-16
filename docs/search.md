@@ -109,6 +109,23 @@ which words matched. The NetSec group does the same on its own index. The
 logic is `searchAll()`, `partialTerms()` and `mergeResults()` in
 `src/assets/js/search-expand.js`.
 
+## Words an index lacks (#2490)
+
+Pagefind answers a word missing from its index with the pages for a
+shorter start of it. On netsec-cost.eu, which has no page for Adam
+Gajdosik, "Gajdosik" found the Glossary and "Grants & Calls" through
+"(GA)" and "GACs". `searchAll()` loads the first page of each result list
+and drops the list when a highlighted word of its excerpt shares too
+little of its start with every searched word (`strayMatch()`). The
+threshold is four letters, or all but one of a shorter word, which keeps
+stems and prefixes: "wars" still finds "warfare", "policies" finds
+"Policy", "intern" finds "International". Four letters may also sit
+inside a highlighted word, where the source ran words together
+("conflictDeterrenceIntelligence" for "deterrence"). A dropped list counts as empty,
+so the per-word fallback above then runs on the words that do match.
+Every page of a list matched the same index words, so the first page
+decides for the list. The check applies to both sites' results.
+
 ## Synonyms and the theme link (#2482)
 
 `src/_data/searchSynonyms.json` holds groups of terms that mean the same
