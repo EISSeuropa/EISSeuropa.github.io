@@ -21,15 +21,6 @@
     {
       "kind": "feature",
       "site": "EISS",
-      "n": 2160,
-      "title": "Chrome renderer, paper cards, live figures",
-      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2160",
-      "at": "2026-11-15",
-      "lines": 777
-    },
-    {
-      "kind": "feature",
-      "site": "EISS",
       "n": 2369,
       "title": "Monthly approval of #EISS10 posts, with a check that blocks the merge",
       "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2369",
@@ -44,6 +35,15 @@
       "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2238",
       "at": "2026-11-18",
       "lines": 569
+    },
+    {
+      "kind": "feature",
+      "site": "EISS",
+      "n": 2195,
+      "title": "A website summary, a LinkedIn post and a Bluesky post per item",
+      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2195",
+      "at": "2026-11-18",
+      "lines": 521
     }
   ],
   "fixes": [
@@ -93,5 +93,5 @@
       "lines": 208
     }
   ],
-  "since": "2026-11-14"
+  "since": "2026-11-16"
 }
