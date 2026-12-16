@@ -165,6 +165,17 @@
     return KINDS.includes(meta.type) ? meta.type : "page";
   };
 
+  // A person can have two pages on the sister site (a profile and a
+  // search stub). One line each in the group is enough.
+  const uniqueTitles = (hits) => {
+    const seen = new Set();
+    return hits.filter((d) => {
+      const key = String((d.meta && d.meta.title) || d.url).toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  };
   const isSister = (d) => !!sisterOrigin && String(d.url || "").indexOf(sisterOrigin) === 0;
 
   // One listbox option. The option IS the row, with no nested <a>: ARIA
@@ -333,25 +344,36 @@
     setStatus(strings.searching);
     const expansion = matcher ? Expand.expand(query, matcher) : { variants: [], themes: [] };
     const searches = await Promise.all([query].concat(expansion.variants).map((q) => pf.search(q)));
-    let merged = Expand ? Expand.mergeResults(resultsOf(searches)) : resultsOf(searches)[0];
+    const merged = Expand ? Expand.mergeResults(resultsOf(searches)) : resultsOf(searches)[0];
+    // A newer keystroke may have superseded this query while awaiting.
+    if (input.value.trim() !== query) return;
+    let data = await Promise.all(merged.slice(0, LOAD).map((r) => r.data()));
+    let own = data.filter((d) => !isSister(d));
+    let sisterHits = data.filter(isSister);
+    // No page on this site has every word: each word on its own, pages
+    // with more of the words first. The sister site's full matches stay
+    // when it has some.
     let partialWords = null;
-    if (!merged.length && Expand) {
+    if (!own.length && Expand) {
       const words = Expand.partialTerms(query);
       if (words.length) {
         const perWord = await Promise.all(words.map((w) => pf.search(w)));
         const lists = resultsOf(perWord);
-        merged = Expand.mergeResults(lists, true);
-        partialWords = words.filter((w, i) => lists[i].length);
+        const partial = Expand.mergeResults(lists, true);
+        data = await Promise.all(partial.slice(0, LOAD).map((r) => r.data()));
+        own = data.filter((d) => !isSister(d));
+        const fromPartial = !sisterHits.length;
+        if (fromPartial) sisterHits = data.filter(isSister);
+        if (own.length || (fromPartial && sisterHits.length)) {
+          partialWords = words.filter((w, i) => lists[i].length);
+        }
       }
     }
-    // A newer keystroke may have superseded this query while awaiting.
-    if (input.value.trim() !== query) return;
-    const data = await Promise.all(merged.slice(0, LOAD).map((r) => r.data()));
     if (input.value.trim() !== query) return;
     current = {
       query,
-      own: data.filter((d) => !isSister(d)),
-      sister: data.filter(isSister),
+      own,
+      sister: uniqueTitles(sisterHits),
       partialWords: partialWords && partialWords.length ? partialWords : null,
       themes: expansion.themes,
     };

@@ -8,8 +8,10 @@
 //   one.
 // - mergeResults(): the union of several Pagefind result lists, by page.
 //
-// The vocabulary is /data/search-synonyms.json (src/_data/searchVocabulary.js).
-// netsec-cost.eu carries a copy of this file as assets/js/search-expand.js.
+// The vocabulary is https://eiss-europa.com/data/search-synonyms.json, built
+// by src/_data/searchVocabulary.js in the EISS repository.
+// Identical copies: eiss-europa.com src/assets/js/search-expand.js and
+// netsec-cost.eu assets/js/search-expand.js.
 // Change both together.
 (function (root, factory) {
   const api = factory();
