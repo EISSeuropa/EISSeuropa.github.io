@@ -42,7 +42,6 @@ src/*.njk (pages)  +  src/_includes/*.njk (components)  +  src/_data/* (data)
 | `archiveProgrammes.js` | Past programmes (2017–2025, joint-2024, Ukraine, JPW2019) in the live-grid shape, rendered by `archive-programme.njk`. | Hand-transcribed from final programme PDFs. |
 | `board.json` | Board + support people. | `sync-board.py` (the Google Form). |
 | `boardSorted.js` | Computed view over `board.json` + roles table + Indico: `leadership` / `boardMembers` / `support` / `pastMembers`, plus `slug`, `initials`, `isEsscActive`, counts. | Derived. |
-| `searchBios.js` | One Pagefind stub record per person per locale (see search.md). | Derived from `board.json`. |
 | `i18n.js` | The chrome-string catalog (`en`/`fr`/`de`): nav, footer, search, ribbons, badges. Key parity enforced by `check-i18n-keys.js`. | Hand-maintained. |
 | `roadmap.js` | The public `/roadmap` cards (per locale). | Hand-maintained. |
 | `netsec.js` | NetSec leadership held by EISS people. | Hand-maintained. |

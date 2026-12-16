@@ -1402,7 +1402,7 @@ def main() -> None:
             print(f"  ~ {p}")
 
     # Two entries for one person break the Eleventy build (duplicate
-    # /search/bios/ permalink), and this PR auto-merges without CI, so a
+    # /board/<slug>.html permalink), and this PR auto-merges without CI, so a
     # duplicate would take the site down (#1755). Fail the sync instead:
     # the failure alarm files an issue and the live site stays up.
     seen: dict[str, str] = {}

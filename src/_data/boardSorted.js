@@ -101,8 +101,8 @@ function buildTierMap() {
 // build-time signal to decide whether to render the toggle button
 // at all, so short bios don't get a pointless "Read more" they
 // can't expand into anything new.
-// Name → URL slug for #anchors and Pagefind bio stubs. Deterministic;
-// keep identical to the copy in src/_data/searchBios.js.
+// Name → URL slug for #anchors and the /board/<slug>.html profile pages.
+// Deterministic.
 function slugify(s) {
   return (s || "")
     .toLowerCase()
@@ -173,8 +173,7 @@ module.exports = function () {
     return {
       ...person,
       // Slug for the per-card #anchor (person-card.njk renders id="{{ slug }}")
-      // and for the Pagefind bio-search stubs (src/_data/searchBios.js).
-      // Keep this slugify in sync with searchBios.js.
+      // and for the profile page /board/<slug>.html (profilePages.js).
       slug: person.slug || slugify(person.name),
       tier: tierByRole[person.role] ?? 999,
       isEsscActive: esscNames.has(identityKey(person.name)),

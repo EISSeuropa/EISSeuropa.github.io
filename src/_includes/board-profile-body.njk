@@ -56,14 +56,30 @@
 
 <article class="section">
   <div class="container profile-page">
-    <p class="profile-back"><a href="{{ backHref }}">&larr; {{ bp.backToPeople }}</a></p>
+    <p class="profile-back" data-pagefind-ignore><a href="{{ backHref }}">&larr; {{ bp.backToPeople }}</a></p>
 
+    {#- What the search box shows for this person (#2486): a person card
+        with the photo (or initials), the role, the affiliation and the
+        flag. Each value is the element's text, so commas in a role or an
+        institution stay intact. Profile pages replaced the old search-only
+        stubs at /search/bios/, which listed each person twice. #}
+    <div hidden data-pagefind-ignore>
+      <span data-pagefind-meta="kind:person"></span>
+      {#- `photo`, not `image`: Pagefind fills `image` with the first picture
+          on the page (a flag) when the person has no photo. #}
+      {%- if photoSrc %}<span data-pagefind-meta="photo[data-src]" data-src="{{ photoSrc }}"></span>{% endif %}
+      <span data-pagefind-meta="initials">{{ person.initials or "" }}</span>
+      <span data-pagefind-meta="role">{% if person.isFormer %}Former {% endif %}{{ person.role }}</span>
+      {%- if person.functionalResponsibility %}<span data-pagefind-meta="responsibility">{{ person.functionalResponsibility }}</span>{% endif %}
+      {%- if person.institution or person.affiliation %}<span data-pagefind-meta="affiliation">{{ person.institution or person.affiliation }}</span>{% endif %}
+      {%- if iso %}<span data-pagefind-meta="flag">{{ iso }}</span><span data-pagefind-meta="country">{{ person.country }}</span>{% endif %}
+    </div>
     <header class="profile-head">
       {%- if photoSrc %}
       <img class="profile-photo" src="{{ photoSrc }}" alt="{{ person.alt or person.name }}" width="140" height="175" loading="lazy">
       {%- else %}
       <div class="profile-photo person-photo-placeholder" role="img" aria-label="{{ person.alt or person.name }}">
-        <span aria-hidden="true">{{ person.initials or "?" }}</span>
+        <span aria-hidden="true" data-pagefind-ignore>{{ person.initials or "?" }}</span>
       </div>
       {%- endif %}
       <div class="profile-head-text">
@@ -72,7 +88,7 @@
           {%- if person.activeYear %}<span class="person-active-year">· {{ person.activeYear }}</span>{%- endif %}
           {%- for resp in (person.functionalResponsibility or "").split(", ") %}{% if resp %}<span class="person-functional-resp">{{ resp }}</span>{% endif %}{%- endfor %}
         </p>
-        <h1 class="profile-name">{{ person.name }}</h1>
+        <h1 class="profile-name" data-pagefind-meta="title">{{ person.name }}</h1>
         {%- if person.position %}<p class="person-position" lang="en">{{ person.position | safe }}</p>{%- endif %}
         {%- if person.institution %}
         <p class="person-institution" lang="en">{{ person.institution | safe }}{% if iso %}&nbsp;<img class="person-flag" src="/assets/images/flags/{{ iso }}.svg" alt="{{ person.country }}" title="{{ person.country }}" width="20" height="20" loading="lazy">{% elif person.country %} <span class="person-country-fallback">{{ icon("map-pin") }} {{ person.country }}</span>{% endif %}</p>
