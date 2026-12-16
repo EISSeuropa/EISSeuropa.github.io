@@ -78,9 +78,11 @@
        list view's chip styling; the anchor variant is styled alongside it.
        The dot carries the theme's Atlas hue (#1660). A translated page shows
        the theme's label from corpus.themeLabels, and the filter keeps the
-       English name, which is what paper-filter.js matches. #}
+       English name, which is what paper-filter.js matches. The space after
+       each chip keeps two theme names apart in the search index and in
+       copied text (#2493). The flex gap sets the visual spacing. #}
     <p class="paper-themes">
-      {%- for th in paper.themes %}{% set dot = paperIndex.themeDot[th] %}{% set thLabel = th %}{% if _pl != "en" %}{% for k, v in corpus.themeLabels %}{% if v.en == th %}{% set thLabel = v[_pl] %}{% endif %}{% endfor %}{% endif %}<a class="paper-theme-chip"{% if thLabel == th %} lang="en"{% endif %}{% if dot %} style="--chip-dot: {{ dot }}"{% endif %} href="/anthology{{ sfx }}.html?view=papers&theme={{ th | urlencode }}">{{ thLabel }}</a>{% endfor %}
+      {%- for th in paper.themes %}{% set dot = paperIndex.themeDot[th] %}{% set thLabel = th %}{% if _pl != "en" %}{% for k, v in corpus.themeLabels %}{% if v.en == th %}{% set thLabel = v[_pl] %}{% endif %}{% endfor %}{% endif %}<a class="paper-theme-chip"{% if thLabel == th %} lang="en"{% endif %}{% if dot %} style="--chip-dot: {{ dot }}"{% endif %} href="/anthology{{ sfx }}.html?view=papers&theme={{ th | urlencode }}">{{ thLabel }}</a> {% endfor %}
     </p>
     {%- endif %}
   </div>
