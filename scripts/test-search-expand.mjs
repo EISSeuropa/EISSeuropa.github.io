@@ -106,6 +106,50 @@ test("searchAll falls back to single words only when no page has them all", asyn
   assert.equal(full.partialWords, null);
 });
 
+test("strayMatch flags a shorter start of a missing word (#2490)", () => {
+  // Observed on netsec-cost.eu and eiss-europa.com, December 2026.
+  assert.equal(X.strayMatch("Grant Agreement <mark>(GA)</mark> The yearly", "Gajdosik"), true);
+  assert.equal(X.strayMatch("<mark>GACs.</mark> COST", "Gajdosik"), true);
+  assert.equal(X.strayMatch("Prof. A. <mark>Z.</mark> Smith", "zzqx"), true);
+  assert.equal(X.strayMatch("<mark>Po</mark>", "pour"), true);
+  assert.equal(X.strayMatch("<mark>Belvedere.</mark>", "being"), true);
+  // One stray word in a query of two is enough.
+  assert.equal(X.strayMatch("<mark>NATO</mark> and the <mark>(GA)</mark>", "NATO Gajdosik"), true);
+});
+
+test("strayMatch keeps stems, prefixes and compounds", () => {
+  assert.equal(X.strayMatch("<mark>Warfighting.</mark> <mark>warfare</mark> <mark>War,</mark>", "wars"), false);
+  assert.equal(X.strayMatch("<mark>Policy</mark> <mark>Policy.</mark>", "policies"), false);
+  assert.equal(X.strayMatch("<mark>Deterrence?</mark>", "deterrent"), false);
+  assert.equal(X.strayMatch("<mark>NATO’s</mark> <mark>Alliance's</mark>", "nato alliances"), false);
+  assert.equal(X.strayMatch("<mark>land-warfare</mark>", "warfare"), false);
+  assert.equal(X.strayMatch("<mark>Deterrence?</mark> <mark>conflictDeterrenceIntelligence</mark>", "deterrence"), false);
+  assert.equal(X.strayMatch("<mark>International</mark>", "intern"), false);
+  assert.equal(X.strayMatch("<mark>UN</mark> <mark>University</mark>", "UN"), false);
+  assert.equal(X.strayMatch("<mark>Europäische</mark>", "europaische"), false);
+  assert.equal(X.strayMatch("<mark>Meijer.</mark>", "meijerx"), false);
+  assert.equal(X.strayMatch("<mark>pin</mark>", "Pinned"), false);
+  assert.equal(X.strayMatch("<mark>1,000</mark>", "100"), false);
+  assert.equal(X.strayMatch("<mark>Pace:</mark>", "pacing"), false);
+  assert.equal(X.strayMatch("<mark>Rise</mark>", "rising"), false);
+  assert.equal(X.strayMatch("<mark>ActivityOral</mark> <mark>or</mark>", "or"), false);
+  assert.equal(X.strayMatch("no highlight at all", "Sicherheitsstudien"), false);
+});
+
+test("searchAll drops a stray list and falls back to the words that match", async () => {
+  const page = (id, excerpt) => ({ id, score: 1, data: async () => ({ excerpt }) });
+  const index = {
+    gajdosik: [page("glossary", "Grant Agreement <mark>(GA)</mark>")],
+    nato: [page("nato", "<mark>NATO</mark> summit")],
+    "nato gajdosik": [page("glossary", "<mark>NATO</mark> <mark>(GA)</mark>")],
+  };
+  const search = async (q) => index[q.toLowerCase()] || [];
+  assert.deepEqual((await X.searchAll(search, "Gajdosik", null)).results, []);
+  const r = await X.searchAll(search, "NATO Gajdosik", null);
+  assert.deepEqual(r.results.map((x) => x.id), ["nato"]);
+  assert.deepEqual(r.partialWords, ["NATO"]);
+});
+
 test("settleWithin returns the fallback on rejection and on timeout", async () => {
   assert.equal(await X.settleWithin(Promise.resolve(1), 50, 0), 1);
   assert.equal(await X.settleWithin(Promise.reject(new Error("x")), 50, 0), 0);

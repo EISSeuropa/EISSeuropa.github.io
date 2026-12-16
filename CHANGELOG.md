@@ -127,6 +127,7 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ### Fixed
 
+- Site search leaves out pages that match only the start of a searched word missing from the index. A search for "Gajdosik" listed two netsec-cost.eu pages through "(GA)" and "GACs". When the other words of a search do match, the results show the pages with those words. Closes [#2490](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2490).
 - A search for a board or support member lists them once, as a card with their photo (or initials), role, responsibility, affiliation and flag, which opens their profile page. It used to list each person twice under the same title. NetSec researchers in the netsec-cost.eu group get the same card and open their NetSec profile. Closes [#2486](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2486).
 - The host-city timeline on the homepage keeps one row on desktop when a ninth host city is added. Each city takes an equal share of the row but never less than its name, in English, French and German. Closes [#1850](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/1850).
 - The photo caption on the Initiative page meets WCAG 2.1 AA contrast. Its white text measured 3.3:1 over the bright part of the photo, and 2.4:1 on a phone. The dark band behind it is now solid up to the caption line, as on the Research page, and the caption measures 7.8:1 or more.
