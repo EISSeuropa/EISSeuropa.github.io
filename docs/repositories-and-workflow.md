@@ -34,6 +34,14 @@ Dr Arthur Laudrain maintains all three and is the person who merges.
 
 ## How they depend on each other
 
+![Map of the EISS and NetSec platforms in December 2026. The Google Workspace projects (Directory export, Indico dates, the status web app, Joining and leaving, Belvedere reminders, release emails and weekly backups) exchange data with eiss-europa.com. Indico feeds both sites and the EISS dates calendar. eiss-europa.com sends the Anthology indexes to netsec-cost.eu, which sends back Directory and events data. The COST directory syncs weekly to netsec-cost.eu. The news form feeds both sites and LinkedIn and Bluesky, and Mailchimp stands apart.](images/platform-map.png)
+
+The map simplifies the table below and dates from December 2026. The
+table is authoritative. The map is a design on the maintainer's Claude
+canvas, exported at 3840 by 2160 pixels. The DevOps, Staff and Volunteer
+handbooks and the Volunteer Onboarding Slides carry copies of the PNG,
+so a change to the map goes to them as well.
+
 Each row is a contract: the consumer reads a file or address the
 producer publishes. Renaming, moving or reshaping one breaks the
 consumer, usually without failing the producer's CI. Before changing a
