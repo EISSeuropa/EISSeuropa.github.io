@@ -190,7 +190,7 @@ const SPECIAL = {
   // abstracts, so its papers shouldn't drag down the #abstract-coverage
   // ratio for the calendar year it shares with the Annual Conference.
   "joint-2024": { label: "Joint Sciences Po–EISS Conference", year: 2024, abstractsUnavailable: true },
-  Ukraine: { label: "Joint Conference on the War in Ukraine", year: 2024 },
+  Ukraine: { label: "Joint Conference on the War in Ukraine", year: 2023 },
   JPW2019: { label: "Joint Policy Workshop", year: 2019 },
 };
 

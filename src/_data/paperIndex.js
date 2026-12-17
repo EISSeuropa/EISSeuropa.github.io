@@ -255,7 +255,7 @@ const years = [...yearMap.entries()]
 
 // Editions: distinct conferences keyed by their edition URL. The annual EISS /
 // ESSC editions share a year with nothing else, but the joint events (the 2019
-// EISS–NDC Joint Policy Workshop, the 2024 Sciences Po and War-in-Ukraine
+// EISS–NDC Joint Policy Workshop, the 2023 War-in-Ukraine and 2024 Sciences Po
 // conferences) sit inside a year alongside the annual conference, so the year
 // facet alone cannot isolate them. This facet gives each its own filter entry.
 const editionMap = new Map();

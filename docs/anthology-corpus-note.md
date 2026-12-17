@@ -74,8 +74,8 @@ three are joint events held with partner institutions.
 | 2025 | Annual conference, Thessaloniki | 44 |
 | 2024 | Annual conference, Prague | 53 |
 | 2024 | Joint Sciences Po–EISS Conference, Paris | 8 |
-| 2024 | Joint Conference on the War in Ukraine | 7 |
 | 2023 | Annual conference, Barcelona | 59 |
+| 2023 | Joint Conference on the War in Ukraine | 7 |
 | 2022 | Annual conference, Berlin | 47 |
 | 2021 | Annual conference, Lisbon | 41 |
 | 2019 | Annual conference, Paris | 58 |
@@ -269,7 +269,7 @@ I state these plainly, because they bound what the data can support:
    programme, such as a poster shown on both days, is counted once. Raw
    programme totals will therefore run slightly higher. Entries that share
    a title at one event but have no author in common, such as the six
-   contributions to the 2024 roundtable on the war in Ukraine, stay
+   contributions to the 2023 roundtable on the war in Ukraine, stay
    separate.
 6. **Presentation is not publication.** A paper in the corpus was
    presented. It may never have been published, and absence of a

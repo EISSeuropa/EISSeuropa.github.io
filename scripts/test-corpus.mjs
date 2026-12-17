@@ -35,8 +35,8 @@ test("one title at one event by different people stays separate papers (#2501)",
       }
     }
   }
-  // The 2024 Ukraine roundtable: six people, one title.
-  const roundtable = paperIndex.papers.filter((p) => p.year === 2024 && /^roundtable contribution$/i.test(p.title));
+  // The 2023 Ukraine roundtable (24 February 2023): six people, one title.
+  const roundtable = paperIndex.papers.filter((p) => p.year === 2023 && /^roundtable contribution$/i.test(p.title));
   assert.equal(roundtable.length, 6);
   const slugs = paperIndex.papers.map((p) => p.slug).filter(Boolean);
   assert.equal(new Set(slugs).size, slugs.length, "two papers share a slug");
