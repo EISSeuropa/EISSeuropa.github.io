@@ -132,6 +132,26 @@ const stripDiacritics = (s) =>
 
 const cleanDisplay = require("./cleanName.js");
 
+// One typographic form for the text the corpus shows (#2514). Titles came in
+// with straight and curly quotes and the odd double space, and two abstracts
+// carried Markdown emphasis that rendered as literal asterisks. Quotes go
+// straight, which is also what the BibTeX and RIS exports want. Matching keys
+// are built from the raw title, so nothing here moves a slug or a join.
+function tidyText(v, { markdown = false } = {}) {
+  if (v == null) return v;
+  let t = String(v)
+    .replace(/[\u201c\u201d\u201e\u00ab\u00bb]/g, '"')
+    .replace(/[\u2018\u2019\u201a]/g, "'");
+  if (markdown) {
+    t = t
+      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/__([^_]+)__/g, "$1")
+      .replace(/^#{1,6}\s+/gm, "");
+  }
+  // Runs of spaces and tabs inside a line. Paragraph breaks in abstracts stay.
+  return t.replace(/[ \t\u00a0]{2,}/g, " ").replace(/[ \t]+\n/g, "\n").trim();
+}
+
 // Split a "Given … Surname" string into given + surname, folding a
 // trailing particle run into the surname ("Paul van Hooft" → given "Paul",
 // surname "van Hooft"). Single-token names are treated as the surname.
@@ -415,9 +435,9 @@ for (const { slug, slot, c } of iterContributions()) {
       .filter(Boolean)
       .sort((a, b) => b.length - a.length)[0] || null;
   papers.push({
-    title: c.title,
+    title: tidyText(c.title),
     authors,
-    abstract,
+    abstract: tidyText(abstract, { markdown: true }),
     abstractUrl: c.abstractUrl || (fullAbs && fullAbs.url) || null, // Indico record, when the abstract came from there
     publishedUrl: c.publishedUrl || null, // "later published at" link (hand-curated; growth lever)
     doi: c.doi || null,
@@ -547,8 +567,11 @@ try {
       category: /support staff/i.test(p.role || "") ? "staff" : "board",
     };
   }
-} catch (_) {
-  /* peopleIndex unavailable — speakers just won't carry a profile link */
+} catch (err) {
+  // Not swallowed any more (#2510). A board member's author slug is their
+  // board-page slug, so without peopleIndex sixteen ?person= links and the
+  // URLs NetSec reads from authors-index.json changed under a green build.
+  throw new Error(`corpus.js: peopleIndex failed, so board members' author slugs cannot be resolved: ${err.message}`);
 }
 
 // NetSec directory cross-link (#966): an Anthology author who also has a
@@ -597,7 +620,13 @@ for (const paper of papers) {
     // track display-name variants to pick the most common spelling
     s.nameVariants[a.name] = (s.nameVariants[a.name] || 0) + 1;
     for (const th of paper.themes) s.themes.add(th);
+    // One paper transcribed in two slots of the same event (the 2025
+    // "Poster session (continued)" rows) counts once for its author, as
+    // paperIndex.js counts it once for the corpus (#2501).
+    const twin = `${String(paper.title).trim().toLowerCase()}::${paper.year}::${paper.conferenceUrl}`;
+    if (s.papers.some((q) => q.twin === twin)) continue;
     s.papers.push({
+      twin,
       title: paper.title,
       year: paper.year,
       affiliation: a.affiliation || null,
@@ -716,6 +745,9 @@ module.exports = {
   // same way speakers are matched: profileByKey[canonicalKey(name)].url.
   profileByKey,
   canonicalKey,
+  // Given and surname, with particles folded into the surname, for the
+  // citation exports' "Surname, Given" form (#2504).
+  splitName,
   // Stable theme key → per-locale label, for resolving the localised chip
   // text on a speaker entry (whose `themes` array holds keys, not labels).
   themeLabels: Object.fromEntries(THEME_RULES.map((th) => [th.key, th.label])),

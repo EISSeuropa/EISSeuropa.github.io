@@ -94,6 +94,11 @@ jobs:
       - name: Test site search expansion
         run: node --test scripts/test-search-expand.mjs
 
+      # The corpus layer (#2518): deduplication, the editions count, authors
+      # on every paper page, BibTeX names, related-paper ranking, name keys.
+      - name: Test the Anthology corpus
+        run: node --test scripts/test-corpus.mjs
+
       - name: Run build-sanity check
         run: node scripts/check-build-sanity.mjs
 

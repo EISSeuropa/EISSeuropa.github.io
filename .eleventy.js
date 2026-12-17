@@ -60,6 +60,10 @@ module.exports = function (eleventyConfig) {
   });
 
   eleventyConfig.addFilter("year", () => new Date().getUTCFullYear());
+  // JSON for a <script> block (#2504). `dump` is JSON.stringify, which leaves
+  // "</script>" intact, so an abstract that decodes to one would close the
+  // block. Escaping every "<" as \u003c is still valid JSON.
+  eleventyConfig.addFilter("jsonScript", (v) => JSON.stringify(v === undefined ? null : v).replace(/</g, "\\u003c"));
 
   // {{ '/assets/css/site.css' | bust }} -> '/assets/css/site.css?v=ab12cd34'
   // Cache-busts CSS/JS by appending the first 8 hex of the file's

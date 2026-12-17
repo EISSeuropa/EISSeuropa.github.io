@@ -87,7 +87,10 @@
         .catch(function () {
           // Leave the reader a working path rather than a dead button.
           btn.disabled = false;
-          root.querySelector(".paper-export__hint").textContent =
+          // The page's own language, from the catalog, in a status region so a
+          // screen reader hears it (#2511).
+          var hint = root.querySelector(".paper-export__hint");
+          hint.textContent = hint.getAttribute("data-unavailable") ||
             "Export unavailable just now. Each paper page offers its own .bib and .ris.";
         });
     });

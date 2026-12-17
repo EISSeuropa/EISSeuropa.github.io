@@ -137,29 +137,35 @@
   /* Anthology Atlas theme wheel: one stable hue per research theme, indexed by
      the theme's position in `paperIndex.themes`. The Atlas colours its hubs and
      their papers from this, and the theme chips on the Anthology lists and the
-     paper pages carry the same hue as a dot, so orange means Deterrence
+     paper pages carry the same hue as a dot, so a theme has one colour
      wherever a reader meets it (#1660). Defined here rather than in
      anthology-atlas.js so the map and the templates read one palette. Same
      wheel the NetSec Atlas uses for its theme lens. */
-  /* Every hue clears 3:1 on the light stage and on the dark one (RGAA 3.3).
-     1, 3 and 13 were darkened for it: #10b981, #f59e0b, #14b8a6. */
-  --atlas-wheel-0: #0973de; /* Transformations of warfare and conflict */
-  --atlas-wheel-1: #0d9f6e; /* Emerging domains: cyber and technology */
-  --atlas-wheel-2: #8457ea; /* Arms acquisition and transfer */
-  --atlas-wheel-3: #a16207; /* Private military actors */
-  --atlas-wheel-4: #e2568c; /* Defence cooperation and military assistance */
-  --atlas-wheel-5: #0aa2c0; /* Military interventions */
-  --atlas-wheel-6: #7a9a01; /* Non-proliferation and arms control */
-  --atlas-wheel-7: #b3562e; /* Terrorism and counter-terrorism */
-  --atlas-wheel-8: #5867dd; /* Theoretical developments in security studies */
-  --atlas-wheel-9: #2e9e6a; /* Deterrence */
-  --atlas-wheel-10: #a855f7; /* Intelligence */
-  --atlas-wheel-11: #d97706; /* European and transatlantic security */
-  --atlas-wheel-12: #3b82f6; /* Regional security and area studies */
-  --atlas-wheel-13: #0d9488; /* Civil–military relations and the armed forces */
-  --atlas-wheel-14: #ef4444; /* Climate and security */
-  --atlas-wheel-15: #6366f1; /* Gender and security */
-  --atlas-wheel-16: #059669; /* Political economy of security */
+  /* Every hue clears 3:1 on the light stage and on the dark one (RGAA 3.3),
+     and no two are closer than 15 CIEDE2000 units (#2503). The previous wheel
+     had three greens within 4 units of each other (Emerging domains,
+     Deterrence, Political economy), which read as one colour. Chosen by
+     searching sRGB for the 17 moderate-chroma colours with the largest
+     minimum distance inside the 3:1 band, then giving each theme the nearest
+     to its old hue. The hub counts pick white or near-black per hue in
+     anthology-atlas.js. */
+  --atlas-wheel-0: #006cab; /* Transformations of warfare and conflict */
+  --atlas-wheel-1: #00a290; /* Emerging domains: cyber and technology */
+  --atlas-wheel-2: #5a5abd; /* Arms acquisition and transfer */
+  --atlas-wheel-3: #ab5112; /* Private military actors */
+  --atlas-wheel-4: #ea6387; /* Defence cooperation and military assistance */
+  --atlas-wheel-5: #0099cf; /* Military interventions */
+  --atlas-wheel-6: #909951; /* Non-proliferation and arms control */
+  --atlas-wheel-7: #e16348; /* Terrorism and counter-terrorism */
+  --atlas-wheel-8: #905187; /* Theoretical developments in security studies */
+  --atlas-wheel-9: #007551; /* Deterrence */
+  --atlas-wheel-10: #bd75bd; /* Intelligence */
+  --atlas-wheel-11: #cf7e36; /* European and transatlantic security */
+  --atlas-wheel-12: #9087ea; /* Regional security and area studies */
+  --atlas-wheel-13: #487e1b; /* Civil–military relations and the armed forces */
+  --atlas-wheel-14: #bd2d51; /* Climate and security */
+  --atlas-wheel-15: #ab8709; /* Gender and security */
+  --atlas-wheel-16: #7e6324; /* Political economy of security */
   --hero-overlay: linear-gradient(180deg, hsl(220 50% 8% / 0.32) 0%, hsl(220 50% 8% / 0.7) 100%);
 
   --gradient-mesh-1: radial-gradient(800px circle at 12% 8%, hsl(203 88% 70% / 0.22), transparent 55%);
@@ -3822,12 +3828,27 @@ a[href^="http"]:not([class]) {
   border-top: 1px solid var(--border);
 }
 .paper-related__title {
-  font-size: var(--fs-sm);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
   margin: 0 0 var(--space-3);
 }
+/* One heading style on the paper page (#2515). The section headings mixed
+   sentence case at three sizes with spaced small capitals. */
+/* Scoped past `.prose h2`, which sets the big article heading size. */
+.prose .paper-section-title,
+.prose .paper-related__title,
+.prose .paper-cite-title {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: normal;
+}
+/* The body column starts where the header does (#2515). Centred, it sat
+   offset from the title above it. */
+article.paper-article { max-width: 48rem; margin-inline: 0; }
+/* Edition, city and panel under the authors (#2515). */
+.paper-where { margin: 0.35rem 0 0; font-size: var(--fs-sm); color: var(--text-muted); }
+.paper-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-5) 0 0; }
 .paper-related__list {
   list-style: none;
   margin: 0;
@@ -6009,7 +6030,6 @@ a.programme-live-tag:focus-visible {
   border-top: 1px solid var(--border);
 }
 .paper-cite-title {
-  font-size: var(--fs-base);
   margin: 0 0 var(--space-3);
 }
 .paper-cite-actions {
@@ -6110,6 +6130,19 @@ a.programme-live-tag:focus-visible {
   padding: 0;
   max-width: 52rem;
 }
+/* Two columns on a wide screen (#2514). The single column used about 830px
+   of a 1150px container and ran to roughly 107,000px. Letter headings span
+   both columns, so the A to Z order reads across then down within a letter. */
+@media (min-width: 1100px) {
+  .speaker-index {
+    max-width: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-6);
+  }
+  .speaker-letter { grid-column: 1 / -1; }
+  .speaker-index .speaker-paper-conf { flex-basis: 8.5rem; }
+}
 .speaker-letter-h {
   scroll-margin-top: 6rem;
   margin: var(--space-6) 0 var(--space-2);
@@ -6135,7 +6168,7 @@ a.programme-live-tag:focus-visible {
      estimate is close rather than nominal: at 108px the document reported
      69,871px against a true 100,327px and the A to Z jumps landed short. */
   content-visibility: auto;
-  contain-intrinsic-size: auto 186px;
+  contain-intrinsic-size: auto 210px;
 }
 /* `display: flex` above overrides the UA `[hidden] { display: none }`
    rule, so the filter JS (which toggles the hidden attribute) could not
@@ -6319,7 +6352,8 @@ a.programme-live-tag:focus-visible {
 .speaker-papers {
   margin-top: 0.3rem;
 }
-.speaker-papers > summary {
+.speaker-papers-more { margin-top: 0.35rem; }
+.speaker-papers-more > summary {
   cursor: pointer;
   font-size: var(--fs-sm);
   color: var(--text-muted);
@@ -6327,7 +6361,7 @@ a.programme-live-tag:focus-visible {
 }
 .speaker-papers ul {
   list-style: none;
-  margin: 0.5rem 0 0;
+  margin: 0.45rem 0 0;
   padding: 0 0 0 var(--space-3);
   border-left: 2px solid var(--border);
   display: grid;
@@ -6578,18 +6612,16 @@ a.speaker-paper-title:hover {
   gap: 0.3rem;
   margin: 0.35rem 0 0;
 }
-/* Reciprocal Atlas link (#1189) and co-authors, inside the papers
-   disclosure under the list. */
-.speaker-atlas {
-  margin: 0.5rem 0 0;
+/* Co-authors (#1150) and the reciprocal Atlas link (#1189), one line under
+   the papers since they show inline (#2514). Co-author names anchor to their
+   own entries on this page. */
+.speaker-links {
+  display: flex; flex-wrap: wrap; gap: 0.2rem 1rem;
+  margin: 0.45rem 0 0;
   font-size: var(--fs-xs);
 }
-/* Co-author line (#1150): names anchor to their own entries on this page. */
-.speaker-coauthors {
-  margin: 0.5rem 0 0;
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
+.speaker-coauthors { color: var(--text-muted); }
+.speaker-atlas { white-space: nowrap; }
 .speaker-theme-chip {
   display: inline-flex; align-items: center; gap: 0.4em;
   font-size: var(--fs-xs);
@@ -10459,8 +10491,26 @@ a.profile-pub-title:hover { text-decoration: underline; }
   .atlas-proto-pill { font-size: .66rem; padding: 3px 9px; }
   /* The lede's own bottom margin is the last free saving before the map,
      and it is doing nothing a phone reader needs 20px of. */
-  .atlas-lede { margin-bottom: 12px; }
+  .atlas-lede { margin-bottom: 12px; font-size: var(--fs-sm); }
+  /* The rest of #2513: the map started at 730px in a 664px iPhone 13
+     viewport on a first visit. The welcome strip tightens (in its own
+     section below), the two control labels go visually hidden (each control still has its accessible name:
+     the group's aria-label and the input's <label>), and the toolbar rows
+     close up. */
+  .atlas-toolbar { gap: 0 8px; }
+  /* One row each, from the first paint: the rows are empty until the script
+     fills them, and side by side they took one line that grew to three. */
+  .atlas-toolbar .atlas-controls { margin-bottom: 8px; flex: 1 1 100%; }
+  .atlas-toolbar .lbl {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+  .atlas-toolbar .atlas-find { flex: 1 1 100%; }
 }
+/* The chips in these rows arrive with the script, and the rows used to grow
+   from nothing to a chip's height under the reader (CLS 0.117 on a phone,
+   #2513). The height is reserved from the first paint. */
+#atlas-lens, #atlas-paperopts { min-height: 34px; }
 
 /* Below the map since #1430, so the margin is above the tiles, not below. */
 .atlas-stats { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 0; }
@@ -10610,6 +10660,7 @@ a.profile-pub-title:hover { text-decoration: underline; }
    setting touch-action to none on the stage only while a drag is live. */
 #atlas-canvas { display: block; width: 100%; height: 640px; cursor: default; touch-action: pan-y pinch-zoom; }
 #atlas-canvas.is-link { cursor: pointer; }
+.atlas-noscript { display: block; width: 100%; height: auto; }
 /* The canvas is a tab stop now (#1646), so the ring has to be visible against
    both themes and against the map's own dark stage, which a default UA ring
    is not reliably. Keyboard focus only: a click on the map should not draw a
@@ -10625,10 +10676,11 @@ a.profile-pub-title:hover { text-decoration: underline; }
 .atlas-card.is-pinned { pointer-events: auto; }
 .atlas-card a.go { display: inline-block; text-decoration: none; }
 .atlas-card a.go:hover { text-decoration: underline; }
-/* Zoom cluster (#1433), floating over the top-right of the stage. Sized for a
-   fingertip, since the reader who most needs it is on a phone. */
+/* Zoom cluster (#1433), floating over the bottom-right of the stage, where it
+   covers the fewest labels and no hover card (#2512). Sized for a fingertip,
+   since the reader who most needs it is on a phone. */
 .atlas-zoom {
-  position: absolute; top: 10px; right: 10px; z-index: 3;
+  position: absolute; bottom: 10px; right: 10px; z-index: 3;
   display: flex; gap: 6px; align-items: center;
 }
 .atlas-zoom__b {
@@ -10671,7 +10723,7 @@ a.profile-pub-title:hover { text-decoration: underline; }
 }
 .atlas-card .pill.is-plain::before { display: none; }
 .atlas-card .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 7px; font-size: .72rem; font-weight: 600; }
-.atlas-card .badge-prize { color: var(--warning); }
+.atlas-card .badge-prize { color: var(--atlas-prize); } /* --warning is 2.2:1 on white (#2503) */
 .atlas-card .badge-pub { color: var(--accent); }
 .atlas-card .coauth { font-size: .76rem; color: var(--text-muted); margin-top: 7px; line-height: var(--lh-snug); }
 .atlas-card .go { font-size: .78rem; color: var(--accent); margin-top: 8px; font-weight: 600; }
@@ -11071,6 +11123,18 @@ html.atlas-welcome .atlas-welcome[hidden] { display: flex; }
 }
 /* The tint alone is 1.05:1: keyboard focus gets the site's ring (RGAA 10.7). */
 .atlas-welcome-dismiss:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* A tighter strip on a phone, part of putting the map on the first screen
+   (#2513). "Take the tour" says it on its own at this width, and the
+   sentence before it cost a line and a half. It stays for screen readers. */
+@media (max-width: 640px) {
+  .atlas-welcome { padding: 8px 12px; margin-bottom: 12px; gap: 6px 10px; }
+  .atlas-welcome-lede {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+  .atlas-welcome .tour-btn { padding-block: 6px; }
+  .atlas-welcome-dismiss { padding-block: 6px; }
+}
 
 /* Tour engine chrome — backdrop, spotlight ring, tooltip card, buttons.
    Positioned above every other layer (search modal is z-index 1000). */

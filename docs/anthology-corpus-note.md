@@ -1,7 +1,7 @@
 # The European Security Studies Anthology: a corpus description
 
 **European Initiative for Security Studies**
-Corpus state: 5 August 2026. Data: <https://doi.org/10.5281/zenodo.21776209>. Live: <https://eiss-europa.com/anthology.html>
+Corpus state: 17 December 2026. Data: <https://doi.org/10.5281/zenodo.21776209>. Live: <https://eiss-europa.com/anthology.html>
 
 ---
 
@@ -10,7 +10,7 @@ Corpus state: 5 August 2026. Data: <https://doi.org/10.5281/zenodo.21776209>. Li
 The Anthology is a structured record of every paper presented at a
 conference or workshop of the European Initiative for Security Studies
 (EISS) since the association's first meeting in January 2017. It holds
-**511 papers** by **494 authors** across **12 editions**, each paper
+**516 papers** by **494 authors** across **12 editions**, each paper
 tagged against a controlled vocabulary of **17 research themes**, with an
 abstract on file for **286 of the 485 papers eligible for one**.
 
@@ -31,7 +31,7 @@ separately as a dataset under CC BY 4.0.
 L'Anthologie est le relevé structuré de chaque communication présentée
 lors d'une conférence ou d'un atelier de l'Initiative européenne pour les
 études de sécurité (EISS) depuis la première rencontre de l'association
-en janvier 2017. Elle rassemble **511 communications** de **494 auteurs**
+en janvier 2017. Elle rassemble **516 communications** de **494 auteurs**
 réparties sur **12 éditions**, chacune indexée selon un vocabulaire
 contrôlé de **17 thèmes de recherche**, un résumé étant disponible pour
 **286 des 485 communications qui peuvent en comporter un**.
@@ -74,7 +74,7 @@ three are joint events held with partner institutions.
 | 2025 | Annual conference, Thessaloniki | 44 |
 | 2024 | Annual conference, Prague | 53 |
 | 2024 | Joint Sciences Po–EISS Conference, Paris | 8 |
-| 2024 | Joint Conference on the War in Ukraine | 2 |
+| 2024 | Joint Conference on the War in Ukraine | 7 |
 | 2023 | Annual conference, Barcelona | 59 |
 | 2022 | Annual conference, Berlin | 47 |
 | 2021 | Annual conference, Lisbon | 41 |
@@ -165,12 +165,12 @@ one: **132 papers** do.
 
 I have kept the rule set deliberately conservative. Where a panel title
 matches no rule, I leave its papers untagged rather than force them into
-an approximate bucket, which is why **29 papers** carry no theme at all.
+an approximate bucket, which is why **34 papers** carry no theme at all.
 I would rather under-claim than tag confidently and wrongly.
 
-Those 29 are not one kind of thing, and `scripts/untagged-papers.mjs`
-prints them split by what could be done about each. Eight are keynotes,
-roundtables and opening remarks, which are not papers. Eight are poster
+Those 34 are not one kind of thing, and `scripts/untagged-papers.mjs`
+prints them split by what could be done about each. Thirteen are keynotes,
+roundtable contributions and opening remarks, which are not papers. Eight are poster
 sessions. Eight sat on 2019 panels titled only "Session I" to "Session
 IV", where the panel title carries no subject at all and only an abstract
 could have tagged them. The remaining five sat on two panels whose
@@ -185,7 +185,7 @@ theme's presence in the corpus. They are not a measurement of what
 European security studies is about, and they should not be cited as one.
 The panel remains the primary signal and the abstract only adds to it,
 so the tagging stays coarser than a classification built from the paper's
-own text would be, and the 511 papers resolve to only 92 distinct theme
+own text would be, and the 516 papers resolve to only 92 distinct theme
 combinations. A classification drawn from the abstracts alone is possible
 for the 294 papers that carry one, and I have not attempted it here.
 
@@ -193,23 +193,23 @@ for the 294 papers that carry one, and I have not attempted it here.
 
 The corpus holds 494 distinct authors after deduplication.
 
-Most appear once. **397 authors** have a single paper in the corpus, 60
-have two, 22 have three, 10 have four, and 5 have five or more, the
+Most appear once. **398 authors** have a single paper in the corpus, 61
+have two, 20 have three, 10 have four, and 5 have five or more, the
 largest being 7. **89 authors** appear in more than one year, which is
 the closest the data comes to a measure of a returning community.
 
 Security studies as practised at these conferences is predominantly
-single-authored: **408 of 511 papers** have one author, 75 have two, and
-27 have three or more, the largest being six.
+single-authored: **415 of 516 papers** have one author, 75 have two, and
+26 have three or more, the largest being five.
 
 Co-authorship none the less forms a visible structure. The corpus records
-**184 co-author pairs** among **194 authors**, leaving **300 authors**
+**169 co-author pairs** among **189 authors**, leaving **305 authors**
 with no co-author in the corpus. Those pairs resolve into **64 separate
-clusters**, the largest containing 17 authors and the second 12. Only
+clusters**, the two largest containing 12 authors each. Only
 **10 pairs** co-wrote more than once.
 
 I record affiliations as free text exactly as given on the programme,
-which produces **389 distinct affiliation strings** across 511 papers. I
+which produces **389 distinct affiliation strings** across 516 papers. I
 have not reconciled them to a controlled list of institutions, and I have
 inferred no country from them. Any analysis by institution or by country
 therefore requires a normalisation step the corpus does not yet provide,
@@ -219,7 +219,7 @@ unreliable until it does.
 ## 6. Abstract coverage
 
 **286 of the 485 papers eligible for an abstract carry one**, or 59 per
-cent. Twenty-six entries are not eligible: keynotes, roundtables, posters
+cent. Thirty-one entries are not eligible: keynotes, roundtables, posters
 and workshop sessions do not have submitted abstracts, and are excluded
 from the ratio rather than counted as gaps. Some of them do carry one
 anyway, and those abstracts are on the site. They are simply not counted
@@ -267,7 +267,10 @@ I state these plainly, because they bound what the data can support:
    in section 6.
 5. **Paper counts are deduplicated.** An entry appearing twice in a
    programme, such as a poster shown on both days, is counted once. Raw
-   programme totals will therefore run slightly higher.
+   programme totals will therefore run slightly higher. Entries that share
+   a title at one event but have no author in common, such as the six
+   contributions to the 2024 roundtable on the war in Ukraine, stay
+   separate.
 6. **Presentation is not publication.** A paper in the corpus was
    presented. It may never have been published, and absence of a
    published link does not establish that it was not.
@@ -297,8 +300,8 @@ publishers, and are not covered by the licence on the dataset.
 
 The corpus grows as each edition is added and as the recovery of earlier
 abstracts continues, so every figure in this note is a statement about
-one version. The figures here describe the corpus as of 28 August 2026:
-511 papers, 494 authors, 12 editions, 286 abstracts counted against the
+one version. The figures here describe the corpus as of 17 December 2026:
+516 papers, 494 authors, 12 editions, 286 abstracts counted against the
 485 papers eligible for one. I cut a new
 deposited version as the corpus reaches a stable state, and the concept
 DOI resolves to the most recent one.

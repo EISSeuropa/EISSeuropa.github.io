@@ -6290,7 +6290,7 @@ module.exports = {
     "endDate": "2024-06-28",
     "sourceNote": "Transcribed from Drive 'EISSprogram2024R2.pdf' (id 1l5Dso7FBq5REvlEZvuGGK-7154s4OtpZ), using the at-a-glance grid plus the Day 1 / Day 2 Detailed Programme sections.",
     "uncertain": [
-      "Day 1 'Military Interventions' panel: the contribution 'The Utility of Foreign Volunteers in Ukraine' has no author printed in the source text (table layout dropped it).",
+      "Day 1 'Military Interventions' panel: the contribution 'The Utility of Foreign Volunteers in Ukraine' has no author printed in the source text (table layout dropped it). The author and affiliation come from the Indico record, event 15, contribution 200 (#2504).",
       "The four named coordinating-committee members appear in the header; 'Eliza Gheorge' is read as printed (likely Eliza Gheorghe).",
       "Keynote: source text shows a stray 'Chair: Richard Wrangham' line, treated as a parse artifact of the table; Wrangham recorded as the keynote speaker with no separate chair."
     ],
@@ -6517,7 +6517,13 @@ module.exports = {
                 "contributions": [
                   {
                     "title": "The Utility of Foreign Volunteers in Ukraine",
-                    "authors": []
+                    "authors": [
+                      {
+                        "name": "Zachariah Parcels",
+                        "affiliation": "Purdue University",
+                        "isSpeaker": true
+                      }
+                    ]
                   },
                   {
                     "title": "Contesting 'Zeitenwende': Political Contestation and Partisan Entrapment",

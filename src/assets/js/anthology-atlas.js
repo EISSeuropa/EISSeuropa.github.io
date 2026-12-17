@@ -182,6 +182,8 @@
       subtle: cssVar('--text-subtle') || '#7a8598',
       accent: cssVar('--accent') || '#0a84ff',
       ink: cssVar('--text') || '#0b1220',
+      // The stage surface, for the halo that keeps text readable over dots.
+      stage: cssVar('--bg-elev') || '#ffffff',
       warning: cssVar('--atlas-prize') || cssVar('--warning') || '#f59e0b',
       // Graph chrome, read from the same tokens the legend swatches use, so
       // the map and its key cannot drift apart.
@@ -240,11 +242,29 @@
   let spotlight = null;            // node pinned by the Find control (#1154)
   let spotlightSet = null;         // {ids:Set, label:string} pinned by an author click (#1190)
   let W = 0, H = 0, dpr = 1;
+  let small = false;  // a phone-width stage: smaller hubs and labels
+  let seededW = -1, resizeTimer = 0;  // width the layout was last seeded at
 
   const items = () => (lens === 'authors' ? authors : papers);
 
   function hubColour(h) { return theme.wheel[h.wheel % theme.wheel.length]; }
   function hubFill(h) { return h.type === 'untagged' ? theme.inactive : hubColour(h); }
+  // The count on a hub is 12px bold, so it needs 4.5:1 (#2503). White fails on
+  // the lighter half of the wheel, so each hub takes white or near-black,
+  // whichever contrasts more. `col` is ctx.fillStyle as the canvas normalised
+  // it: "#rrggbb", or "rgba(...)" for a colour with alpha.
+  const inkCache = new Map();
+  function inkOn(col) {
+    if (inkCache.has(col)) return inkCache.get(col);
+    let rgb;
+    if (col.charAt(0) === '#') rgb = [1, 3, 5].map((i) => parseInt(col.substr(i, 2), 16));
+    else rgb = (col.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
+    const lin = rgb.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    const L = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+    const ink = 1.05 / (L + 0.05) >= (L + 0.05) / (0.0058 + 0.05) ? '#fff' : '#0b0f1a';
+    inkCache.set(col, ink);
+    return ink;
+  }
 
   function nodeVisible(n) {
     // Edition (#1153): a paper falls in one edition; an author in several
@@ -285,12 +305,34 @@
   function seedPositions() {
     const rand = mulberry32(lens === 'authors' ? 40517 : 19172);
     const cx = W / 2, cy = H / 2;
-    hubs.forEach((h, i) => {
-      const ang = (i / hubs.length) * Math.PI * 2 - Math.PI / 2;
-      h.x = cx + Math.cos(ang) * W * 0.36;
-      h.y = cy + Math.sin(ang) * H * 0.38;
-      h.r = Math.max(16, Math.sqrt(h.count) * 3.6);
+    // A theme page puts its own hub in the middle of the stage and the others
+    // on the ring, so the papers the page is about open in the centre of the
+    // first screen instead of wherever the ring placed them (#2506).
+    const centre = pageThemeName ? hubs.find((h) => h.name === pageThemeName) : null;
+    const ring = centre ? hubs.filter((h) => h !== centre) : hubs.slice();
+    // Untagged is not a research theme, and at the top of the ring it sat
+    // between the two largest ones. It goes to the bottom (#2512).
+    const untagged = ring.findIndex((h) => h.type === 'untagged');
+    if (untagged !== -1) ring.splice(Math.floor(ring.length / 2), 0, ring.splice(untagged, 1)[0]);
+    small = W < 640;
+    // Room for the labels outside the ring, and for the nodes round each hub.
+    // A phone stage is portrait, so its ring is a tall ellipse.
+    const rx = W * (small ? 0.34 : 0.33), ry = H * (small ? 0.41 : 0.34);
+    // On a phone the desktop radii made the hubs overlap one another.
+    hubs.forEach((h) => { h.r = small ? Math.max(10, Math.sqrt(h.count) * 1.9) : Math.max(16, Math.sqrt(h.count) * 3.6); });
+    // Each hub gets a share of the ring in proportion to its size, so two
+    // large neighbours no longer touch where an even spacing put them.
+    const pad = small ? 10 : 16;
+    const total = ring.reduce((t, h) => t + h.r + pad, 0);
+    let acc = 0;
+    ring.forEach((h) => {
+      const share = (h.r + pad) / total;
+      const ang = (acc + share / 2) * Math.PI * 2 - Math.PI / 2;
+      acc += share;
+      h.x = cx + Math.cos(ang) * rx;
+      h.y = cy + Math.sin(ang) * ry;
     });
+    if (centre) { centre.x = cx; centre.y = cy; }
     items().forEach((n) => {
       const linked = n.hubs.map((id) => hubById[id]).filter(Boolean);
       if (!linked.length) { n.x = -50; n.y = -50; n.vx = n.vy = 0; return; }
@@ -309,7 +351,7 @@
         const h = hubById[id];
         const dx = h.x - n.x, dy = h.y - n.y;
         const d = Math.hypot(dx, dy) || 1;
-        const rest = h.r + 46;
+        const rest = h.r + (small ? 30 : 46);
         const f = (d - rest) * 0.004;
         n.vx += (dx / d) * f * 60;
         n.vy += (dy / d) * f * 60;
@@ -358,8 +400,14 @@
       });
       n.vx *= 0.82; n.vy *= 0.82;
       n.x += n.vx * 0.016; n.y += n.vy * 0.016;
-      n.x = Math.max(10, Math.min(W - 10, n.x));
-      n.y = Math.max(10, Math.min(H - 10, n.y));
+      // A hard clamp at the edge lined nodes up along it and parked single
+      // ones in the corners (#2512). A spring inside the margin pushes them
+      // back gently, and the clamp only catches what still gets past it.
+      const m = 26;
+      if (n.x < m) n.vx += (m - n.x) * 1.2; else if (n.x > W - m) n.vx -= (n.x - (W - m)) * 1.2;
+      if (n.y < m) n.vy += (m - n.y) * 1.2; else if (n.y > H - m) n.vy -= (n.y - (H - m)) * 1.2;
+      n.x = Math.max(4, Math.min(W - 4, n.x));
+      n.y = Math.max(4, Math.min(H - 4, n.y));
     });
   }
 
@@ -399,6 +447,10 @@
       return;
     }
     ctx.setTransform(dpr * view.k, 0, 0, dpr * view.k, dpr * view.x, dpr * view.y);
+    // Semantic zoom (#2512). Positions scale with the view, sizes do not:
+    // every radius, stroke and font below is divided by the zoom, so zooming
+    // in spreads a cluster apart instead of enlarging it.
+    const z = 1 / view.k;
     // Focus = the hovered node, falling back to the Find spotlight (#1154):
     // both light the same neighbourhood and dim the rest.
     const focus = hovered || pinnedHub || spotlight;
@@ -420,7 +472,7 @@
         const litEdge = lit && (!focus || focus.type !== 'theme' && focus.type !== 'untagged' || focus.id === id);
         ctx.strokeStyle = hubFill(h);
         ctx.globalAlpha = litEdge ? 0.5 : (hoverIds ? 0.035 : (theme.dark ? 0.14 : 0.11));
-        ctx.lineWidth = litEdge ? 1.3 : 1;
+        ctx.lineWidth = (litEdge ? 1.3 : 1) * z;
         ctx.beginPath();
         ctx.moveTo(n.x, n.y);
         ctx.quadraticCurveTo((n.x + h.x) / 2 + (n.y - h.y) * 0.08,
@@ -442,7 +494,7 @@
         if (!nodeVisible(a) || !nodeVisible(b)) return;
         const lit = hoverIds && hoverIds.has(a.id) && hoverIds.has(b.id);
         ctx.globalAlpha = lit ? 0.85 : (hoverIds ? 0.04 : Math.min(0.42, 0.12 + e.weight * 0.03));
-        ctx.lineWidth = e.weight >= 10 ? 1.6 : 1;
+        ctx.lineWidth = (e.weight >= 10 ? 1.6 : 1) * z;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
@@ -460,7 +512,7 @@
         const lit = hoverIds && hoverIds.has(a.id) && hoverIds.has(b.id);
         ctx.strokeStyle = theme.edge;
         ctx.globalAlpha = lit ? 0.9 : (hoverIds ? 0.05 : (e.weight > 1 ? 0.6 : 0.4));
-        ctx.lineWidth = e.weight > 1 ? 1.2 + e.weight * 0.7 : 1;
+        ctx.lineWidth = (e.weight > 1 ? 1.2 + e.weight * 0.7 : 1) * z;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.quadraticCurveTo((a.x + b.x) / 2 + (a.y - b.y) * 0.12,
@@ -480,7 +532,7 @@
         && n.type === 'paper' && !n.hasAbstract
         && !(focus && focus.id === n.id);
       const dim = (hoverIds && !hoverIds.has(n.id)) || noAbstract;
-      const r = (focus && focus.id === n.id) ? n.r + 2 : n.r;
+      const r = ((focus && focus.id === n.id) ? n.r + 2 : n.r) * z;
       ctx.globalAlpha = dim ? 0.14 : 1;
 
       if (n.type === 'author') {
@@ -491,7 +543,7 @@
         ctx.fillStyle = n.coCount ? theme.accent : theme.inactive;
         ctx.fill();
         if (n.coCount) {
-          ctx.lineWidth = 1;
+          ctx.lineWidth = z;
           ctx.strokeStyle = theme.dark ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.9)';
           ctx.stroke();
         }
@@ -505,7 +557,7 @@
         ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
         ctx.fillStyle = col;
         ctx.fill();
-        ctx.lineWidth = 1;
+        ctx.lineWidth = z;
         ctx.strokeStyle = theme.dark ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.9)';
         ctx.stroke();
       } else {
@@ -514,7 +566,7 @@
         ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
         ctx.fillStyle = theme.dark ? 'rgba(255,255,255,.04)' : 'rgba(255,255,255,.5)';
         ctx.fill();
-        ctx.lineWidth = 1.4;
+        ctx.lineWidth = 1.4 * z;
         ctx.strokeStyle = col;
         ctx.globalAlpha = dim ? 0.14 : 0.85;
         ctx.stroke();
@@ -523,16 +575,16 @@
       // Published version on record → subtle inner ring.
       if (n.published) {
         ctx.beginPath();
-        ctx.arc(n.x, n.y, Math.max(1.4, r - 2), 0, Math.PI * 2);
-        ctx.lineWidth = 1;
+        ctx.arc(n.x, n.y, Math.max(1.4 * z, r - 2 * z), 0, Math.PI * 2);
+        ctx.lineWidth = z;
         ctx.strokeStyle = theme.dark ? 'rgba(10,12,20,.75)' : 'rgba(255,255,255,.95)';
         ctx.stroke();
       }
       // Best Paper Prize → gold ring.
       if (n.prize) {
         ctx.beginPath();
-        ctx.arc(n.x, n.y, r + 3, 0, Math.PI * 2);
-        ctx.lineWidth = 2;
+        ctx.arc(n.x, n.y, r + 3 * z, 0, Math.PI * 2);
+        ctx.lineWidth = 2 * z;
         ctx.strokeStyle = theme.warning;
         ctx.stroke();
       }
@@ -544,19 +596,19 @@
     if (spotlight && spotlight.type === (lens === 'authors' ? 'author' : 'paper')
         && nodeVisible(spotlight)) {
       ctx.beginPath();
-      ctx.arc(spotlight.x, spotlight.y, spotlight.r + 6, 0, Math.PI * 2);
-      ctx.lineWidth = 2.5;
+      ctx.arc(spotlight.x, spotlight.y, (spotlight.r + 6) * z, 0, Math.PI * 2);
+      ctx.lineWidth = 2.5 * z;
       ctx.strokeStyle = theme.accent;
       ctx.stroke();
     }
     // An author's papers, pinned by clicking their dot on the Authors lens.
     if (spotlightSet && !hovered && lens === 'papers') {
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2.5 * z;
       ctx.strokeStyle = theme.accent;
       items().forEach((n) => {
         if (!spotlightSet.ids.has(n.id) || !nodeVisible(n)) return;
         ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r + 5, 0, Math.PI * 2);
+        ctx.arc(n.x, n.y, (n.r + 5) * z, 0, Math.PI * 2);
         ctx.stroke();
       });
     }
@@ -566,16 +618,57 @@
       const dim = (hoverIds && !hoverIds.has(h.id)) || !activeHubs.has(h.id);
       ctx.globalAlpha = dim ? 0.22 : 1;
       ctx.beginPath();
-      ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2);
+      ctx.arc(h.x, h.y, h.r * z, 0, Math.PI * 2);
       ctx.fillStyle = hubFill(h);
       ctx.fill();
       ctx.textAlign = 'center';
-      ctx.font = '700 12px Inter, system-ui, sans-serif';
-      ctx.fillStyle = '#fff';
-      ctx.fillText(String(h.count), h.x, h.y + 4);
+      ctx.font = '700 ' + (small ? 11 : 12) * z + 'px Inter, system-ui, sans-serif';
+      ctx.fillStyle = inkOn(ctx.fillStyle);
+      ctx.fillText(String(h.count), h.x, h.y + 4 * z);
       ctx.globalAlpha = 1;
     });
+    // Labels are laid out in screen space, where the stage edges are.
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawHubLabels(hoverIds);
+    if (view.k >= TITLE_K) drawTitles(hoverIds);
+  }
+
+  // Zoomed in far enough, the dots have room for their names (#2512). Titles
+  // go on the visible nodes nearest the middle of the view first, each only
+  // where it clears the hub labels and the titles already placed.
+  const TITLE_K = 2.5;
+  function drawTitles(hoverIds) {
+    ctx.textAlign = 'left';
+    ctx.font = '500 11px Inter, system-ui, sans-serif';
+    const cx = W / 2, cy = H / 2;
+    const placed = labelBoxes.slice();
+    const near = [];
+    items().forEach((n) => {
+      if (!nodeVisible(n)) return;
+      const x = toScreenX(n.x), y = toScreenY(n.y);
+      if (x < 0 || x > W || y < 0 || y > H) return;
+      near.push({ n: n, x: x, y: y, d: (x - cx) * (x - cx) + (y - cy) * (y - cy) });
+    });
+    near.sort((a, b) => a.d - b.d);
+    let shown = 0;
+    for (const c of near) {
+      if (shown >= 40) break;
+      const name = c.n.type === 'author' ? c.n.name : c.n.title;
+      const text = name.length > 42 ? name.slice(0, 41).trimEnd() + '…' : name;
+      const w = ctx.measureText(text).width;
+      const x0 = c.x + c.n.r + 5;
+      if (x0 + w > W - 6) continue;
+      const box = { x0: x0 - 2, x1: x0 + w + 2, y0: c.y - 9, y1: c.y + 5 };
+      if (placed.some((b) => box.x0 < b.x1 && box.x1 > b.x0 && box.y0 < b.y1 && box.y1 > b.y0)) continue;
+      placed.push(box);
+      shown++;
+      ctx.globalAlpha = hoverIds && !hoverIds.has(c.n.id) ? 0.3 : 1;
+      halo();
+      ctx.fillStyle = theme.ink;
+      ctx.strokeText(text, x0, c.y + 4);
+      ctx.fillText(text, x0, c.y + 4);
+    }
+    ctx.globalAlpha = 1;
   }
 
   // Hub labels, placed with the neighbours in mind (#1275). They used to be
@@ -590,51 +683,110 @@
   // hub sits relative to the middle of the map, so outer hubs push their text
   // outward, and a label that would land on one already placed tries the next
   // position instead.
+  let labelBoxes = [];
   function drawHubLabels(hoverIds) {
     ctx.textAlign = 'center';
-    ctx.font = '600 11px Inter, system-ui, sans-serif';
+    const fs = small ? 10 : 11;
+    const lh = fs + 3;
+    ctx.font = '600 ' + fs + 'px Inter, system-ui, sans-serif';
     const cx = W / 2, cy = H / 2;
+    // The hub circles are obstacles too: a name across another theme's hub
+    // hid that hub's count.
+    const discs = hubs.map((h) => {
+      const x = toScreenX(h.x), y = toScreenY(h.y);
+      return { x0: x - h.r, x1: x + h.r, y0: y - h.r, y1: y + h.r };
+    });
+    // So is the zoom cluster in the bottom-right corner.
+    const zoomEl = zoomInBtn && zoomInBtn.parentElement;
+    if (zoomEl && zoomEl.offsetWidth) {
+      discs.push({ x0: W - zoomEl.offsetWidth - 16, x1: W, y0: H - zoomEl.offsetHeight - 16, y1: H });
+    }
     const placed = [];
-    const overlaps = (a) => placed.some((b) =>
+    const overlaps = (a) => placed.concat(discs).some((b) =>
       a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0);
+    // The stage clips anything past its edge, so a spot that would put any
+    // part of the label outside it is not a spot (#2512).
+    const inside = (a) => a.x0 >= 2 && a.x1 <= W - 2 && a.y0 >= 2 && a.y1 <= H - 2;
+    const maxW = small ? 96 : 150;
 
     // Biggest hubs first: when something has to give, it should be the theme
     // with three papers rather than the one with seventy.
     hubs.slice().sort((a, b) => b.count - a.count).forEach((h) => {
-      const name = hubLabel(h);
-      const text = name.length > 26 ? name.slice(0, 25) + '…' : name;
-      const w = ctx.measureText(text).width;
-      const gap = h.r + 13;
-      // Ordered by the hub's own direction from the centre, so the ring of
-      // hubs reads outward rather than every label piling downward.
-      const below = { x: h.x, y: h.y + gap + 4 };
-      const above = { x: h.x, y: h.y - gap };
-      const right = { x: h.x + h.r + 8 + w / 2, y: h.y + 4 };
-      const left = { x: h.x - h.r - 8 - w / 2, y: h.y + 4 };
-      const dx = h.x - cx, dy = h.y - cy;
+      // Two lines before an ellipsis: nine of eighteen names used to be cut.
+      const lines = wrapLabel(hubLabel(h), maxW);
+      const w = Math.max.apply(null, lines.map((l) => ctx.measureText(l).width));
+      const tall = lines.length * lh;
+      const hx = toScreenX(h.x), hy = toScreenY(h.y), hr = h.r;
+      // Zoomed in, a hub off the stage has no label: pulled to the edge, the
+      // off-stage names piled on top of each other.
+      if (hx < -hr || hx > W + hr || hy < -hr || hy > H + hr) return;
+      const gap = hr + 6;
+      // Each candidate is the box's top-left corner.
+      const below = { x: hx - w / 2, y: hy + gap };
+      const above = { x: hx - w / 2, y: hy - gap - tall };
+      const right = { x: hx + hr + 8, y: hy - tall / 2 };
+      const left = { x: hx - hr - 8 - w, y: hy - tall / 2 };
+      const dx = hx - cx, dy = hy - cy;
       const order = Math.abs(dx) > Math.abs(dy)
         ? (dx > 0 ? [right, below, above, left] : [left, below, above, right])
         : (dy > 0 ? [below, right, left, above] : [above, right, left, below]);
+      const boxOf = (c) => ({ x0: c.x - 3, x1: c.x + w + 3, y0: c.y - 2, y1: c.y + tall + 1 });
 
       let spot = null;
       for (const c of order) {
-        const box = { x0: c.x - w / 2 - 3, x1: c.x + w / 2 + 3, y0: c.y - 11, y1: c.y + 4 };
-        if (!overlaps(box)) { spot = c; placed.push(box); break; }
+        const box = boxOf(c);
+        if (inside(box) && !overlaps(box)) { spot = c; placed.push(box); break; }
       }
-      // Nowhere clear. A big hub keeps its name and accepts the overlap,
-      // because losing it outright is worse. A small one gives way, and the
-      // hover card and the panel still name it.
+      // Nowhere clear. A big hub keeps its name, pulled inside the stage, and
+      // accepts the overlap, because losing it outright is worse. A small one
+      // gives way, and the hover card and the panel still name it.
       if (!spot) {
-        if (h.count < 12) return;
-        spot = order[0];
-        placed.push({ x0: spot.x - w / 2 - 3, x1: spot.x + w / 2 + 3, y0: spot.y - 11, y1: spot.y + 4 });
+        // A phone has no room for overlapping names at all.
+        if (small || h.count < 12) return;
+        const c = order.find((o) => inside(boxOf(o))) || order[0];
+        spot = { x: Math.max(4, Math.min(W - 4 - w, c.x)), y: Math.max(4, Math.min(H - 4 - tall, c.y)) };
+        placed.push(boxOf(spot));
       }
       const dim = (hoverIds && !hoverIds.has(h.id)) || !activeHubs.has(h.id);
       ctx.globalAlpha = dim ? 0.35 : 1;
+      halo();
       ctx.fillStyle = theme.muted;
-      ctx.fillText(text, spot.x, spot.y);
+      lines.forEach((l, i) => {
+        ctx.strokeText(l, spot.x + w / 2, spot.y + fs + i * lh);
+        ctx.fillText(l, spot.x + w / 2, spot.y + fs + i * lh);
+      });
     });
     ctx.globalAlpha = 1;
+    labelBoxes = placed;
+  }
+
+  // A ring of the stage colour under each glyph, so a label that crosses
+  // dots and edges stays readable.
+  function halo() {
+    ctx.strokeStyle = theme.stage;
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
+  }
+
+  // Greedy word wrap into at most two lines, the second cut with an ellipsis
+  // when the name still does not fit.
+  function wrapLabel(name, maxW) {
+    if (ctx.measureText(name).width <= maxW) return [name];
+    const words = name.split(' ');
+    let first = '';
+    let i = 0;
+    for (; i < words.length; i++) {
+      const next = first ? first + ' ' + words[i] : words[i];
+      if (first && ctx.measureText(next).width > maxW) break;
+      first = next;
+    }
+    let rest = words.slice(i).join(' ');
+    if (!rest) return [first];
+    if (ctx.measureText(rest).width > maxW) {
+      while (rest.length > 1 && ctx.measureText(rest + '…').width > maxW) rest = rest.slice(0, -1);
+      rest = rest.trimEnd() + '…';
+    }
+    return [first, rest];
   }
 
   // ── Interaction ──
@@ -653,7 +805,7 @@
 
   function nodeAt(px, py) {
     const mx = toWorldX(px), my = toWorldY(py);
-    for (const h of hubs) if (Math.hypot(mx - h.x, my - h.y) <= h.r) return h;
+    for (const h of hubs) if (Math.hypot(mx - h.x, my - h.y) <= h.r / view.k) return h;
     let best = null, bd = HIT / view.k;
     for (const n of items()) {
       if (!nodeVisible(n)) continue;
@@ -741,18 +893,24 @@
     return el;
   }
 
+  // Every pointer move used to rebuild the card from scratch, a dozen DOM
+  // nodes and a layout read per mouse event (#2507). The same node only moves.
+  let cardFor = null;
   function showCard(node, mx, my) {
-    if (!node) { card.classList.remove('is-on'); card.setAttribute('aria-hidden', 'true'); return; }
+    if (!node) { cardFor = null; card.classList.remove('is-on'); card.setAttribute('aria-hidden', 'true'); return; }
+    if (node === cardFor && card.classList.contains('is-on')) { placeCard(mx, my); return; }
+    cardFor = node;
     card.replaceChildren();
 
     if (node.type === 'theme' || node.type === 'untagged') {
-      addEl(card, 'nm', node.name);
-      addEl(card, 'meta', node.count + (node.count === 1 ? ' ' : ' ')
+      // The reader's language for the theme name and the noun (#2511).
+      addEl(card, 'nm', hubLabel(node));
+      addEl(card, 'meta', node.count + ' '
         + (lens === 'authors' ? (node.count === 1 ? t('author', 'author') : t('authors', 'authors'))
-                              : (node.count === 1 ? 'paper' : 'papers')));
+                              : (node.count === 1 ? t('paper', 'paper') : t('papers', 'papers'))));
     } else if (node.type === 'author') {
       addEl(card, 'nm', node.name);
-      const bits = [node.paperCount + (node.paperCount === 1 ? ' paper' : ' papers')];
+      const bits = [node.paperCount + ' ' + (node.paperCount === 1 ? t('paper', 'paper') : t('papers', 'papers'))];
       if (node.years.length) bits.push(node.years.slice().sort((a, b) => a - b).join(', '));
       addEl(card, 'meta', bits.join(' · '));
       if (node.hubs.length) {
@@ -814,7 +972,10 @@
       }
       if (node.hasPage) addGo(card, coarse ? t('cardReadPaper', 'Read this paper →') : t('cardReadMore', 'Read more →'), node.url);
     }
+    placeCard(mx, my);
+  }
 
+  function placeCard(mx, my) {
     const stage = canvas.parentElement.getBoundingClientRect();
     // Flip the card off whichever edge it would otherwise run past. The stage
     // is overflow:hidden, so an unflipped card loses the theme pills and the
@@ -883,6 +1044,12 @@
       canvas.setPointerCapture(e.pointerId);
     }
   });
+  // A touch the browser takes over (a scroll, a system gesture) ends in
+  // pointercancel with no pointerup, which left a hub glued to the finger or
+  // the view panning on the next move (#2507).
+  function endGesture() { draggingHub = null; panning = null; }
+  canvas.addEventListener('pointercancel', endGesture);
+  canvas.addEventListener('lostpointercapture', () => { if (draggingHub || panning) endGesture(); });
   canvas.addEventListener('pointerup', (e) => {
     if (draggingHub) {
       const hub = draggingHub;
@@ -1022,10 +1189,13 @@
   // the OS share sheet is the gesture people reach for, so it goes first.
   function flashShare(text) {
     if (!shareBtnEl) return;
-    const original = shareBtnEl.textContent;
+    // The resting label is read once, so a second press inside the window no
+    // longer leaves "Copied" behind as the label (#2507).
+    if (!shareBtnEl.dataset.rest) shareBtnEl.dataset.rest = shareBtnEl.textContent;
+    clearTimeout(flashShare.timer);
     shareBtnEl.textContent = text;
     announce(text); // the label swap alone is not announced (RGAA 7.5)
-    setTimeout(() => { shareBtnEl.textContent = original; }, 1600);
+    flashShare.timer = setTimeout(() => { shareBtnEl.textContent = shareBtnEl.dataset.rest; }, 1600);
   }
 
   function fallbackCopy(text) {
@@ -1114,7 +1284,11 @@
       filtersSummaryEl.textContent = all
         ? t('filtersLabel', 'Filters')
         : fill(t('filtersCounts', 'Filters · {editions}/{editionsTotal} editions, {themes}/{themesTotal} themes'),
-          { editions: eds, editionsTotal: editions.length, themes: ths, themesTotal: hubs.length });
+          // Themes counted without the Untagged hub, which is not one of the
+          // seventeen the rest of the site names (#2506).
+          { editions: eds, editionsTotal: editions.length,
+            themes: hubs.filter((h) => h.type === 'theme' && activeHubs.has(h.id)).length,
+            themesTotal: hubs.filter((h) => h.type === 'theme').length });
     }
     // The hint tells a reader what is behind the disclosure. Once the label
     // reports a count it has already told them, so the hint gets out of the way.
@@ -1258,6 +1432,10 @@
     if (spotlightSet) { sp.set('author', spotlightSet.label); sp.delete('find'); }
     else if (spotlight && findEl && findEl.value.trim()) { sp.set('find', findEl.value.trim()); sp.delete('author'); }
     else { sp.delete('find'); sp.delete('author'); }
+    // A theme page showing its own theme is that page's plain view, and its
+    // clean address is the one with the share card (#2506). Writing
+    // ?themes=X&theme=X there gave a reader a worse URL to copy.
+    if (atThemePageDefault()) { sp.delete('themes'); sp.delete('theme'); }
     history.replaceState(null, '', url.pathname + url.search + url.hash);
   }
 
@@ -1353,7 +1531,7 @@
         draw();
       });
       b.dataset.edition = e.key;
-      b.title = e.label + ' · ' + e.count + ' papers';
+      b.title = e.label + ' · ' + e.count + ' ' + (e.count === 1 ? t('paper', 'paper') : t('papers', 'papers'));
       yearsEl.appendChild(b);
     });
   }
@@ -1429,8 +1607,18 @@
     if (!s) return null;
     const eq = (v) => String(v || '').toLowerCase() === s;
     const has = (v) => String(v || '').toLowerCase().indexOf(s) !== -1;
+    // A whole word beats a word start, which beats a match inside a word, so
+    // "war" finds a title about war before a surname that starts with it, and a
+    // surname still finds its author (#2507).
+    const esc = s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const L = 'a-z0-9\u00c0-\u024f';
+    const whole = new RegExp('(^|[^' + L + '])' + esc + '($|[^' + L + '])');
+    const start = new RegExp('(^|[^' + L + '])' + esc);
+    const lc = (v) => String(v || '').toLowerCase();
     return authors.find((a) => eq(a.name)) || papers.find((p) => eq(p.title))
-      || authors.find((a) => has(a.name)) || papers.find((p) => has(p.title))
+      || authors.find((a) => whole.test(lc(a.name))) || papers.find((p) => whole.test(lc(p.title)))
+      || authors.find((a) => start.test(lc(a.name))) || papers.find((p) => start.test(lc(p.title)))
+      || papers.find((p) => has(p.title)) || authors.find((a) => has(a.name))
       || null;
   }
 
@@ -1601,7 +1789,9 @@
     return activeHubs.size === 1 && activeHubs.has(hub.id);
   }
 
-  function openHubPanel(hub) {
+  // `opts.boot`: opened by the page itself (a theme page, a ?theme= link),
+  // not by a tap, so it must not scroll the page away from the map (#2506).
+  function openHubPanel(hub, opts) {
     if (!hubPanelEl) return;
     bridge = null;
     pinnedHub = hub;
@@ -1645,6 +1835,7 @@
         ? fill(t('hubShownUnderFilters', ' · {count} shown under the current filters'), { count: shown })
         : '');
 
+    const hadFocus = hubPanelEl.contains(document.activeElement);
     hubBridgesEl.replaceChildren();
     const bridges = hubBridges(hub);
     if (bridges.length) {
@@ -1724,7 +1915,8 @@
     draw();
     // On a phone the panel opens below the map, out of sight of the tap that
     // opened it.
-    if (coarse && hubPanelEl.scrollIntoView) {
+    keepPanelFocus(hadFocus);
+    if (coarse && !(opts && opts.boot) && hubPanelEl.scrollIntoView) {
       hubPanelEl.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
     }
   }
@@ -1732,7 +1924,7 @@
   // The intersection of two themes: the papers that carry both, or the authors
   // who have worked in both (#1468). The count on a bridge chip was the one
   // number on the page you could not get to the papers behind.
-  function openBridge(a, b) {
+  function openBridge(a, b, opts) {
     if (!hubPanelEl) return;
     bridge = { a: a, b: b };
     pinnedHub = null;
@@ -1759,6 +1951,7 @@
 
     // Each side stays one press away, so a bridge is a place to look from
     // rather than a dead end.
+    const hadFocus = hubPanelEl.contains(document.activeElement);
     hubBridgesEl.replaceChildren();
     const lead = document.createElement('span');
     lead.className = 'atlas-hub__lead';
@@ -1782,16 +1975,27 @@
     announce(hubNameEl.textContent + '. ' + hubMetaEl.textContent);
     syncUrl();
     draw();
-    if (coarse && hubPanelEl.scrollIntoView) {
+    keepPanelFocus(hadFocus);
+    if (coarse && !(opts && opts.boot) && hubPanelEl.scrollIntoView) {
       hubPanelEl.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
     }
+  }
+
+  // Pressing a chip in the panel rebuilds the chips, and the pressed button
+  // went with them, dropping keyboard focus to the top of the page (#2507).
+  // Focus moves to the panel's heading, which now names what is shown.
+  function keepPanelFocus(hadFocus) {
+    if (hadFocus && !hubPanelEl.contains(document.activeElement)) hubNameEl.focus({ preventScroll: true });
   }
 
   function closeHubPanel() {
     if (!pinnedHub && !bridge) return;
     pinnedHub = null;
     bridge = null;
+    const hadFocus = hubPanelEl && hubPanelEl.contains(document.activeElement);
     if (hubPanelEl) hubPanelEl.hidden = true;
+    // Hiding the panel would strand focus on a hidden button.
+    if (hadFocus) canvas.focus({ preventScroll: true });
     // A bridge narrows what the map shows and an open panel is in the URL, so
     // closing either has to be written down rather than left behind.
     syncUrl();
@@ -2092,22 +2296,26 @@
 
       resize();
       seedPositions();
+      seededW = W;
       updateZoomUi();
       reheat(320);
       if (urlLens) switchLens(urlLens);
       if (pendingBridge) {
-        openBridge(pendingBridge.a, pendingBridge.b);
+        openBridge(pendingBridge.a, pendingBridge.b, { boot: true });
         pendingBridge = null;
       } else if (pendingHub) {
-        openHubPanel(pendingHub);
+        openHubPanel(pendingHub, { boot: true });
         pendingHub = null;
       }
 
       // Find control (#1154): options, events, and the find= deep link.
       buildFindOptions();
       if (findEl) {
-        findEl.addEventListener('change', () => applyFind(findEl.value));
-        findEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') applyFind(findEl.value); });
+        // Enter fires keydown and then change, and both ran the search, so the
+        // result was announced twice (#2507).
+        let foundFor = null;
+        findEl.addEventListener('change', () => { if (findEl.value !== foundFor) applyFind(findEl.value); foundFor = null; });
+        findEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { foundFor = findEl.value; applyFind(findEl.value); } });
         findEl.addEventListener('input', () => {
           setFindMsg('');
           if (!findEl.value.trim() && (spotlight || spotlightSet)) {
@@ -2136,9 +2344,21 @@
       draw();
     });
 
-  window.addEventListener('resize', () => {
-    resize(); seedPositions(); clampView(); reheat(140);
-  });
+  // A phone's address bar showing or hiding fires resize on every scroll, and
+  // each one re-seeded the layout and set the map moving again (#2507). The
+  // canvas is redrawn at its new size at once, and the layout only re-seeds
+  // when the width settles on a new value.
+  function onResize() {
+    if (seededW < 0) return;  // the data has not arrived yet
+    resize(); clampView(); draw();
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (Math.abs(W - seededW) < 2) return;
+      seededW = W; seedPositions(); clampView(); reheat(140);
+    }, 150);
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(onResize).observe(canvas);
+  else window.addEventListener('resize', onResize);
 
   // Re-read colours on a theme flip and repaint. Year colours depend on
   // light/dark, so rebuild the ramp too. Theme hub colours are fixed hexes,
@@ -2197,14 +2417,16 @@
     const isPhone = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
     const lensStep = { target: '#atlas-lens',
       title: t('tourLensTitle', 'Two lenses over one archive'),
-      body: t('tourLensBody', 'Switch between Papers — one dot per paper, coloured by edition year — and Authors — one dot per person, with co-authorship drawn on top.') };
+      body: t('tourLensBody', 'Switch between Papers, one dot per paper, coloured by its research theme, and Authors, one dot per person, with co-authorship drawn on top.') };
     const themesStep = { target: '#atlas-themes',
       title: t('tourThemesTitle', 'Spotlight a research theme'),
       body: t('tourThemesBody', 'Each labelled hub is one research theme. Toggle a chip to fade the rest; drag a hub on the map to pull its cluster apart.') };
     const stageStep = { target: '.atlas-stage',
       title: t('tourStageTitle', 'Read the map'),
-      body: t('tourStageBody', 'Solid dots have an Anthology page; hollow rings are programme entries without one yet. Hover any dot for details, and click through to the Anthology.') };
-    const statsStep = { target: '#atlas-stats',
+      body: t('tourStageBody', 'Solid dots have an Anthology page; hollow rings are programme entries without one yet. Point at or tap any dot for details, then follow it through to the Anthology.') };
+    // The figures row shows in the Authors lens only, so the step asks for
+    // that lens (#2502). It was filtered out as hidden and never shown.
+    const statsStep = { target: '#atlas-stats', lens: 'authors',
       title: t('tourStatsTitle', 'The corpus at a glance'),
       body: t('tourStatsBody', 'These figures are generated from the same data as the Anthology, so they update as the archive grows.') };
     const editionsStep = { target: '#atlas-years',
@@ -2218,15 +2440,17 @@
       { target: '#atlas-legend',
         title: t('tourLegendTitle', 'What the markers mean'),
         body: t('tourLegendBody', 'The legend decodes the dot styles: a landing page vs a programme-only entry, a Best Paper Prize ring, and a published version on record.') },
-      statsStep,
       { target: '#atlas-authoropts', lens: 'authors',
         title: t('tourCollabTitle', 'Collaboration, up close'),
         body: t('tourCollabBody', '‘Collaborators only’ hides solo authors so the co-authorship clusters stand out. We’ve switched you to the Authors lens to show it.') },
+      statsStep,
     ];
     // The welcome strip used to teach the editions filter in its tip list, and
     // that list went in #1444, so the phone tour picks the step up rather than
     // letting the lesson fall between the two.
-    const mobileSteps = [lensStep, editionsStep, themesStep, stageStep, statsStep];
+    // No stats step on a phone: it needs the Authors lens, which the phone
+    // tour does not switch to.
+    const mobileSteps = [lensStep, editionsStep, themesStep, stageStep];
     const rawSteps = isPhone ? mobileSteps : desktopSteps;
     // Drop steps whose target is absent/hidden/zero-size. A lens:'authors'
     // step is kept (onStep un-hides its row) as long as there are authors.

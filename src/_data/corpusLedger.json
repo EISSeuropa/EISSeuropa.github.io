@@ -1,6 +1,6 @@
 {
   "_doc": "When each paper entered the Anthology (firstSeen) and when its abstract first attached (abstractSeen). Feed entries take the later of the two, so a recovered abstract surfaces as a fresh item. COMMITTED and authoritative: regenerating from scratch would fire a false update to every subscriber. Maintained by scripts/sync-corpus-ledger.mjs. See #1256.",
-  "updated": "2026-08-08",
+  "updated": "2026-12-17",
   "papers": {
     "2017-a-science-and-technology-studies-approach-to-drone-politics-in-europe": {
       "firstSeen": "2017-06-15"
@@ -1803,6 +1803,21 @@
       "firstSeen": "2024-06-27"
     },
     "Ukraine-roundtable-contribution": {
+      "firstSeen": "2024-06-27"
+    },
+    "Ukraine-roundtable-contribution-2": {
+      "firstSeen": "2024-06-27"
+    },
+    "Ukraine-roundtable-contribution-3": {
+      "firstSeen": "2024-06-27"
+    },
+    "Ukraine-roundtable-contribution-4": {
+      "firstSeen": "2024-06-27"
+    },
+    "Ukraine-roundtable-contribution-5": {
+      "firstSeen": "2024-06-27"
+    },
+    "Ukraine-roundtable-contribution-6": {
       "firstSeen": "2024-06-27"
     },
     "joint-2024-bioarchaeological-approaches-to-gendered-violence-in-prehistoric-europe": {

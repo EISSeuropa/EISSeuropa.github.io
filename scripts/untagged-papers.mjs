@@ -49,9 +49,9 @@ const data = typeof index === "function" ? index() : index;
 const papers = data.papers || [];
 
 const CEREMONIAL = /keynote|roundtable|opening remarks|introductory remarks|concluding|closing/i;
-const POSTER = /poster/i;
-// A panel title that is a slot number and nothing else.
-const PLACEHOLDER = /^(session|panel|paper session)\s*[IVXLC0-9]+\s*$/i;
+// Shared with the related-paper scoring, which gives these panels no weight
+// (#2509). PLACEHOLDER is a panel title that is a slot number and nothing else.
+const { POSTER_PANEL: POSTER, PLACEHOLDER_PANEL: PLACEHOLDER } = require("../src/_data/paperAdjacency.js");
 
 function classify(panel) {
   const t = String(panel || "").trim();
