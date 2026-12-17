@@ -457,6 +457,39 @@ field by field. The vocabulary is published and citable by URI in the meantime.
 
 ---
 
+## 5. Author pages and badges
+
+Tracked in [#2522](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2522)
+and [#2525](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2525).
+
+`src/author.njk` paginates over `src/_data/authorPages.js` to
+`/people/<slug>.html`, one page per Anthology author (494 at the 17 December
+2026 corpus state), in English like the paper pages. The slug is the
+by-person slug, so board members keep their board slug and `?person=` links
+still resolve. `addAllPagesToCollections` puts every page in the sitemap, which
+`check-build-sanity.mjs` checks as it does for the paper pages.
+
+Each page carries a `ProfilePage` JSON-LD block whose `Person` has `sameAs`
+links to the ORCID iD, the NetSec Directory profile and the board profile
+where they exist. ORCID iDs come only from data already published: the board
+data (`board.json`) and the NetSec Directory index.
+
+An author can ask for their page to be taken down (the correction route in
+#1863). Their slug goes in `src/_data/authorPagesOptOut.json`. The page is not
+built, every link to it falls back to the by-person entry, and
+`authors-index.json` gives `page: null`. `paperIndex.js` repeats the fallback
+rule because `authorPages.js` reads it.
+
+The badges are SVG files, one per edition, emitted by `src/badge-svg.njk` from
+`src/_data/badges.js` to `/assets/badges/<edition>.svg`, where `<edition>` is
+the edition page's name (`2026`, `joint-2024`, `Ukraine`). They are embedded
+on other people's sites, so they use system fonts and request nothing, and
+their width is estimated from the character count. **Never rename a badge
+file**: authors' sites link to it. `src/_includes/badge-embed.njk` shows the
+badge, its HTML snippet and, on paper pages, a CV line.
+
+---
+
 ## Files at a glance
 
 | Path | Role |
@@ -479,6 +512,10 @@ field by field. The vocabulary is published and citable by URI in the meantime.
 | `src/vocab-themes.njk` | `/vocab/themes/`, the vocabulary's own page. |
 | `src/vocab-themes-ttl.njk` / `src/vocab-themes-jsonld.njk` | The two serialisations. |
 | `src/vocab-theme.njk` | The 17 concept URIs. |
+| `src/_data/authorPages.js` / `src/author.njk` | The author pages. |
+| `src/_data/authorPagesOptOut.json` | **Committed.** Authors who asked for no page. |
+| `src/_data/badges.js` / `src/badge-svg.njk` | The per-edition badges. |
+| `src/_includes/badge-embed.njk` | The badge snippet on paper and author pages. |
 
 
 ---

@@ -73,9 +73,11 @@
     {%- endif %}
     <div class="speaker-entry-body">
       <p class="speaker-name" lang="en">
-        {%- if s.profileUrl %}<a href="{{ s.profileUrl }}">{{ s.display }}</a>
+        {#- The name opens the author page (#2522), and the EISS badge the
+            board profile. An author who opted out keeps a plain name. -#}
+        {%- if s.slug not in authorPagesOptOut.slugs %}<a href="/people/{{ s.slug }}.html">{{ s.display }}</a>
         {%- else %}{{ s.display }}{% endif %}
-        {%- if s.profileUrl %} <span class="speaker-badge speaker-badge--{{ s.category or 'board' }}">{{ s18n.staffBadge if s.category == 'staff' else s18n.boardBadge }}</span>{% endif %}
+        {%- if s.profileUrl %} <a class="speaker-badge speaker-badge--{{ s.category or 'board' }}" href="{{ s.profileUrl }}">{{ s18n.staffBadge if s.category == 'staff' else s18n.boardBadge }}</a>{% endif %}
         {%- if s.netsec %} <span class="speaker-netsec" data-no-hovercard>
           <a class="speaker-netsec-link" href="{{ s.netsec.url | extLink }}" target="_blank" rel="noopener" >{{ icon("external-link") }} {{ s18n.netsecProfile }}<span class="sr-only">: {{ s18n.netsecProfileAria | replace('{name}', s.name) }}</span></a>
           {%- if s.netsec.role or s.netsec.affiliation or s.netsec.photo %}

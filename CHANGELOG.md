@@ -106,6 +106,8 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ### Added
 
+- Every Anthology author has a page at `/people/<slug>.html` with their papers and abstracts, editions, themes, co-authors and the open call for papers, plus links to their EISS profile, NetSec Directory profile and ORCID iD where those exist. Author names in the Anthology, on paper pages and on board profiles open it. An author can ask for their page to be taken down. Closes [#2522](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2522).
+- Paper pages and author pages offer a "Presented at" badge for each edition, with the HTML to put it on a website and a line for a CV, each with a copy button. Closes [#2525](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2525).
 - Zooming into the Anthology Atlas spreads the dots apart instead of enlarging them, and from 2.5 times the papers and authors nearest the middle of the view show their titles. Part of [#2512](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2512).
 - The Anthology Atlas shows its share card in place of the map when JavaScript is off, and hides the controls that need it. Part of [#2513](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2513).
 - `scripts/test-corpus.mjs` tests the Anthology corpus layer (deduplication, the editions count, authors on every paper page, BibTeX names, related-paper ranking, name keys) in the Build sanity workflow. Closes [#2518](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2518).

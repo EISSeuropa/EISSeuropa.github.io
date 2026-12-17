@@ -130,6 +130,9 @@
     {%- set speakerEntry = corpus.speakerByProfileUrl["/board/" + person.slug + ".html"] -%}
     {%- if speakerEntry and speakerEntry.papers.length -%}
     {%- set _navHref = "/anthology.html?person=" + person.slug if (lang or "en") == "en" else "/anthology." + lang + ".html?person=" + person.slug -%}
+    {#- The author page (#2522), in English like the paper pages, unless the
+        member opted out of one. -#}
+    {%- if person.slug not in authorPagesOptOut.slugs %}{% set _navHref = "/people/" + person.slug + ".html" %}{% endif -%}
     <p class="profile-pub-heading">{{ bp.esscPapers }}</p>
     <ul class="profile-pub-list" role="list">
       {%- for p in speakerEntry.papers %}

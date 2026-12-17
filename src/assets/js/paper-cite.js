@@ -18,6 +18,11 @@
   document.querySelectorAll("[data-cite]").forEach(function (row) {
     row.hidden = false;
   });
+  // The copy buttons of the badge snippets (#2525), hidden until now for the
+  // same reason.
+  document.querySelectorAll("[data-copy-js]").forEach(function (btn) {
+    btn.hidden = false;
+  });
 
   // Show / hide the BibTeX entry.
   document.querySelectorAll("[data-cite-toggle]").forEach(function (btn) {

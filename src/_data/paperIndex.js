@@ -212,10 +212,18 @@ for (const p of papers) {
 // community member, so the by-paper view can link author names through to the
 // by-person side (the cross-link the Conference Navigator is built around).
 // Matched the same way speakers are: profileByKey[canonicalKey(name)].
+// Since #2522 every author links to their author page, which links on to the
+// board profile. An author who opted out of a page (authorPagesOptOut.json)
+// links to their by-person entry. authorPages.js reads this module, so the
+// rule is repeated here rather than imported.
+const authorOptOut = new Set(require("./authorPagesOptOut.json").slugs || []);
+const speakerByKey = new Map(corpus.speakers.map((s) => [s.key, s]));
 for (const p of papers) {
   p.authorsLinked = p.authors.map((name) => {
-    const profile = corpus.profileByKey[corpus.canonicalKey(name)];
-    return { name, url: profile ? profile.url : null };
+    const s = speakerByKey.get(corpus.canonicalKey(name));
+    if (!s) return { name, url: null };
+    const url = authorOptOut.has(s.slug) ? `/anthology.html?person=${encodeURIComponent(s.slug)}` : `/people/${s.slug}.html`;
+    return { name, url };
   });
 }
 

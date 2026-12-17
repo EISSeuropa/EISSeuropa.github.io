@@ -1,0 +1,29 @@
+{#- "Presented at" badge for an author's website or CV (#2525), on paper
+    pages and author pages. Expects:
+      badgeSlug   the edition's badge file (badges.js), e.g. "2026"
+      badgeHref   absolute URL the badge links to (the paper or author page)
+      embedId     unique id prefix on the page
+    Optional:
+      cvLine      a plain-text CV entry to copy
+    The snippets stay readable and selectable without JavaScript. The copy
+    buttons are revealed by paper-cite.js, which owns the copy handler. -#}
+{%- set _b = null %}{% for b in badges %}{% if b.slug == badgeSlug %}{% set _b = b %}{% endif %}{% endfor %}
+{%- if _b %}
+{%- set _src = site.url + "/assets/badges/" + _b.slug + ".svg" %}
+<details class="badge-embed" lang="en">
+  <summary>Show it on your website or CV</summary>
+  <p class="badge-embed-preview"><img src="/assets/badges/{{ _b.slug }}.svg" alt="{{ _b.left }} {{ _b.right }}" width="{{ _b.w }}" height="{{ _b.h }}"></p>
+  <p class="badge-embed-label" id="{{ embedId }}-html-l">Badge for a web page</p>
+  <div class="badge-embed-code">
+    <button class="pub-bibtex-copy" type="button" data-bibtex-copy data-copy-js hidden data-label-copied="Copied" aria-describedby="{{ embedId }}-html-l">Copy</button>
+    <pre><code>&lt;a href="{{ badgeHref }}"&gt;&lt;img src="{{ _src }}" alt="{{ _b.left }} {{ _b.right }}" width="{{ _b.w }}" height="{{ _b.h }}"&gt;&lt;/a&gt;</code></pre>
+  </div>
+  {%- if cvLine %}
+  <p class="badge-embed-label" id="{{ embedId }}-cv-l">Line for a CV</p>
+  <div class="badge-embed-code">
+    <button class="pub-bibtex-copy" type="button" data-bibtex-copy data-copy-js hidden data-label-copied="Copied" aria-describedby="{{ embedId }}-cv-l">Copy</button>
+    <pre><code>{{ cvLine }}</code></pre>
+  </div>
+  {%- endif %}
+</details>
+{%- endif %}

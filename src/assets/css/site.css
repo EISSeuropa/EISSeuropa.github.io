@@ -6084,6 +6084,151 @@ a.programme-live-tag:focus-visible {
   }
 }
 
+/* ---------- Author pages (/people/<slug>.html, #2522) ------------------
+   One page per Anthology author. Theme chips, the board badge and the
+   published and prize chips reuse the paper page and by-person styles. */
+.author-head {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+}
+.author-photo {
+  flex: none;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.author-head h1 { margin-bottom: var(--space-1); }
+.author-aff {
+  margin: 0;
+  font-size: var(--fs-lg);
+  color: var(--text-muted);
+}
+.author-summary {
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+}
+.author-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+}
+.author-body {
+  display: grid;
+  gap: var(--space-6);
+}
+@media (min-width: 960px) {
+  .author-body { grid-template-columns: minmax(0, 1fr) 18rem; align-items: start; }
+}
+.author-section-title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-lg);
+}
+.author-papers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.author-paper {
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--border);
+}
+.author-paper:first-child { border-top: 0; padding-top: 0; }
+.author-paper-meta {
+  margin: 0 0 var(--space-1);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.author-paper-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-md, 1.1rem);
+  line-height: 1.35;
+}
+.author-paper-title a { text-decoration: none; }
+.author-paper-title a:hover,
+.author-paper-title a:focus-visible { text-decoration: underline; }
+.author-paper-with,
+.author-paper-abstract {
+  margin: 0 0 var(--space-2);
+  max-width: 44rem;
+}
+.author-paper-with { font-size: var(--fs-sm); }
+.author-paper-abstract { color: var(--text-muted); }
+.author-paper-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+}
+.author-side {
+  display: grid;
+  gap: var(--space-4);
+}
+.author-card {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elev);
+}
+.author-card > :last-child { margin-bottom: 0; }
+.author-card--call { border-color: var(--accent); }
+.author-card-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-base, 1rem);
+}
+.author-co {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 2;
+  column-gap: var(--space-4);
+  font-size: var(--fs-sm);
+}
+.author-co li { break-inside: avoid; margin-bottom: var(--space-1); }
+.author-note {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.author-note a,
+.author-paper-with a { text-decoration: underline; }
+
+/* ---------- "Presented at" badge snippet (#2525) -----------------------
+   On paper and author pages. The copy button reuses .pub-bibtex-copy. */
+.badge-embed {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elev);
+  font-size: var(--fs-sm);
+}
+.badge-embed > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.badge-embed-preview { margin: var(--space-3) 0; }
+.badge-embed-preview img { display: block; max-width: 100%; height: auto; }
+.badge-embed-label {
+  margin: var(--space-3) 0 var(--space-1);
+  font-weight: 600;
+}
+.badge-embed-code { position: relative; }
+.badge-embed-code pre {
+  margin: 0;
+  padding: var(--space-3);
+  padding-right: 4.5rem;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--bg);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
 /* ---------- Speaker index (/speakers) ----------------------------------
    Alphabetical list of everyone who has presented across ESSC editions,
    built from the corpus.js data spine. */
@@ -6234,6 +6379,11 @@ a.programme-live-tag:focus-visible {
   background: var(--accent);
   color: var(--accent-text);
 }
+/* The badge links to the board profile since the name opens the author page
+   (#2522). */
+a.speaker-badge { text-decoration: none; }
+a.speaker-badge:hover,
+a.speaker-badge:focus-visible { text-decoration: underline; }
 /* Staff (interns + admin/comms support, current or past): a solid neutral
    slate, distinct from both the board blue and the NetSec blue. A fixed tone
    that holds white-text contrast on either theme's surface. */

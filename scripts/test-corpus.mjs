@@ -96,3 +96,43 @@ test("name keys fold accents and drop particles and titles", () => {
 // "Łukasz" keys as "ukasz". The fix changes a key NetSec reads, so it ships
 // with NetSec in step (#2517).
 test.todo("name keys fold letters with no decomposition (#2517)");
+
+// Author pages (#2522) and badges (#2525).
+const authorPages = require("../src/_data/authorPages.js");
+const badges = require("../src/_data/badges.js");
+
+test("every author has a page, under their by-person slug", () => {
+  const optOut = new Set(require("../src/_data/authorPagesOptOut.json").slugs);
+  const slugs = new Set(authorPages.map((a) => a.slug));
+  assert.equal(slugs.size, authorPages.length, "two author pages share a slug");
+  corpus.speakers.forEach((s) => assert.equal(slugs.has(s.slug), !optOut.has(s.slug), s.slug));
+  authorPages.forEach((a) => assert.ok(a.papers.length, `${a.slug} has no papers`));
+});
+
+test("an author who opted out links to their by-person entry", () => {
+  const s = corpus.speakers[0];
+  assert.equal(authorPages.authorHref(s), `/people/${s.slug}.html`);
+  authorPages.optOut.add(s.slug);
+  try {
+    assert.equal(authorPages.hasPage(s), false);
+    assert.equal(authorPages.authorHref(s), `/anthology.html?person=${s.slug}`);
+  } finally {
+    authorPages.optOut.delete(s.slug);
+  }
+});
+
+test("paper authors link to author pages", () => {
+  const linked = paperPages.flatMap((p) => p.authorsLinked).filter((a) => a.url);
+  assert.ok(linked.length > 400);
+  linked.forEach((a) => assert.match(a.url, /^\/people\/[a-z0-9-]+\.html$|^\/anthology\.html\?person=/));
+});
+
+test("ORCID links are well-formed", () => {
+  authorPages.filter((a) => a.orcid).forEach((a) => assert.match(a.orcid, /^https:\/\/orcid\.org\/\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/));
+});
+
+test("every edition has a badge, and every author page names one", () => {
+  const files = new Set(badges.map((b) => b.slug));
+  assert.equal(files.size, corpus.editions.length);
+  authorPages.forEach((a) => assert.ok(files.has(a.latestBadge), `${a.slug}: no badge ${a.latestBadge}`));
+});
