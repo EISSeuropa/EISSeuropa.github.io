@@ -145,6 +145,7 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ### Fixed
 
+- The Anthology dates the Joint Conference on the War in Ukraine to 2023, when it was held (24 February 2023, as on its programme page), instead of 2024. Its seven entries now sit under 2023 in the Anthology, the Atlas chip reads "Ukraine 2023", and the corpus note's table of editions follows. No paper address changes, and the abstract coverage figures are unchanged because the seven entries are a keynote and roundtable contributions.
 - The renewal table on the Anthology page counted three 2025 posters twice, and showed 47 papers for 2025 where the Anthology lists 44. Part of [#2524](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2524).
 - Anthology entries that share a title at one event but have no author in common are no longer merged. Five 2024 roundtable contributions are back, the corpus holds 516 papers, and the 2024 paper on foreign volunteers in Ukraine names its author. A person's twin entries of one paper count once. Closes [#2501](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2501).
 - Paper pages name the right event in their structured data, BibTeX writes authors surname first and protects proper nouns in sentence-case titles, and the full-text claim to Google Scholar is gone. Closes [#2504](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2504).

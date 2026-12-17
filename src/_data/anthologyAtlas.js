@@ -49,7 +49,7 @@ const years = (paperIndex.years || []).map((y) => y.year);
 const SHORT_EDITION = {
   JPW2019: "JPW 2019",
   "joint-2024": "Sciences Po 2024",
-  Ukraine: "Ukraine 2024",
+  Ukraine: "Ukraine 2023",
 };
 const editionKeyOf = (url) => String(url || "").replace(/^\//, "").replace(/\.html$/, "");
 const editions = (paperIndex.editions || []).map((e) => {
