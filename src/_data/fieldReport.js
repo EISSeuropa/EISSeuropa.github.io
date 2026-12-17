@@ -55,7 +55,10 @@ const themes = themeNames
       // other, and every cell prints its figure.
       return { year: y, n, pct: share, heat: Math.min(45, Math.round((share / 40) * 45)) };
     });
-    return { name, key: themeKeyByEn.get(name) || null, url: `/anthology-atlas/theme/${themeSlug(name)}.html`, total, totalPct: pct(total, annualPapers.length), cells, dot: paperIndex.themeDot[name] || null };
+    // Labels in the three languages, for the FR and DE pages (#2528).
+    const key = themeKeyByEn.get(name) || null;
+    const labels = (key && corpus.themeLabels[key]) || { en: name, fr: name, de: name };
+    return { name, key, labels, url: `/anthology-atlas/theme/${themeSlug(name)}.html`, total, totalPct: pct(total, annualPapers.length), cells, dot: paperIndex.themeDot[name] || null };
   })
   .sort((a, b) => b.total - a.total);
 const untagged = annualPapers.filter((p) => !(p.theme || []).length).length;
@@ -66,7 +69,7 @@ function avg(cells) {
   return cells.reduce((s, c) => s + c.pct, 0) / (cells.length || 1);
 }
 const k = Math.min(3, Math.floor(years.length / 2));
-const moves = themes.map((t) => ({ name: t.name, from: Math.round(avg(t.cells.slice(0, k))), to: Math.round(avg(t.cells.slice(-k))) }));
+const moves = themes.map((t) => ({ name: t.name, labels: t.labels, from: Math.round(avg(t.cells.slice(0, k))), to: Math.round(avg(t.cells.slice(-k))) }));
 const rising = [...moves].sort((a, b) => b.to - b.from - (a.to - a.from))[0];
 
 // Column chart geometry, one series, on a fixed plot box. `max` is the top

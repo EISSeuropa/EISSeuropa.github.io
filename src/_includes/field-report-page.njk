@@ -1,0 +1,109 @@
+{#- The field in numbers (#2524), shared by /anthology-report.html and its
+    FR and DE wrappers (#2528). Figures from src/_data/fieldReport.js, text
+    from the fieldReport block of src/_data/i18n.js, where {placeholders} are
+    filled in below. -#}
+{%- set L = lang or "en" -%}
+{%- set sfx = "" if L == "en" else "." + L -%}
+{%- set F = i18n[L].fieldReport -%}
+{%- set pt = i18n[L].paper -%}
+{%- set f = fieldReport -%}
+{%- set c = f.charts -%}
+{%- set P = F.pct -%}
+{%- set anthologyA = '<a href="/anthology' + sfx + '.html">' + F.anthologyLink + '</a>' -%}
+{%- set atlasA = '<a href="/anthology-atlas' + sfx + '.html">' + F.atlasLink + '</a>' -%}
+{%- set noteA = '<a href="https://github.com/EISSeuropa/EISSeuropa.github.io/blob/master/docs/anthology-corpus-note.md" hreflang="en">' + F.corpusNoteLink + '</a>' -%}
+<header class="page-header">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="{{ pt.breadcrumb }}">
+      <a href="/">EISS</a>
+      <a href="/anthology{{ sfx }}.html">{{ pt.anthology }}</a>
+      <span aria-current="page">{{ F.title }}</span>
+    </nav>
+    <span class="eyebrow">{{ F.eyebrow | replace("{first}", f.first.year) | replace("{last}", f.last.year) }}</span>
+    <h1>{{ F.title }}</h1>
+    <p class="page-lead">{{ F.lede | replace("{first}", f.first.year) | replace("{last}", f.last.year) | replace("{editions}", f.editions) | replace("{papers}", f.papers) | replace("{authors}", f.authors) | replace("{anthology}", anthologyA) | safe }}</p>
+    <dl class="stats-row" aria-label="{{ F.statsLabel }}">
+      <div class="stat"><dt>{{ f.last.papers }}</dt><dd>{{ F.statPapers | replace("{edition}", f.last.label) }}</dd></div>
+      <div class="stat"><dt>{{ f.last.newcomerPct }}{{ P }}</dt><dd>{{ F.statNew | replace("{edition}", f.last.label) }}</dd></div>
+      <div class="stat"><dt>{{ f.last.coauthoredPct }}{{ P }}</dt><dd>{{ F.statCo | replace("{edition}", f.last.label) }}</dd></div>
+      <div class="stat"><dt>{{ f.totalPublished }}</dt><dd>{{ F.statPub | replace("{first}", f.first.year) }}</dd></div>
+    </dl>
+  </div>
+</header>
+
+<section class="section-tight">
+  <div class="container field-body">
+    <section class="field-section" aria-labelledby="field-papers-h">
+      <h2 id="field-papers-h">{{ F.papersH }}</h2>
+      <p>{{ F.papersP | replace("{edition}", f.last.label) | replace("{n}", f.last.papers) | replace("{firstN}", f.first.papers) | replace("{first}", f.first.year) }}</p>
+      {%- set chart = c.papers %}{% set chartId = "field-papers" %}{% set chartLabel = F.papersChart | replace("{first}", f.first.year) | replace("{last}", f.last.year) %}
+      {% include "field-columns.njk" %}
+    </section>
+
+    <section class="field-section" aria-labelledby="field-new-h">
+      <h2 id="field-new-h">{{ F.newH }}</h2>
+      <p>{{ F.newP | replace("{pct}", f.last.newcomerPct + P) | replace("{edition}", f.last.label) | replace("{first}", f.first.year) }}</p>
+      {%- set chart = c.newcomers %}{% set chartId = "field-new" %}{% set chartLabel = F.newChart %}
+      {% include "field-columns.njk" %}
+    </section>
+
+    <section class="field-section" aria-labelledby="field-co-h">
+      <h2 id="field-co-h">{{ F.coH }}</h2>
+      <p>{{ F.coP | replace("{firstPct}", f.first.coauthoredPct + P) | replace("{lastPct}", f.last.coauthoredPct + P) | replace("{first}", f.first.year) | replace("{last}", f.last.year) }}</p>
+      {%- set chart = c.coauthored %}{% set chartId = "field-co" %}{% set chartLabel = F.coChart %}
+      {% include "field-columns.njk" %}
+    </section>
+
+    <section class="field-section" aria-labelledby="field-themes-h">
+      <h2 id="field-themes-h">{{ F.themesH }}</h2>
+      <p>{{ F.themesP }} {% if f.rising %}{{ F.risingP | replace("{theme}", f.rising.labels[L]) | replace("{from}", f.rising.from + P) | replace("{to}", f.rising.to + P) }}{% endif %} {{ F.untaggedP | replace("{n}", f.untagged) | replace("{atlas}", atlasA) | safe }}</p>
+      <div class="field-scroll" role="region" aria-label="{{ F.heatRegion }}" tabindex="0">
+        <table class="field-heat">
+          <caption class="sr-only">{{ F.heatCaption }}</caption>
+          <thead>
+            <tr><th scope="col">{{ F.thTheme }}</th>{% for r in f.rows %}<th scope="col">{{ r.year }}</th>{% endfor %}<th scope="col">{{ F.thAll }}</th></tr>
+          </thead>
+          <tbody>
+            {%- for t in f.themes %}
+            <tr>
+              <th scope="row"><a href="{{ t.url | replace('.html', sfx + '.html') }}">{{ t.labels[L] }}</a></th>
+              {%- for cell in t.cells %}<td style="--heat: {{ cell.heat }}%">{{ cell.pct }}</td>{% endfor %}
+              <td class="field-heat-all">{{ t.totalPct }}</td>
+            </tr>
+            {%- endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="field-section" aria-labelledby="field-pub-h">
+      <h2 id="field-pub-h">{{ F.pubH }}</h2>
+      <p>{{ F.pubP | replace("{n}", f.totalPublished) | replace("{total}", f.papers) }}</p>
+      {%- set chart = c.published %}{% set chartId = "field-pub" %}{% set chartLabel = F.pubChart %}
+      {% include "field-columns.njk" %}
+    </section>
+
+    <section class="field-section" aria-labelledby="field-table-h">
+      <h2 id="field-table-h">{{ F.tableH }}</h2>
+      <div class="field-scroll" role="region" aria-label="{{ F.tableRegion }}" tabindex="0">
+        <table class="field-table">
+          <thead>
+            <tr><th scope="col">{{ F.thEdition }}</th><th scope="col">{{ F.thPapers }}</th><th scope="col">{{ F.thAuthors }}</th><th scope="col">{{ F.thNew }}</th><th scope="col">{{ F.thCo }}</th><th scope="col">{{ F.thPerPaper }}</th><th scope="col">{{ F.thPub }}</th></tr>
+          </thead>
+          <tbody>
+            {%- for r in f.rows %}
+            {%- set href = r.url | localizedHref(L) %}
+            <tr><th scope="row"><a href="{{ href }}"{% if L != "en" and href == r.url %} hreflang="en"{% endif %}>{{ r.label }}</a></th><td>{{ r.papers }}</td><td>{{ r.authors }}</td><td>{{ r.newcomerPct }}{{ P }}</td><td>{{ r.coauthoredPct }}{{ P }}</td><td>{{ r.authorsPerPaper | replace(".", F.decimal) }}</td><td>{{ r.published }} ({{ r.publishedPct }}{{ P }})</td></tr>
+            {%- endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="field-section" aria-labelledby="field-method-h">
+      <h2 id="field-method-h">{{ F.methodH }}</h2>
+      <p>{{ F.methodP | replace("{corpusNote}", noteA) | safe }}</p>
+      <p>{{ F.citeP }}</p>
+    </section>
+  </div>
+</section>

@@ -2,22 +2,24 @@
     from fieldReport.js charts.*), `chartId` and `chartLabel` (the accessible
     name, which says what is plotted). Columns carry a <title>, so hovering or
     focusing one shows its edition and value, and the table under the charts
-    holds every value. -#}
+    holds every value. `F` is the page's fieldReport strings, for the
+    percent sign and the column title in the page's language (#2528). -#}
+{%- set U = F.pct if chart.unit == "%" else chart.unit -%}
 <div class="field-scroll">
 <svg class="field-chart" viewBox="0 0 {{ chart.W }} {{ chart.H }}" role="img" aria-labelledby="{{ chartId }}-t" preserveAspectRatio="xMidYMid meet">
   <title id="{{ chartId }}-t">{{ chartLabel }}</title>
   <g class="field-grid">
     {%- for t in chart.ticks %}
     <line x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ t.y }}" y2="{{ t.y }}"/>
-    <text class="field-tick" x="{{ chart.left - 6 }}" y="{{ t.y + 4 }}" text-anchor="end">{{ t.value }}{{ chart.unit }}</text>
+    <text class="field-tick" x="{{ chart.left - 6 }}" y="{{ t.y + 4 }}" text-anchor="end">{{ t.value }}{{ U }}</text>
     {%- endfor %}
   </g>
   {%- for b in chart.bars %}
   <g class="field-col" tabindex="0">
-    <title>{{ b.label }}: {{ b.value }}{{ chart.unit }}</title>
+    <title>{{ F.colTitle | replace("{label}", b.label) | replace("{value}", b.value + U) }}</title>
     <rect class="field-hit" x="{{ b.cx - 18 }}" y="{{ chart.PAD.top }}" width="36" height="{{ chart.base - chart.PAD.top }}"/>
     {%- if b.d %}<path class="field-bar" d="{{ b.d }}"/>{% endif %}
-    {%- if b.labelled %}<text class="field-value" x="{{ b.cx }}" y="{{ b.top - 6 }}" text-anchor="middle">{{ b.value }}{{ chart.unit }}</text>{% endif %}
+    {%- if b.labelled %}<text class="field-value" x="{{ b.cx }}" y="{{ b.top - 6 }}" text-anchor="middle">{{ b.value }}{{ U }}</text>{% endif %}
     <text class="field-tick" x="{{ b.cx }}" y="{{ chart.base + 18 }}" text-anchor="middle">{{ b.year }}</text>
   </g>
   {%- endfor %}
