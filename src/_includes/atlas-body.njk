@@ -53,6 +53,10 @@
    popping in when the deferred atlas script runs (the anti-CLS trick from the
    NetSec directory). anthology-atlas.js reconciles the hidden attribute and
    drops the class once it takes over, and on dismissal. #}
+{# The map's data used to be requested only once the deferred script ran
+   (#2513). The preload starts it while the page is still parsing, and the
+   script's own fetch picks up the response. #}
+<link rel="preload" href="/data/anthology-atlas.json" as="fetch" crossorigin>
 <script>
   (function () {
     try {
@@ -167,7 +171,11 @@
      edition chips plus 18 theme chips put the top of the map at y=1074 on a
      1280x900 desktop too. The summary carries the active-filter count and is
      a visible control at every width since #1508. #}
-  <details class="atlas-filters" id="atlas-filters" open>
+  {#- Closed in the markup since #2513. It was open for the no-JS case, but
+      its chips are built by the script, so without it there was nothing to
+      show, and with it the script's collapse moved the map up under the
+      reader. -#}
+  <details class="atlas-filters" id="atlas-filters">
     {# The label is its own element so the active-filter count can be rewritten
        independently. Clear itself sits in the view-actions row above, and
        still only appears once something is actually filtering (#1442). #}
@@ -236,6 +244,14 @@
     <a class="atlas-list-jump" href="#atlas-list-summary" data-atlas-list-jump>{{ a.listJump }}</a>
     <p class="sr-only" id="atlas-kbd-hint">{{ a.kbdHint }}</p>
     <div class="atlas-card" id="atlas-card" aria-hidden="true"></div>
+    {#- Without the script the stage was a blank rectangle under a row of
+        dead controls (#2513). The share card is the same map, drawn by
+        scripts/atlas_map_card.py from the same layout, and the list under
+        the stage carries the papers. -#}
+    <noscript>
+      <style>.atlas-toolbar, .atlas-filters, .atlas-zoom, .atlas-time, #atlas-canvas, .atlas-list-jump { display: none; }</style>
+      <img class="atlas-noscript" src="{{ metaImage }}" width="1200" height="630" alt="{{ shareCardAlt[metaImage | replace('/assets/images/', '')] or a.title }}">
+    </noscript>
   </div>
   {# The corpus over time (#1192). Parked when it was filed, because themes
      were derived from panel titles and the whole corpus held about 30

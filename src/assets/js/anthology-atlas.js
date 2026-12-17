@@ -182,6 +182,8 @@
       subtle: cssVar('--text-subtle') || '#7a8598',
       accent: cssVar('--accent') || '#0a84ff',
       ink: cssVar('--text') || '#0b1220',
+      // The stage surface, for the halo that keeps text readable over dots.
+      stage: cssVar('--bg-elev') || '#ffffff',
       warning: cssVar('--atlas-prize') || cssVar('--warning') || '#f59e0b',
       // Graph chrome, read from the same tokens the legend swatches use, so
       // the map and its key cannot drift apart.
@@ -240,6 +242,7 @@
   let spotlight = null;            // node pinned by the Find control (#1154)
   let spotlightSet = null;         // {ids:Set, label:string} pinned by an author click (#1190)
   let W = 0, H = 0, dpr = 1;
+  let small = false;  // a phone-width stage: smaller hubs and labels
   let seededW = -1, resizeTimer = 0;  // width the layout was last seeded at
 
   const items = () => (lens === 'authors' ? authors : papers);
@@ -306,14 +309,30 @@
     // on the ring, so the papers the page is about open in the centre of the
     // first screen instead of wherever the ring placed them (#2506).
     const centre = pageThemeName ? hubs.find((h) => h.name === pageThemeName) : null;
-    const ring = centre ? hubs.filter((h) => h !== centre) : hubs;
-    ring.forEach((h, i) => {
-      const ang = (i / ring.length) * Math.PI * 2 - Math.PI / 2;
-      h.x = cx + Math.cos(ang) * W * 0.36;
-      h.y = cy + Math.sin(ang) * H * 0.38;
+    const ring = centre ? hubs.filter((h) => h !== centre) : hubs.slice();
+    // Untagged is not a research theme, and at the top of the ring it sat
+    // between the two largest ones. It goes to the bottom (#2512).
+    const untagged = ring.findIndex((h) => h.type === 'untagged');
+    if (untagged !== -1) ring.splice(Math.floor(ring.length / 2), 0, ring.splice(untagged, 1)[0]);
+    small = W < 640;
+    // Room for the labels outside the ring, and for the nodes round each hub.
+    // A phone stage is portrait, so its ring is a tall ellipse.
+    const rx = W * (small ? 0.34 : 0.33), ry = H * (small ? 0.41 : 0.34);
+    // On a phone the desktop radii made the hubs overlap one another.
+    hubs.forEach((h) => { h.r = small ? Math.max(10, Math.sqrt(h.count) * 1.9) : Math.max(16, Math.sqrt(h.count) * 3.6); });
+    // Each hub gets a share of the ring in proportion to its size, so two
+    // large neighbours no longer touch where an even spacing put them.
+    const pad = small ? 10 : 16;
+    const total = ring.reduce((t, h) => t + h.r + pad, 0);
+    let acc = 0;
+    ring.forEach((h) => {
+      const share = (h.r + pad) / total;
+      const ang = (acc + share / 2) * Math.PI * 2 - Math.PI / 2;
+      acc += share;
+      h.x = cx + Math.cos(ang) * rx;
+      h.y = cy + Math.sin(ang) * ry;
     });
     if (centre) { centre.x = cx; centre.y = cy; }
-    hubs.forEach((h) => { h.r = Math.max(16, Math.sqrt(h.count) * 3.6); });
     items().forEach((n) => {
       const linked = n.hubs.map((id) => hubById[id]).filter(Boolean);
       if (!linked.length) { n.x = -50; n.y = -50; n.vx = n.vy = 0; return; }
@@ -332,7 +351,7 @@
         const h = hubById[id];
         const dx = h.x - n.x, dy = h.y - n.y;
         const d = Math.hypot(dx, dy) || 1;
-        const rest = h.r + 46;
+        const rest = h.r + (small ? 30 : 46);
         const f = (d - rest) * 0.004;
         n.vx += (dx / d) * f * 60;
         n.vy += (dy / d) * f * 60;
@@ -381,8 +400,14 @@
       });
       n.vx *= 0.82; n.vy *= 0.82;
       n.x += n.vx * 0.016; n.y += n.vy * 0.016;
-      n.x = Math.max(10, Math.min(W - 10, n.x));
-      n.y = Math.max(10, Math.min(H - 10, n.y));
+      // A hard clamp at the edge lined nodes up along it and parked single
+      // ones in the corners (#2512). A spring inside the margin pushes them
+      // back gently, and the clamp only catches what still gets past it.
+      const m = 26;
+      if (n.x < m) n.vx += (m - n.x) * 1.2; else if (n.x > W - m) n.vx -= (n.x - (W - m)) * 1.2;
+      if (n.y < m) n.vy += (m - n.y) * 1.2; else if (n.y > H - m) n.vy -= (n.y - (H - m)) * 1.2;
+      n.x = Math.max(4, Math.min(W - 4, n.x));
+      n.y = Math.max(4, Math.min(H - 4, n.y));
     });
   }
 
@@ -422,6 +447,10 @@
       return;
     }
     ctx.setTransform(dpr * view.k, 0, 0, dpr * view.k, dpr * view.x, dpr * view.y);
+    // Semantic zoom (#2512). Positions scale with the view, sizes do not:
+    // every radius, stroke and font below is divided by the zoom, so zooming
+    // in spreads a cluster apart instead of enlarging it.
+    const z = 1 / view.k;
     // Focus = the hovered node, falling back to the Find spotlight (#1154):
     // both light the same neighbourhood and dim the rest.
     const focus = hovered || pinnedHub || spotlight;
@@ -443,7 +472,7 @@
         const litEdge = lit && (!focus || focus.type !== 'theme' && focus.type !== 'untagged' || focus.id === id);
         ctx.strokeStyle = hubFill(h);
         ctx.globalAlpha = litEdge ? 0.5 : (hoverIds ? 0.035 : (theme.dark ? 0.14 : 0.11));
-        ctx.lineWidth = litEdge ? 1.3 : 1;
+        ctx.lineWidth = (litEdge ? 1.3 : 1) * z;
         ctx.beginPath();
         ctx.moveTo(n.x, n.y);
         ctx.quadraticCurveTo((n.x + h.x) / 2 + (n.y - h.y) * 0.08,
@@ -465,7 +494,7 @@
         if (!nodeVisible(a) || !nodeVisible(b)) return;
         const lit = hoverIds && hoverIds.has(a.id) && hoverIds.has(b.id);
         ctx.globalAlpha = lit ? 0.85 : (hoverIds ? 0.04 : Math.min(0.42, 0.12 + e.weight * 0.03));
-        ctx.lineWidth = e.weight >= 10 ? 1.6 : 1;
+        ctx.lineWidth = (e.weight >= 10 ? 1.6 : 1) * z;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
@@ -483,7 +512,7 @@
         const lit = hoverIds && hoverIds.has(a.id) && hoverIds.has(b.id);
         ctx.strokeStyle = theme.edge;
         ctx.globalAlpha = lit ? 0.9 : (hoverIds ? 0.05 : (e.weight > 1 ? 0.6 : 0.4));
-        ctx.lineWidth = e.weight > 1 ? 1.2 + e.weight * 0.7 : 1;
+        ctx.lineWidth = (e.weight > 1 ? 1.2 + e.weight * 0.7 : 1) * z;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.quadraticCurveTo((a.x + b.x) / 2 + (a.y - b.y) * 0.12,
@@ -503,7 +532,7 @@
         && n.type === 'paper' && !n.hasAbstract
         && !(focus && focus.id === n.id);
       const dim = (hoverIds && !hoverIds.has(n.id)) || noAbstract;
-      const r = (focus && focus.id === n.id) ? n.r + 2 : n.r;
+      const r = ((focus && focus.id === n.id) ? n.r + 2 : n.r) * z;
       ctx.globalAlpha = dim ? 0.14 : 1;
 
       if (n.type === 'author') {
@@ -514,7 +543,7 @@
         ctx.fillStyle = n.coCount ? theme.accent : theme.inactive;
         ctx.fill();
         if (n.coCount) {
-          ctx.lineWidth = 1;
+          ctx.lineWidth = z;
           ctx.strokeStyle = theme.dark ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.9)';
           ctx.stroke();
         }
@@ -528,7 +557,7 @@
         ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
         ctx.fillStyle = col;
         ctx.fill();
-        ctx.lineWidth = 1;
+        ctx.lineWidth = z;
         ctx.strokeStyle = theme.dark ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.9)';
         ctx.stroke();
       } else {
@@ -537,7 +566,7 @@
         ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
         ctx.fillStyle = theme.dark ? 'rgba(255,255,255,.04)' : 'rgba(255,255,255,.5)';
         ctx.fill();
-        ctx.lineWidth = 1.4;
+        ctx.lineWidth = 1.4 * z;
         ctx.strokeStyle = col;
         ctx.globalAlpha = dim ? 0.14 : 0.85;
         ctx.stroke();
@@ -546,16 +575,16 @@
       // Published version on record → subtle inner ring.
       if (n.published) {
         ctx.beginPath();
-        ctx.arc(n.x, n.y, Math.max(1.4, r - 2), 0, Math.PI * 2);
-        ctx.lineWidth = 1;
+        ctx.arc(n.x, n.y, Math.max(1.4 * z, r - 2 * z), 0, Math.PI * 2);
+        ctx.lineWidth = z;
         ctx.strokeStyle = theme.dark ? 'rgba(10,12,20,.75)' : 'rgba(255,255,255,.95)';
         ctx.stroke();
       }
       // Best Paper Prize → gold ring.
       if (n.prize) {
         ctx.beginPath();
-        ctx.arc(n.x, n.y, r + 3, 0, Math.PI * 2);
-        ctx.lineWidth = 2;
+        ctx.arc(n.x, n.y, r + 3 * z, 0, Math.PI * 2);
+        ctx.lineWidth = 2 * z;
         ctx.strokeStyle = theme.warning;
         ctx.stroke();
       }
@@ -567,19 +596,19 @@
     if (spotlight && spotlight.type === (lens === 'authors' ? 'author' : 'paper')
         && nodeVisible(spotlight)) {
       ctx.beginPath();
-      ctx.arc(spotlight.x, spotlight.y, spotlight.r + 6, 0, Math.PI * 2);
-      ctx.lineWidth = 2.5;
+      ctx.arc(spotlight.x, spotlight.y, (spotlight.r + 6) * z, 0, Math.PI * 2);
+      ctx.lineWidth = 2.5 * z;
       ctx.strokeStyle = theme.accent;
       ctx.stroke();
     }
     // An author's papers, pinned by clicking their dot on the Authors lens.
     if (spotlightSet && !hovered && lens === 'papers') {
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2.5 * z;
       ctx.strokeStyle = theme.accent;
       items().forEach((n) => {
         if (!spotlightSet.ids.has(n.id) || !nodeVisible(n)) return;
         ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r + 5, 0, Math.PI * 2);
+        ctx.arc(n.x, n.y, (n.r + 5) * z, 0, Math.PI * 2);
         ctx.stroke();
       });
     }
@@ -589,16 +618,57 @@
       const dim = (hoverIds && !hoverIds.has(h.id)) || !activeHubs.has(h.id);
       ctx.globalAlpha = dim ? 0.22 : 1;
       ctx.beginPath();
-      ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2);
+      ctx.arc(h.x, h.y, h.r * z, 0, Math.PI * 2);
       ctx.fillStyle = hubFill(h);
       ctx.fill();
       ctx.textAlign = 'center';
-      ctx.font = '700 12px Inter, system-ui, sans-serif';
+      ctx.font = '700 ' + (small ? 11 : 12) * z + 'px Inter, system-ui, sans-serif';
       ctx.fillStyle = inkOn(ctx.fillStyle);
-      ctx.fillText(String(h.count), h.x, h.y + 4);
+      ctx.fillText(String(h.count), h.x, h.y + 4 * z);
       ctx.globalAlpha = 1;
     });
+    // Labels are laid out in screen space, where the stage edges are.
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawHubLabels(hoverIds);
+    if (view.k >= TITLE_K) drawTitles(hoverIds);
+  }
+
+  // Zoomed in far enough, the dots have room for their names (#2512). Titles
+  // go on the visible nodes nearest the middle of the view first, each only
+  // where it clears the hub labels and the titles already placed.
+  const TITLE_K = 2.5;
+  function drawTitles(hoverIds) {
+    ctx.textAlign = 'left';
+    ctx.font = '500 11px Inter, system-ui, sans-serif';
+    const cx = W / 2, cy = H / 2;
+    const placed = labelBoxes.slice();
+    const near = [];
+    items().forEach((n) => {
+      if (!nodeVisible(n)) return;
+      const x = toScreenX(n.x), y = toScreenY(n.y);
+      if (x < 0 || x > W || y < 0 || y > H) return;
+      near.push({ n: n, x: x, y: y, d: (x - cx) * (x - cx) + (y - cy) * (y - cy) });
+    });
+    near.sort((a, b) => a.d - b.d);
+    let shown = 0;
+    for (const c of near) {
+      if (shown >= 40) break;
+      const name = c.n.type === 'author' ? c.n.name : c.n.title;
+      const text = name.length > 42 ? name.slice(0, 41).trimEnd() + '…' : name;
+      const w = ctx.measureText(text).width;
+      const x0 = c.x + c.n.r + 5;
+      if (x0 + w > W - 6) continue;
+      const box = { x0: x0 - 2, x1: x0 + w + 2, y0: c.y - 9, y1: c.y + 5 };
+      if (placed.some((b) => box.x0 < b.x1 && box.x1 > b.x0 && box.y0 < b.y1 && box.y1 > b.y0)) continue;
+      placed.push(box);
+      shown++;
+      ctx.globalAlpha = hoverIds && !hoverIds.has(c.n.id) ? 0.3 : 1;
+      halo();
+      ctx.fillStyle = theme.ink;
+      ctx.strokeText(text, x0, c.y + 4);
+      ctx.fillText(text, x0, c.y + 4);
+    }
+    ctx.globalAlpha = 1;
   }
 
   // Hub labels, placed with the neighbours in mind (#1275). They used to be
@@ -613,51 +683,110 @@
   // hub sits relative to the middle of the map, so outer hubs push their text
   // outward, and a label that would land on one already placed tries the next
   // position instead.
+  let labelBoxes = [];
   function drawHubLabels(hoverIds) {
     ctx.textAlign = 'center';
-    ctx.font = '600 11px Inter, system-ui, sans-serif';
+    const fs = small ? 10 : 11;
+    const lh = fs + 3;
+    ctx.font = '600 ' + fs + 'px Inter, system-ui, sans-serif';
     const cx = W / 2, cy = H / 2;
+    // The hub circles are obstacles too: a name across another theme's hub
+    // hid that hub's count.
+    const discs = hubs.map((h) => {
+      const x = toScreenX(h.x), y = toScreenY(h.y);
+      return { x0: x - h.r, x1: x + h.r, y0: y - h.r, y1: y + h.r };
+    });
+    // So is the zoom cluster in the bottom-right corner.
+    const zoomEl = zoomInBtn && zoomInBtn.parentElement;
+    if (zoomEl && zoomEl.offsetWidth) {
+      discs.push({ x0: W - zoomEl.offsetWidth - 16, x1: W, y0: H - zoomEl.offsetHeight - 16, y1: H });
+    }
     const placed = [];
-    const overlaps = (a) => placed.some((b) =>
+    const overlaps = (a) => placed.concat(discs).some((b) =>
       a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0);
+    // The stage clips anything past its edge, so a spot that would put any
+    // part of the label outside it is not a spot (#2512).
+    const inside = (a) => a.x0 >= 2 && a.x1 <= W - 2 && a.y0 >= 2 && a.y1 <= H - 2;
+    const maxW = small ? 96 : 150;
 
     // Biggest hubs first: when something has to give, it should be the theme
     // with three papers rather than the one with seventy.
     hubs.slice().sort((a, b) => b.count - a.count).forEach((h) => {
-      const name = hubLabel(h);
-      const text = name.length > 26 ? name.slice(0, 25) + '…' : name;
-      const w = ctx.measureText(text).width;
-      const gap = h.r + 13;
-      // Ordered by the hub's own direction from the centre, so the ring of
-      // hubs reads outward rather than every label piling downward.
-      const below = { x: h.x, y: h.y + gap + 4 };
-      const above = { x: h.x, y: h.y - gap };
-      const right = { x: h.x + h.r + 8 + w / 2, y: h.y + 4 };
-      const left = { x: h.x - h.r - 8 - w / 2, y: h.y + 4 };
-      const dx = h.x - cx, dy = h.y - cy;
+      // Two lines before an ellipsis: nine of eighteen names used to be cut.
+      const lines = wrapLabel(hubLabel(h), maxW);
+      const w = Math.max.apply(null, lines.map((l) => ctx.measureText(l).width));
+      const tall = lines.length * lh;
+      const hx = toScreenX(h.x), hy = toScreenY(h.y), hr = h.r;
+      // Zoomed in, a hub off the stage has no label: pulled to the edge, the
+      // off-stage names piled on top of each other.
+      if (hx < -hr || hx > W + hr || hy < -hr || hy > H + hr) return;
+      const gap = hr + 6;
+      // Each candidate is the box's top-left corner.
+      const below = { x: hx - w / 2, y: hy + gap };
+      const above = { x: hx - w / 2, y: hy - gap - tall };
+      const right = { x: hx + hr + 8, y: hy - tall / 2 };
+      const left = { x: hx - hr - 8 - w, y: hy - tall / 2 };
+      const dx = hx - cx, dy = hy - cy;
       const order = Math.abs(dx) > Math.abs(dy)
         ? (dx > 0 ? [right, below, above, left] : [left, below, above, right])
         : (dy > 0 ? [below, right, left, above] : [above, right, left, below]);
+      const boxOf = (c) => ({ x0: c.x - 3, x1: c.x + w + 3, y0: c.y - 2, y1: c.y + tall + 1 });
 
       let spot = null;
       for (const c of order) {
-        const box = { x0: c.x - w / 2 - 3, x1: c.x + w / 2 + 3, y0: c.y - 11, y1: c.y + 4 };
-        if (!overlaps(box)) { spot = c; placed.push(box); break; }
+        const box = boxOf(c);
+        if (inside(box) && !overlaps(box)) { spot = c; placed.push(box); break; }
       }
-      // Nowhere clear. A big hub keeps its name and accepts the overlap,
-      // because losing it outright is worse. A small one gives way, and the
-      // hover card and the panel still name it.
+      // Nowhere clear. A big hub keeps its name, pulled inside the stage, and
+      // accepts the overlap, because losing it outright is worse. A small one
+      // gives way, and the hover card and the panel still name it.
       if (!spot) {
-        if (h.count < 12) return;
-        spot = order[0];
-        placed.push({ x0: spot.x - w / 2 - 3, x1: spot.x + w / 2 + 3, y0: spot.y - 11, y1: spot.y + 4 });
+        // A phone has no room for overlapping names at all.
+        if (small || h.count < 12) return;
+        const c = order.find((o) => inside(boxOf(o))) || order[0];
+        spot = { x: Math.max(4, Math.min(W - 4 - w, c.x)), y: Math.max(4, Math.min(H - 4 - tall, c.y)) };
+        placed.push(boxOf(spot));
       }
       const dim = (hoverIds && !hoverIds.has(h.id)) || !activeHubs.has(h.id);
       ctx.globalAlpha = dim ? 0.35 : 1;
+      halo();
       ctx.fillStyle = theme.muted;
-      ctx.fillText(text, spot.x, spot.y);
+      lines.forEach((l, i) => {
+        ctx.strokeText(l, spot.x + w / 2, spot.y + fs + i * lh);
+        ctx.fillText(l, spot.x + w / 2, spot.y + fs + i * lh);
+      });
     });
     ctx.globalAlpha = 1;
+    labelBoxes = placed;
+  }
+
+  // A ring of the stage colour under each glyph, so a label that crosses
+  // dots and edges stays readable.
+  function halo() {
+    ctx.strokeStyle = theme.stage;
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
+  }
+
+  // Greedy word wrap into at most two lines, the second cut with an ellipsis
+  // when the name still does not fit.
+  function wrapLabel(name, maxW) {
+    if (ctx.measureText(name).width <= maxW) return [name];
+    const words = name.split(' ');
+    let first = '';
+    let i = 0;
+    for (; i < words.length; i++) {
+      const next = first ? first + ' ' + words[i] : words[i];
+      if (first && ctx.measureText(next).width > maxW) break;
+      first = next;
+    }
+    let rest = words.slice(i).join(' ');
+    if (!rest) return [first];
+    if (ctx.measureText(rest).width > maxW) {
+      while (rest.length > 1 && ctx.measureText(rest + '…').width > maxW) rest = rest.slice(0, -1);
+      rest = rest.trimEnd() + '…';
+    }
+    return [first, rest];
   }
 
   // ── Interaction ──
@@ -676,7 +805,7 @@
 
   function nodeAt(px, py) {
     const mx = toWorldX(px), my = toWorldY(py);
-    for (const h of hubs) if (Math.hypot(mx - h.x, my - h.y) <= h.r) return h;
+    for (const h of hubs) if (Math.hypot(mx - h.x, my - h.y) <= h.r / view.k) return h;
     let best = null, bd = HIT / view.k;
     for (const n of items()) {
       if (!nodeVisible(n)) continue;
