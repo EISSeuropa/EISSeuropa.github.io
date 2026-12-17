@@ -100,6 +100,7 @@
   <button type="button" class="btn btn-secondary btn-sm" data-export-format="bib">{{ icon("download") }} <span data-export-text>{{ p18n.exportBib }}</span></button>
   <button type="button" class="btn btn-secondary btn-sm" data-export-format="ris">{{ icon("download") }} <span data-export-text>{{ p18n.exportRis }}</span></button>
   <span class="paper-export__hint muted" role="status" data-unavailable="{{ p18n.exportUnavailable }}"></span>
+  <a class="reading-link" data-reading-link hidden href="/reading-list{{ '' if (lang or 'en') == 'en' else '.' + lang }}.html">{{ icon("bookmark") }} <span data-reading-link-label>{{ t.reading.title }}</span></a>
 </div>
 </div>
 
@@ -174,3 +175,4 @@
 
 <script src="{{ '/assets/js/paper-filter.js' | bust }}" defer></script>
 <script src="{{ '/assets/js/paper-export.js' | bust }}" defer></script>
+{% include "reading-script.njk" %}

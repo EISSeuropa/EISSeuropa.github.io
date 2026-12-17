@@ -1,0 +1,7 @@
+---
+permalink: /data/reading-index.json
+eleventyExcludeFromCollections: true
+---
+{#- The paper index behind reading lists (#2526), built in readingIndex.js.
+    Fetched by reading-list.js on the reading list page only. -#}
+{{ readingIndex | dump | safe }}

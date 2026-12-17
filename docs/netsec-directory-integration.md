@@ -76,8 +76,14 @@ unset), used to enrich the forward chip into a hovercard (below). The
   "authors": [
     { "name": "Moritz Weiss", "name_key": "moritz weiss", "aliases": [],
       "url": "https://eiss-europa.com/anthology.html?person=moritz-weiss",
+      "page": "https://eiss-europa.com/people/moritz-weiss.html",
       "paper_count": 2 } ] }
 ```
+
+`page` is the author page added in #2522, or `null` for an author who
+opted out of one (`src/_data/authorPagesOptOut.json`). It is additive:
+`url` still points at the by-person entry, so NetSec's join is unchanged.
+NetSec can switch its profile links to `page` when it chooses.
 
 ### The join key: `name_key`
 

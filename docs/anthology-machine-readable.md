@@ -457,6 +457,89 @@ field by field. The vocabulary is published and citable by URI in the meantime.
 
 ---
 
+## 5. Author pages and badges
+
+Tracked in [#2522](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2522)
+and [#2525](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2525).
+
+`src/author.njk` paginates over `src/_data/authorPages.js` to
+`/people/<slug>.html`, one page per Anthology author (494 at the 17 December
+2026 corpus state), in English like the paper pages. The slug is the
+by-person slug, so board members keep their board slug and `?person=` links
+still resolve. `addAllPagesToCollections` puts every page in the sitemap, which
+`check-build-sanity.mjs` checks as it does for the paper pages.
+
+Each page carries a `ProfilePage` JSON-LD block whose `Person` has `sameAs`
+links to the ORCID iD, the NetSec Directory profile and the board profile
+where they exist. ORCID iDs come only from data already published: the board
+data (`board.json`) and the NetSec Directory index.
+
+An author can ask for their page to be taken down (the correction route in
+#1863). Their slug goes in `src/_data/authorPagesOptOut.json`. The page is not
+built, every link to it falls back to the by-person entry, and
+`authors-index.json` gives `page: null`. `paperIndex.js` repeats the fallback
+rule because `authorPages.js` reads it.
+
+The badges are SVG files, one per edition, emitted by `src/badge-svg.njk` from
+`src/_data/badges.js` to `/assets/badges/<edition>.svg`, where `<edition>` is
+the edition page's name (`2026`, `joint-2024`, `Ukraine`). They are embedded
+on other people's sites, so they use system fonts and request nothing, and
+their width is estimated from the character count. **Never rename a badge
+file**: authors' sites link to it. `src/_includes/badge-embed.njk` shows the
+badge, its HTML snippet and, on paper pages, a CV line.
+
+## 6. The field in numbers
+
+Tracked in [#2524](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2524).
+`/anthology-report.html` (`src/anthology-report.njk`) charts the annual
+conferences from `src/_data/fieldReport.js`: papers, first-time authors and
+co-authored papers per edition (from `corpusRenewal.js`, the rows of the
+table on `/anthology.html`), the share of papers in each theme, and the share
+with a known published version. It rebuilds with the corpus, so a new edition
+appears without editing. The column charts are SVG drawn at build time by
+`src/_includes/field-columns.njk`, with their geometry computed in the data
+file, and every figure is also in a table. English only for now.
+
+`corpusRenewal.js` counted the three 2025 poster rows that appear twice in
+the programme until #2524, so its 2025 figures moved from 47 papers to 44.
+`scripts/test-corpus.mjs` checks that the report and the Anthology agree.
+
+## 7. Reading lists
+
+Tracked in [#2526](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2526).
+A reader saves papers with the bookmark button on a paper page, on a row of
+the by-paper view or on an author page, and finds them on
+`/reading-list.html` (FR and DE beside it). The list lives in the reader's
+browser only, as `localStorage["eiss-reading-list"]` =
+`{v: 1, title, items: [slug, ...]}`, at most 200 papers. The privacy notice
+(§4, all three languages) names the entry.
+
+The list page reads `/data/reading-index.json` (`src/_data/readingIndex.js`):
+one entry per paper with a slug, `[code, title, authors, edition label, year,
+link]`. The code is five base-36 digits of an FNV-1a hash of the slug, and
+the build fails if two papers share one. A shared link carries the codes,
+`/reading-list.html?r=0ugz8.1q0do&t=Week%203`, and opens read-only with a
+button that adds those papers to the reader's own list. A code changes only
+when its paper's slug does. Exports reuse `/data/citations.json`, in list
+order. `scripts/test-reading-list.mjs` covers the state, the share link and
+the exports, and runs in the Build sanity workflow.
+
+## 8. The upcoming programme on the Atlas
+
+Tracked in [#2527](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2527).
+When an edition has papers in the corpus and its conference in
+`conferences.js` has not ended (`endDate` on or after the build date),
+`anthologyAtlas.js` publishes it as `upcoming` (`{key, label, count,
+startDate, endDate}`) and marks its papers `upcoming: true`. The Atlas then
+rings those papers with a dashed accent line, names the programme on their
+card and in the legend, and shows a "New: the ESSC 2027 programme is out"
+line under the lede. Its link, `?upcoming=1`, is the edition filter set to
+that edition. Everything goes at the first build after the conference's last
+day, with no edit. `scripts/test-atlas-upcoming.mjs` checks the date rule
+against fixture editions, since no 2027 papers exist yet.
+
+---
+
 ## Files at a glance
 
 | Path | Role |
@@ -479,6 +562,13 @@ field by field. The vocabulary is published and citable by URI in the meantime.
 | `src/vocab-themes.njk` | `/vocab/themes/`, the vocabulary's own page. |
 | `src/vocab-themes-ttl.njk` / `src/vocab-themes-jsonld.njk` | The two serialisations. |
 | `src/vocab-theme.njk` | The 17 concept URIs. |
+| `src/_data/authorPages.js` / `src/author.njk` | The author pages. |
+| `src/_data/authorPagesOptOut.json` | **Committed.** Authors who asked for no page. |
+| `src/_data/badges.js` / `src/badge-svg.njk` | The per-edition badges. |
+| `src/_includes/badge-embed.njk` | The badge snippet on paper and author pages. |
+| `src/_data/fieldReport.js` / `src/anthology-report.njk` | The field in numbers. |
+| `src/_data/readingIndex.js` / `src/reading-index-json.njk` | The reading-list index and share codes. |
+| `src/assets/js/reading-list.js` / `src/_includes/reading-list-page.njk` | Save buttons and the reading list page. |
 
 
 ---

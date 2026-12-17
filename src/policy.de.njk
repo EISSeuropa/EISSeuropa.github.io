@@ -130,16 +130,33 @@ alternates:
 
       <h2>4. Browserspeicher</h2>
       <p>
-        Die Website verwendet einen <strong>localStorage</strong>-Eintrag, <code>eiss-theme</code>,
-        um sich zu merken, ob Sie die Website manuell auf hellen oder dunklen Modus eingestellt
-        haben. Er wird nur in Ihren Browser geschrieben, wenn Sie auf die Theme-Umschaltschaltfläche
-        in der Kopfzeile klicken. Er enthält den buchstäblichen Wert <code>„light"</code> oder
-        <code>„dark"</code> und wird niemals an uns oder jemand anderen übermittelt. Sie können ihn
-        entfernen, indem Sie die Website-Daten Ihres Browsers für <code>eiss-europa.com</code> löschen.
+        Die Website legt einige <strong>localStorage</strong>-Einträge in Ihrem Browser ab. Jeder
+        wird nur geschrieben, wenn Sie das tun, woran er sich erinnert, keiner wird jemals an uns
+        oder jemand anderen übermittelt, und Sie können alle entfernen, indem Sie die
+        Website-Daten Ihres Browsers für <code>eiss-europa.com</code> löschen.
       </p>
+      <ul>
+        <li>
+          <code>eiss-theme</code> merkt sich, ob Sie die Website mit der Theme-Umschaltschaltfläche
+          in der Kopfzeile auf hellen oder dunklen Modus eingestellt haben. Er enthält den Wert
+          <code>„light"</code> oder <code>„dark"</code>.
+        </li>
+        <li>
+          <code>eiss-reading-list</code> enthält die Beiträge, die Sie auf Ihrer
+          <a href="/reading-list.de.html">Leseliste</a> speichern (ihre Adressen auf dieser Website),
+          und den Namen, den Sie der Liste geben. Ein Link, den Sie teilen, enthält die Liste
+          selbst und keinen Verweis auf etwas, das wir speichern.
+        </li>
+        <li>
+          <code>eiss-atlas-tour-seen</code> hält fest, dass Sie die Führung durch den Atlas der
+          Anthologie gesehen oder übersprungen haben, und
+          <code>eiss-whats-new-dismissed-&lt;version&gt;</code>, dass Sie ein „Neuigkeiten"-Banner
+          geschlossen haben.
+        </li>
+      </ul>
       <p>
-        Dies ist kein Cookie. Er kann nicht von Drittanbieter-Skripten gelesen werden und folgt
-        Ihnen nicht über andere Websites hinweg.
+        Dies sind keine Cookies. Sie können nicht von Drittanbieter-Skripten gelesen werden und
+        folgen Ihnen nicht über andere Websites hinweg.
       </p>
 
       <h2>5. Drittanbieterdienste</h2>
@@ -322,7 +339,7 @@ alternates:
         Frankreich
       </p>
 
-      <p class="meta">Zuletzt aktualisiert: 16. Dezember 2026.</p>
+      <p class="meta">Zuletzt aktualisiert: 17. Dezember 2026.</p>
     </article>
   </div>
 </section>

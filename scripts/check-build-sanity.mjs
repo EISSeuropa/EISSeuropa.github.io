@@ -582,15 +582,18 @@ function checkSitemapCoverage() {
     return;
   }
   const xml = readFileSync(sitemap, "utf8");
-  const papersDir = join("_site", "papers");
-  if (!existsSync(papersDir)) return;
-  const onDisk = readdirSync(papersDir).filter((f) => f.endsWith(".html")).length;
-  const inSitemap = (xml.match(/<loc>[^<]*\/papers\/[^<]*\.html<\/loc>/g) || []).length;
-  if (onDisk !== inSitemap) {
-    problems.push(
-      `sitemap.xml lists ${inSitemap} of the ${onDisk} paper pages on disk. ` +
-        "A paginated template needs `addAllPagesToCollections: true` or only its first page reaches collections.all (#1293)."
-    );
+  // The author pages (/people/, #2522) are paginated the same way.
+  for (const [dir, what] of [["papers", "paper"], ["people", "author"]]) {
+    const pagesDir = join("_site", dir);
+    if (!existsSync(pagesDir)) continue;
+    const onDisk = readdirSync(pagesDir).filter((f) => f.endsWith(".html")).length;
+    const inSitemap = (xml.match(new RegExp(`<loc>[^<]*\\/${dir}\\/[^<]*\\.html<\\/loc>`, "g")) || []).length;
+    if (onDisk !== inSitemap) {
+      problems.push(
+        `sitemap.xml lists ${inSitemap} of the ${onDisk} ${what} pages on disk. ` +
+          "A paginated template needs `addAllPagesToCollections: true` or only its first page reaches collections.all (#1293)."
+      );
+    }
   }
   // <lastmod> coverage (#620). Not asserted as "all URLs", because a shallow
   // clone legitimately produces none: CI checks out at depth 1 outside the

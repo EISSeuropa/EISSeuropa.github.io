@@ -1,0 +1,4 @@
+{
+  "_documentation": "Authors who asked for their page at /people/<slug>.html to be taken down (#2522), through the correction route in #1863. List the by-person slug (the ?person= value). No page is built for them, links to them fall back to their Anthology entry, and the topic search leaves them out. Their papers stay in the Anthology.",
+  "slugs": []
+}

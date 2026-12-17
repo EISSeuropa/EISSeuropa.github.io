@@ -1,0 +1,9 @@
+{#- Loads reading-list.js (#2526) with the strings its Save buttons need.
+    Include once per page, wherever papers can be saved. -#}
+{%- set _rl = lang or "en" -%}
+{%- set _rs = i18n[_rl].reading -%}
+<script src="{{ '/assets/js/reading-list.js' | bust }}" defer
+        data-save="{{ _rs.save }}"
+        data-saved="{{ _rs.saved }}"
+        data-list-link="{{ _rs.listLink }}"
+        data-list-href="/reading-list{{ '' if _rl == 'en' else '.' + _rl }}.html"></script>

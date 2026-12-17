@@ -108,7 +108,7 @@
         // The two views read the same parameter names, with different values
         // (theme keys against English names), so a filter carried across the
         // switch would filter the other view (#2508). Each view starts clean.
-        ["q", "theme", "event", "published", "prize", "sort"].forEach(function (k) { u.searchParams.delete(k); });
+        ["q", "topic", "theme", "event", "published", "prize", "sort"].forEach(function (k) { u.searchParams.delete(k); });
         history.replaceState(null, "", u);
       } catch (e) {}
     });

@@ -200,6 +200,9 @@
            as &#39; — a literal # in the attribute, which the link checker
            reads as an anchor. Browsers cope, the checker rightly does not. #}
         <a class="btn btn-secondary btn-sm" href="/anthology-atlas{{ sfx }}.html?find={{ paper.title | urlencode | replace("'", "%27") }}">{{ icon("share-2") }} {{ pt.seeAtlas }}</a>
+        {#- Reading list (#2526): shown by reading-list.js. -#}
+        <button type="button" class="btn btn-secondary btn-sm reading-add" data-reading-add="{{ paper.slug }}" aria-pressed="false" hidden>{{ icon("bookmark") }} {{ i18n[_pl].reading.save }}</button>
+        <a class="reading-link" data-reading-link hidden href="/reading-list{{ sfx }}.html"><span data-reading-link-label>{{ i18n[_pl].reading.title }}</span></a>
       </p>
       {# Cite this paper (#805). When the paper has a confirmed publication the
          cite controls live in the published-version card above (the citation is
@@ -212,6 +215,13 @@
         {% include "paper-cite-block.njk" %}
       </section>
       {%- endif %}
+      {#- "Presented at" badge and CV line for the author's own pages (#2525). -#}
+      {%- set _dates = (_conf.dates.en if _conf and _conf.dates else "") %}
+      {%- set badgeSlug = paper.conferenceUrl | replace("/", "") | replace(".html", "") %}
+      {%- set badgeHref = site.url + "/papers/" + paper.slug + ".html" %}
+      {%- set embedId = "paper-badge" %}
+      {%- set cvLine = paper.authorNames | join(", ") + ". \"" + paper.title + ".\" Paper presented at the " + paper.conferenceName + ([", ", _city] | join if _city else "") + ([", ", _dates] | join if _dates else ", " + paper.year) + ". " + badgeHref %}
+      {% include "badge-embed.njk" %}
       {# Related papers (#1148): the corpus adjacency (shared authors,
          panel-mates, shared themes) as a short static list, computed in
          paperPages.js, so the page browses onward instead of dead-ending.
@@ -308,3 +318,4 @@
 </script>
 <script src="{{ '/assets/js/paper-cite.js' | bust }}" defer></script>
 <script src="{{ '/assets/js/paper-back.js' | bust }}" defer></script>
+{% include "reading-script.njk" %}

@@ -1,0 +1,72 @@
+{#- Reading list page (#2526), shared by /reading-list.html and its FR and DE
+    wrappers. The list lives in the reader's browser, so the page ships an
+    empty shell and reading-list.js fills it from localStorage and
+    /data/reading-index.json. A shared link (?r=codes&t=name) shows that list
+    read-only, with a button to add it to the reader's own. -#}
+{% from "icons.njk" import icon %}
+{%- set L = lang or "en" -%}
+{%- set sfx = "" if L == "en" else "." + L -%}
+{%- set r = i18n[L].reading -%}
+{%- set pt = i18n[L].paper -%}
+<header class="page-header">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="{{ pt.breadcrumb }}">
+      <a href="/">EISS</a>
+      <a href="/anthology{{ sfx }}.html">{{ pt.anthology }}</a>
+      <span aria-current="page">{{ r.title }}</span>
+    </nav>
+    <span class="eyebrow">{{ r.eyebrow }}</span>
+    <h1 data-reading-h1 data-shared="{{ r.sharedHeading }}">{{ r.title }}</h1>
+    <p class="page-lead" data-reading-lede data-shared="{{ r.sharedLede }}">{{ r.lede }}</p>
+  </div>
+</header>
+
+<section class="section-tight">
+  <div class="container reading-page" data-reading-page
+       data-papers-url="/anthology{{ sfx }}.html?view=papers"
+       data-msg-loading="{{ r.loading }}"
+       data-msg-unavailable="{{ r.unavailable }}"
+       data-msg-count-one="{{ r.countOne }}"
+       data-msg-count-many="{{ r.countMany }}"
+       data-msg-up="{{ r.upLabel }}"
+       data-msg-down="{{ r.downLabel }}"
+       data-msg-remove="{{ r.removeLabel }}"
+       data-msg-copied="{{ r.copied }}"
+       data-msg-clear-confirm="{{ r.clearConfirm }}"
+       data-msg-cleared="{{ r.cleared }}"
+       data-msg-shared-saved="{{ r.sharedSaved }}"
+       data-msg-missing="{{ r.missing }}"
+       data-msg-full="{{ r.full }}">
+    <noscript><p class="reading-note">{{ r.noJs }}</p></noscript>
+    <p class="reading-status muted" data-reading-status role="status"></p>
+
+    <div class="reading-tools" data-reading-tools hidden>
+      <div class="speaker-field reading-name" data-reading-mine-only>
+        <label class="speaker-field-label" for="reading-name">{{ r.nameLabel }}</label>
+        <input id="reading-name" type="text" maxlength="120" autocomplete="off" data-reading-name placeholder="{{ r.namePlaceholder }}">
+      </div>
+      <p class="reading-shared-name" data-reading-shared-name hidden></p>
+      <div class="reading-actions">
+        <button type="button" class="btn btn-primary btn-sm" data-reading-take hidden>{{ icon("bookmark") }} {{ r.sharedSave }}</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-reading-copy data-reading-mine-only>{{ icon("share-2") }} <span data-reading-copy-label>{{ r.copyLink }}</span></button>
+        <button type="button" class="btn btn-secondary btn-sm" data-reading-export="bib">{{ icon("download") }} {{ r.bib }}</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-reading-export="ris">{{ icon("download") }} {{ r.ris }}</button>
+        <a class="btn btn-secondary btn-sm" href="/reading-list{{ sfx }}.html" data-reading-mine hidden>{{ r.mine }}</a>
+      </div>
+    </div>
+
+    <ol class="reading-items" data-reading-items aria-label="{{ r.title }}"></ol>
+
+    <div class="reading-empty" data-reading-empty hidden>
+      <h2>{{ r.emptyHeading }}</h2>
+      <p>{{ r.empty }}</p>
+      <p><a class="btn btn-primary btn-sm" href="/anthology{{ sfx }}.html?view=papers">{{ icon("book-open") }} {{ r.browse }}</a></p>
+    </div>
+
+    <div class="reading-foot" data-reading-foot hidden>
+      <p class="reading-note muted">{{ r.storageNote }}</p>
+      <button type="button" class="btn btn-sm reading-clear" data-reading-clear data-reading-mine-only>{{ r.clear }}</button>
+    </div>
+  </div>
+</section>
+{% include "reading-script.njk" %}

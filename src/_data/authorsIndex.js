@@ -21,6 +21,8 @@
  *   aliases     alternate name_keys (none for now; reserved for name-variant
  *               enrichment if NetSec hits misses)
  *   url         absolute URL of the author's by-person entry (?person=<slug>)
+ *   page        absolute URL of the author page (/people/<slug>.html, #2522),
+ *               or null when the author opted out of one
  *   paper_count deduplicated contribution count
  *
  * Build-output only (a permalink, never committed), regenerated from corpus.js
@@ -34,6 +36,7 @@ const site = require("./site.js");
 const nameKey = require("./nameKey.js");
 
 const base = String(site.url || "").replace(/\/$/, "");
+const optOut = new Set(require("./authorPagesOptOut.json").slugs || []);
 
 const authors = (corpus.speakers || [])
   .map((s) => ({
@@ -41,6 +44,9 @@ const authors = (corpus.speakers || [])
     name_key: nameKey(s.name),
     aliases: [],
     url: `${base}/anthology.html?person=${s.slug}`,
+    // The author page (#2522). Additive: NetSec reads `url`, which is
+    // unchanged. Null for an author who opted out of a page.
+    page: optOut.has(s.slug) ? null : `${base}/people/${s.slug}.html`,
     paper_count: s.count || 0,
   }))
   .sort((a, b) => a.name_key.localeCompare(b.name_key) || a.name.localeCompare(b.name));

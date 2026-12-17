@@ -31,6 +31,7 @@ const corpus = require("./corpus.js");
 // so the author-node identity here matches the key NetSec joins members on.
 const nameKey = require("./nameKey.js");
 const paperAdjacency = require("./paperAdjacency.js"); // shared corpus adjacency (#1148/#1188)
+const conferences = require("./conferences.js");
 
 // Canonical theme order = the order themes appear in paperIndex's facet
 // (its THEME_MATCH order), so the hub ring is laid out stably build-to-build.
@@ -85,6 +86,24 @@ const paperEdges = (() => {
   return out.sort((x, y) => x.a - y.a || x.b - y.b);
 })();
 
+// Upcoming programme (#2527). Papers of an edition whose conference has not
+// ended yet are new: the programme is out and the conference is ahead. The
+// Atlas rings them and offers a control that shows them alone. The mark
+// lifts at the first build after the conference's last day (the deploy runs
+// daily). With no such edition, `upcoming` is null and nothing shows.
+function upcomingEdition(eds, confs, today) {
+  const ahead = new Map(
+    confs.filter((c) => c.slug && c.endDate && c.endDate >= today).map((c) => [String(c.slug), c])
+  );
+  const e = eds
+    .filter((ed) => ed.count > 0 && ahead.has(ed.key))
+    .sort((a, b) => ahead.get(a.key).startDate.localeCompare(ahead.get(b.key).startDate))[0];
+  if (!e) return null;
+  const c = ahead.get(e.key);
+  return { key: e.key, label: e.label, count: e.count, startDate: c.startDate, endDate: c.endDate };
+}
+const upcoming = upcomingEdition(editions, conferences.all || [], conferences.today);
+
 const papers = (paperIndex.papers || []).map((p) => ({
   title: p.title,
   year: p.year || null,
@@ -97,6 +116,7 @@ const papers = (paperIndex.papers || []).map((p) => ({
   hasAbstract: !!p.abstract, // coverage overlay (#1152)
   published: !!p.publishedUrl,
   prize: !!p.prize,
+  ...(upcoming && editionKeyOf(p.conferenceUrl) === upcoming.key ? { upcoming: true } : {}),
 }));
 
 // ── Author lens (#1129) ──────────────────────────────────────────────────
@@ -211,8 +231,11 @@ module.exports = {
   themes,
   years,
   editions,
+  upcoming,
   papers,
   paperEdges,
   authors,
   coauthorEdges,
 };
+// For scripts/test-atlas-upcoming.mjs, outside the JSON the page fetches.
+Object.defineProperty(module.exports, "upcomingEdition", { value: upcomingEdition, enumerable: false });

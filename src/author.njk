@@ -1,0 +1,151 @@
+---
+pagination:
+  data: authorPages
+  size: 1
+  alias: author
+  # Every page reaches the sitemap, as the paper pages do (#1293).
+  addAllPagesToCollections: true
+layout: base.njk
+permalink: "/people/{{ author.slug }}.html"
+navKey: "navigator"
+metaImage: /assets/images/anthology-meta.jpg
+ogType: profile
+eleventyComputed:
+  title: "{{ author.name | safe }}"
+  description: "{{ author.description | safe }}"
+---
+{#- Author page (#2522). One template paginates over authorPages to emit
+    /people/<slug>.html for every Anthology author, in English like the paper
+    pages. The data and the opt-out are in src/_data/authorPages.js. Names,
+    titles and affiliations keep lang="en", as everywhere in the Anthology. -#}
+{% from "icons.njk" import icon %}
+{%- set a = author -%}
+<header class="page-header">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">EISS</a>
+      <a href="/anthology.html">Anthology</a>
+      <span aria-current="page" lang="en">{{ a.name }}</span>
+    </nav>
+    <div class="author-head">
+      {%- if a.photo %}<img class="author-photo" src="{{ a.photo }}" alt="" width="88" height="88">{% endif %}
+      <div>
+        <h1 lang="en">{{ a.name }}</h1>
+        {%- if a.affiliation %}<p class="author-aff" lang="en">{{ a.affiliation }}</p>{% endif %}
+        <p class="author-summary">
+          {{ a.count }} paper{{ "s" if a.count != 1 }} at {{ a.editionCount }} EISS conference{{ "s" if a.editionCount != 1 }}{% if a.span %}, {{ a.span }}{% endif %}
+          {%- if a.profileUrl %} <span class="speaker-badge speaker-badge--{{ a.category or 'board' }}">EISS {{ "staff" if a.category == "staff" else "board" }}</span>{% endif %}
+        </p>
+      </div>
+    </div>
+    {%- if a.themes.length %}
+    {#- Each theme opens its Atlas theme page. Same chip and hue as the paper
+        pages (#1660). -#}
+    <p class="paper-themes">
+      {%- for th in a.themes %}<a class="paper-theme-chip" lang="en"{% if th.dot %} style="--chip-dot: {{ th.dot }}"{% endif %} href="{{ th.url }}">{{ th.label }}</a> {% endfor %}
+    </p>
+    {%- endif %}
+    <p class="author-links">
+      {%- if a.profileUrl %}<a class="btn btn-secondary btn-sm" href="{{ a.profileUrl }}">{{ icon("user") }} EISS profile</a>{% endif %}
+      {%- if a.netsec %}<a class="btn btn-secondary btn-sm" href="{{ a.netsec.url | extLink }}">{{ icon("external-link") }} NetSec Directory</a>{% endif %}
+      {%- if a.orcid %}<a class="btn btn-secondary btn-sm" href="{{ a.orcid }}">{{ icon("orcid") }} ORCID</a>{% endif %}
+      <a class="btn btn-secondary btn-sm" href="/anthology-atlas.html?author={{ a.name | urlencode | replace("'", "%27") }}">{{ icon("share-2") }} See on the Atlas</a>
+    </p>
+  </div>
+</header>
+
+<section class="section-tight">
+  <div class="container author-body">
+    <div>
+      <h2 class="author-section-title">Papers</h2>
+      <ol class="author-papers" role="list">
+        {%- for p in a.papers %}
+        <li class="author-paper{% if p.slug %} author-paper--save{% endif %}">
+          {%- if p.slug %}<button type="button" class="reading-save" data-reading-add="{{ p.slug }}" aria-pressed="false" aria-label="{{ i18n.en.reading.save }}" hidden>{{ icon("bookmark") }}</button>{% endif %}
+          <p class="author-paper-meta">
+            <a href="{{ p.programmeUrl or p.conferenceUrl }}" lang="en">{{ p.event }}</a>
+            {%- if p.city %}<span aria-hidden="true"> · </span><span class="sr-only">, </span>{{ p.city }}{% endif %}
+            {%- if p.panel %}<span aria-hidden="true"> · </span><span class="sr-only">. </span><span lang="en">{{ p.panel }}</span>{% endif %}
+          </p>
+          <h3 class="author-paper-title" lang="en">
+            {%- if p.paperUrl %}<a href="{{ p.paperUrl }}">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}
+          </h3>
+          {%- if p.coauthors.length %}
+          <p class="author-paper-with">With {% for c in p.coauthors %}<a href="{{ c.url }}" lang="en">{{ c.name }}</a>{% if not loop.last %}{{ " and " if loop.revindex == 2 else ", " }}{% endif %}{% endfor %}</p>
+          {%- endif %}
+          {%- if p.abstract %}<p class="author-paper-abstract" lang="en">{{ p.abstract | markQuotes | safe }}</p>{% endif %}
+          {%- if p.publishedUrl or p.prize %}
+          <p class="author-paper-chips">
+            {%- if p.publishedUrl %}<span class="paper-pub-chip">Published</span>{% endif %}
+            {%- if p.prize %} <span class="paper-prize-chip" lang="en">{{ icon("award") }} {{ p.prize.award }}</span>{% endif %}
+          </p>
+          {%- endif %}
+        </li>
+        {%- endfor %}
+      </ol>
+    </div>
+    <aside class="author-side">
+      {%- if a.coauthors.length %}
+      <section class="author-card" aria-labelledby="author-co-h">
+        <h2 class="author-card-title" id="author-co-h">Co-authors</h2>
+        <ul class="author-co" role="list">
+          {%- for c in a.coauthors %}<li><a href="{{ c.url }}" lang="en">{{ c.name }}</a></li>{% endfor %}
+        </ul>
+      </section>
+      {%- endif %}
+      {%- if a.call %}
+      <section class="author-card author-card--call" aria-labelledby="author-call-h">
+        <h2 class="author-card-title" id="author-call-h">ESSC {{ a.call.year }}</h2>
+        {%- if a.call.closes %}
+        <p>The call for papers for ESSC {{ a.call.year }} is open until <time datetime="{{ a.call.closes }}">{{ a.call.closes | newsDate("en") }}</time>.</p>
+        <p><a class="btn btn-primary btn-sm" href="{{ a.call.url }}">Read the call</a></p>
+        {%- else %}
+        <p>The next European Security Studies Conference.</p>
+        <p><a class="btn btn-secondary btn-sm" href="{{ a.call.url }}">ESSC {{ a.call.year }}</a></p>
+        {%- endif %}
+      </section>
+      {%- endif %}
+      <section class="author-card" aria-labelledby="author-more-h">
+        <h2 class="author-card-title" id="author-more-h">In the Anthology</h2>
+        <p><a href="/anthology.html?person={{ a.slug }}">{{ a.name }} in the list of authors</a></p>
+        <p class="author-note">Something wrong or missing on this page? <a href="mailto:{{ site.contactEmail }}?subject=Anthology%20author%20page%3A%20{{ a.slug }}">Write to us</a>.</p>
+      </section>
+      {%- if a.latestBadge %}
+      {%- set badgeSlug = a.latestBadge %}{% set badgeHref = site.url + "/people/" + a.slug + ".html" %}{% set embedId = "author-badge" %}{% set cvLine = "" %}
+      {% include "badge-embed.njk" %}
+      {%- endif %}
+    </aside>
+  </div>
+</section>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "url": {{ (site.url + "/people/" + a.slug + ".html") | jsonScript | safe }},
+  "mainEntity": {
+    "@type": "Person",
+    "name": {{ a.name | jsonScript | safe }},
+    {%- if a.affiliation %}
+    "affiliation": { "@type": "Organization", "name": {{ a.affiliation | jsonScript | safe }} },
+    {%- endif %}
+    {%- if a.sameAs.length %}
+    "sameAs": [{% for u in a.sameAs %}{{ (site.url + u if u[0] == "/" else u) | jsonScript | safe }}{% if not loop.last %}, {% endif %}{% endfor %}],
+    {%- endif %}
+    "knowsAbout": [{% for th in a.themes %}{{ th.label | jsonScript | safe }}{% if not loop.last %}, {% endif %}{% endfor %}]
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "EISS", "item": {{ (site.url + "/") | dump | safe }} },
+    { "@type": "ListItem", "position": 2, "name": "Anthology", "item": {{ (site.url + "/anthology.html") | dump | safe }} },
+    { "@type": "ListItem", "position": 3, "name": {{ a.name | dump | safe }}, "item": {{ (site.url + "/people/" + a.slug + ".html") | dump | safe }} }
+  ]
+}
+</script>
+<script src="{{ '/assets/js/paper-cite.js' | bust }}" defer></script>
+{% include "reading-script.njk" %}
