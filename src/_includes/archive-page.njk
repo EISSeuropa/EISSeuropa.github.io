@@ -93,8 +93,8 @@
         </table>
       </div>
       <p class="coverage-note">{{ n18n.renewalNote }}</p>
-      {#- The same rows charted, with themes and publication (#2524). English. -#}
-      <p class="coverage-note"><a href="/anthology-report.html" hreflang="en">{{ n18n.reportLink }}</a></p>
+      {#- The same rows charted, with themes and publication (#2524, #2528). -#}
+      <p class="coverage-note"><a href="/anthology-report{{ "" if (lang or "en") == "en" else "." + lang }}.html">{{ n18n.reportLink }}</a></p>
     </details>
 
     {# "Cite this corpus" (#1221). The Anthology is deposited as a dataset on

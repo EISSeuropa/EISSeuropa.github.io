@@ -491,14 +491,17 @@ badge, its HTML snippet and, on paper pages, a CV line.
 ## 6. The field in numbers
 
 Tracked in [#2524](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2524).
-`/anthology-report.html` (`src/anthology-report.njk`) charts the annual
+`/anthology-report.html` (FR and DE beside it) charts the annual
 conferences from `src/_data/fieldReport.js`: papers, first-time authors and
 co-authored papers per edition (from `corpusRenewal.js`, the rows of the
 table on `/anthology.html`), the share of papers in each theme, and the share
 with a known published version. It rebuilds with the corpus, so a new edition
 appears without editing. The column charts are SVG drawn at build time by
 `src/_includes/field-columns.njk`, with their geometry computed in the data
-file, and every figure is also in a table. English only for now.
+file, and every figure is also in a table. The three pages share
+`src/_includes/field-report-page.njk`, and their text is the `fieldReport`
+block of `src/_data/i18n.js`, with the percent sign and the decimal separator
+for each language (#2528). Theme names come from `corpus.themeLabels`.
 
 `corpusRenewal.js` counted the three 2025 poster rows that appear twice in
 the programme until #2524, so its 2025 figures moved from 47 papers to 44.
@@ -566,7 +569,7 @@ against fixture editions, since no 2027 papers exist yet.
 | `src/_data/authorPagesOptOut.json` | **Committed.** Authors who asked for no page. |
 | `src/_data/badges.js` / `src/badge-svg.njk` | The per-edition badges. |
 | `src/_includes/badge-embed.njk` | The badge snippet on paper and author pages. |
-| `src/_data/fieldReport.js` / `src/anthology-report.njk` | The field in numbers. |
+| `src/_data/fieldReport.js` / `src/_includes/field-report-page.njk` | The field in numbers, in EN, FR and DE. |
 | `src/_data/readingIndex.js` / `src/reading-index-json.njk` | The reading-list index and share codes. |
 | `src/assets/js/reading-list.js` / `src/_includes/reading-list-page.njk` | Save buttons and the reading list page. |
 
