@@ -240,6 +240,7 @@
   let spotlight = null;            // node pinned by the Find control (#1154)
   let spotlightSet = null;         // {ids:Set, label:string} pinned by an author click (#1190)
   let W = 0, H = 0, dpr = 1;
+  let seededW = -1, resizeTimer = 0;  // width the layout was last seeded at
 
   const items = () => (lens === 'authors' ? authors : papers);
 
@@ -301,12 +302,18 @@
   function seedPositions() {
     const rand = mulberry32(lens === 'authors' ? 40517 : 19172);
     const cx = W / 2, cy = H / 2;
-    hubs.forEach((h, i) => {
-      const ang = (i / hubs.length) * Math.PI * 2 - Math.PI / 2;
+    // A theme page puts its own hub in the middle of the stage and the others
+    // on the ring, so the papers the page is about open in the centre of the
+    // first screen instead of wherever the ring placed them (#2506).
+    const centre = pageThemeName ? hubs.find((h) => h.name === pageThemeName) : null;
+    const ring = centre ? hubs.filter((h) => h !== centre) : hubs;
+    ring.forEach((h, i) => {
+      const ang = (i / ring.length) * Math.PI * 2 - Math.PI / 2;
       h.x = cx + Math.cos(ang) * W * 0.36;
       h.y = cy + Math.sin(ang) * H * 0.38;
-      h.r = Math.max(16, Math.sqrt(h.count) * 3.6);
     });
+    if (centre) { centre.x = cx; centre.y = cy; }
+    hubs.forEach((h) => { h.r = Math.max(16, Math.sqrt(h.count) * 3.6); });
     items().forEach((n) => {
       const linked = n.hubs.map((id) => hubById[id]).filter(Boolean);
       if (!linked.length) { n.x = -50; n.y = -50; n.vx = n.vy = 0; return; }
@@ -757,8 +764,13 @@
     return el;
   }
 
+  // Every pointer move used to rebuild the card from scratch, a dozen DOM
+  // nodes and a layout read per mouse event (#2507). The same node only moves.
+  let cardFor = null;
   function showCard(node, mx, my) {
-    if (!node) { card.classList.remove('is-on'); card.setAttribute('aria-hidden', 'true'); return; }
+    if (!node) { cardFor = null; card.classList.remove('is-on'); card.setAttribute('aria-hidden', 'true'); return; }
+    if (node === cardFor && card.classList.contains('is-on')) { placeCard(mx, my); return; }
+    cardFor = node;
     card.replaceChildren();
 
     if (node.type === 'theme' || node.type === 'untagged') {
@@ -831,7 +843,10 @@
       }
       if (node.hasPage) addGo(card, coarse ? t('cardReadPaper', 'Read this paper →') : t('cardReadMore', 'Read more →'), node.url);
     }
+    placeCard(mx, my);
+  }
 
+  function placeCard(mx, my) {
     const stage = canvas.parentElement.getBoundingClientRect();
     // Flip the card off whichever edge it would otherwise run past. The stage
     // is overflow:hidden, so an unflipped card loses the theme pills and the
@@ -900,6 +915,12 @@
       canvas.setPointerCapture(e.pointerId);
     }
   });
+  // A touch the browser takes over (a scroll, a system gesture) ends in
+  // pointercancel with no pointerup, which left a hub glued to the finger or
+  // the view panning on the next move (#2507).
+  function endGesture() { draggingHub = null; panning = null; }
+  canvas.addEventListener('pointercancel', endGesture);
+  canvas.addEventListener('lostpointercapture', () => { if (draggingHub || panning) endGesture(); });
   canvas.addEventListener('pointerup', (e) => {
     if (draggingHub) {
       const hub = draggingHub;
@@ -1039,10 +1060,13 @@
   // the OS share sheet is the gesture people reach for, so it goes first.
   function flashShare(text) {
     if (!shareBtnEl) return;
-    const original = shareBtnEl.textContent;
+    // The resting label is read once, so a second press inside the window no
+    // longer leaves "Copied" behind as the label (#2507).
+    if (!shareBtnEl.dataset.rest) shareBtnEl.dataset.rest = shareBtnEl.textContent;
+    clearTimeout(flashShare.timer);
     shareBtnEl.textContent = text;
     announce(text); // the label swap alone is not announced (RGAA 7.5)
-    setTimeout(() => { shareBtnEl.textContent = original; }, 1600);
+    flashShare.timer = setTimeout(() => { shareBtnEl.textContent = shareBtnEl.dataset.rest; }, 1600);
   }
 
   function fallbackCopy(text) {
@@ -1131,7 +1155,11 @@
       filtersSummaryEl.textContent = all
         ? t('filtersLabel', 'Filters')
         : fill(t('filtersCounts', 'Filters · {editions}/{editionsTotal} editions, {themes}/{themesTotal} themes'),
-          { editions: eds, editionsTotal: editions.length, themes: ths, themesTotal: hubs.length });
+          // Themes counted without the Untagged hub, which is not one of the
+          // seventeen the rest of the site names (#2506).
+          { editions: eds, editionsTotal: editions.length,
+            themes: hubs.filter((h) => h.type === 'theme' && activeHubs.has(h.id)).length,
+            themesTotal: hubs.filter((h) => h.type === 'theme').length });
     }
     // The hint tells a reader what is behind the disclosure. Once the label
     // reports a count it has already told them, so the hint gets out of the way.
@@ -1275,6 +1303,10 @@
     if (spotlightSet) { sp.set('author', spotlightSet.label); sp.delete('find'); }
     else if (spotlight && findEl && findEl.value.trim()) { sp.set('find', findEl.value.trim()); sp.delete('author'); }
     else { sp.delete('find'); sp.delete('author'); }
+    // A theme page showing its own theme is that page's plain view, and its
+    // clean address is the one with the share card (#2506). Writing
+    // ?themes=X&theme=X there gave a reader a worse URL to copy.
+    if (atThemePageDefault()) { sp.delete('themes'); sp.delete('theme'); }
     history.replaceState(null, '', url.pathname + url.search + url.hash);
   }
 
@@ -1446,8 +1478,18 @@
     if (!s) return null;
     const eq = (v) => String(v || '').toLowerCase() === s;
     const has = (v) => String(v || '').toLowerCase().indexOf(s) !== -1;
+    // A whole word beats a word start, which beats a match inside a word, so
+    // "war" finds a title about war before a surname that starts with it, and a
+    // surname still finds its author (#2507).
+    const esc = s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const L = 'a-z0-9\u00c0-\u024f';
+    const whole = new RegExp('(^|[^' + L + '])' + esc + '($|[^' + L + '])');
+    const start = new RegExp('(^|[^' + L + '])' + esc);
+    const lc = (v) => String(v || '').toLowerCase();
     return authors.find((a) => eq(a.name)) || papers.find((p) => eq(p.title))
-      || authors.find((a) => has(a.name)) || papers.find((p) => has(p.title))
+      || authors.find((a) => whole.test(lc(a.name))) || papers.find((p) => whole.test(lc(p.title)))
+      || authors.find((a) => start.test(lc(a.name))) || papers.find((p) => start.test(lc(p.title)))
+      || papers.find((p) => has(p.title)) || authors.find((a) => has(a.name))
       || null;
   }
 
@@ -1618,7 +1660,9 @@
     return activeHubs.size === 1 && activeHubs.has(hub.id);
   }
 
-  function openHubPanel(hub) {
+  // `opts.boot`: opened by the page itself (a theme page, a ?theme= link),
+  // not by a tap, so it must not scroll the page away from the map (#2506).
+  function openHubPanel(hub, opts) {
     if (!hubPanelEl) return;
     bridge = null;
     pinnedHub = hub;
@@ -1662,6 +1706,7 @@
         ? fill(t('hubShownUnderFilters', ' · {count} shown under the current filters'), { count: shown })
         : '');
 
+    const hadFocus = hubPanelEl.contains(document.activeElement);
     hubBridgesEl.replaceChildren();
     const bridges = hubBridges(hub);
     if (bridges.length) {
@@ -1741,7 +1786,8 @@
     draw();
     // On a phone the panel opens below the map, out of sight of the tap that
     // opened it.
-    if (coarse && hubPanelEl.scrollIntoView) {
+    keepPanelFocus(hadFocus);
+    if (coarse && !(opts && opts.boot) && hubPanelEl.scrollIntoView) {
       hubPanelEl.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
     }
   }
@@ -1749,7 +1795,7 @@
   // The intersection of two themes: the papers that carry both, or the authors
   // who have worked in both (#1468). The count on a bridge chip was the one
   // number on the page you could not get to the papers behind.
-  function openBridge(a, b) {
+  function openBridge(a, b, opts) {
     if (!hubPanelEl) return;
     bridge = { a: a, b: b };
     pinnedHub = null;
@@ -1776,6 +1822,7 @@
 
     // Each side stays one press away, so a bridge is a place to look from
     // rather than a dead end.
+    const hadFocus = hubPanelEl.contains(document.activeElement);
     hubBridgesEl.replaceChildren();
     const lead = document.createElement('span');
     lead.className = 'atlas-hub__lead';
@@ -1799,16 +1846,27 @@
     announce(hubNameEl.textContent + '. ' + hubMetaEl.textContent);
     syncUrl();
     draw();
-    if (coarse && hubPanelEl.scrollIntoView) {
+    keepPanelFocus(hadFocus);
+    if (coarse && !(opts && opts.boot) && hubPanelEl.scrollIntoView) {
       hubPanelEl.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
     }
+  }
+
+  // Pressing a chip in the panel rebuilds the chips, and the pressed button
+  // went with them, dropping keyboard focus to the top of the page (#2507).
+  // Focus moves to the panel's heading, which now names what is shown.
+  function keepPanelFocus(hadFocus) {
+    if (hadFocus && !hubPanelEl.contains(document.activeElement)) hubNameEl.focus({ preventScroll: true });
   }
 
   function closeHubPanel() {
     if (!pinnedHub && !bridge) return;
     pinnedHub = null;
     bridge = null;
+    const hadFocus = hubPanelEl && hubPanelEl.contains(document.activeElement);
     if (hubPanelEl) hubPanelEl.hidden = true;
+    // Hiding the panel would strand focus on a hidden button.
+    if (hadFocus) canvas.focus({ preventScroll: true });
     // A bridge narrows what the map shows and an open panel is in the URL, so
     // closing either has to be written down rather than left behind.
     syncUrl();
@@ -2109,22 +2167,26 @@
 
       resize();
       seedPositions();
+      seededW = W;
       updateZoomUi();
       reheat(320);
       if (urlLens) switchLens(urlLens);
       if (pendingBridge) {
-        openBridge(pendingBridge.a, pendingBridge.b);
+        openBridge(pendingBridge.a, pendingBridge.b, { boot: true });
         pendingBridge = null;
       } else if (pendingHub) {
-        openHubPanel(pendingHub);
+        openHubPanel(pendingHub, { boot: true });
         pendingHub = null;
       }
 
       // Find control (#1154): options, events, and the find= deep link.
       buildFindOptions();
       if (findEl) {
-        findEl.addEventListener('change', () => applyFind(findEl.value));
-        findEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') applyFind(findEl.value); });
+        // Enter fires keydown and then change, and both ran the search, so the
+        // result was announced twice (#2507).
+        let foundFor = null;
+        findEl.addEventListener('change', () => { if (findEl.value !== foundFor) applyFind(findEl.value); foundFor = null; });
+        findEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { foundFor = findEl.value; applyFind(findEl.value); } });
         findEl.addEventListener('input', () => {
           setFindMsg('');
           if (!findEl.value.trim() && (spotlight || spotlightSet)) {
@@ -2153,9 +2215,21 @@
       draw();
     });
 
-  window.addEventListener('resize', () => {
-    resize(); seedPositions(); clampView(); reheat(140);
-  });
+  // A phone's address bar showing or hiding fires resize on every scroll, and
+  // each one re-seeded the layout and set the map moving again (#2507). The
+  // canvas is redrawn at its new size at once, and the layout only re-seeds
+  // when the width settles on a new value.
+  function onResize() {
+    if (seededW < 0) return;  // the data has not arrived yet
+    resize(); clampView(); draw();
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (Math.abs(W - seededW) < 2) return;
+      seededW = W; seedPositions(); clampView(); reheat(140);
+    }, 150);
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(onResize).observe(canvas);
+  else window.addEventListener('resize', onResize);
 
   // Re-read colours on a theme flip and repaint. Year colours depend on
   // light/dark, so rebuild the ramp too. Theme hub colours are fixed hexes,

@@ -37,7 +37,11 @@
   var live;
   function flash(btn, msg) {
     var label = btn.querySelector("[data-cite-label]") || btn;
-    var prev = label.textContent;
+    // The resting label is kept on the element, so a second press inside the
+    // 1.5 s window no longer restores "Copied" as the label (#2507).
+    if (!label.hasAttribute("data-rest")) label.setAttribute("data-rest", label.textContent);
+    var prev = label.getAttribute("data-rest");
+    clearTimeout(label._flashT);
     label.textContent = msg;
     if (!live) {
       live = document.createElement("span");
@@ -47,7 +51,7 @@
     }
     live.textContent = "";
     setTimeout(function () { live.textContent = msg; }, 50);
-    setTimeout(function () { label.textContent = prev; }, 1500);
+    label._flashT = setTimeout(function () { label.textContent = prev; }, 1500);
   }
 
   function fallbackCopy(text, btn) {
