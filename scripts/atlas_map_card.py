@@ -25,13 +25,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Mirrors THEME_WHEEL in src/assets/js/anthology-atlas.js. A hub keeps its
+# Mirrors --atlas-wheel-* in src/assets/css/site.css (#2503). A hub keeps its
 # colour across locales because the wheel is indexed by theme order, not name.
 THEME_WHEEL = [
-    "#0973de", "#10b981", "#8457ea", "#f59e0b", "#e2568c",
-    "#0aa2c0", "#7a9a01", "#b3562e", "#5867dd", "#2e9e6a",
-    "#a855f7", "#d97706", "#3b82f6", "#14b8a6", "#ef4444",
-    "#6366f1", "#059669",
+    "#006cab", "#00a290", "#5a5abd", "#ab5112", "#ea6387",
+    "#0099cf", "#909951", "#e16348", "#905187", "#007551",
+    "#bd75bd", "#cf7e36", "#9087ea", "#487e1b", "#bd2d51",
+    "#ab8709", "#7e6324",
 ]
 INACTIVE = "#9aa7bd"      # --atlas-inactive, the Untagged hub
 INK = "#e8edf7"

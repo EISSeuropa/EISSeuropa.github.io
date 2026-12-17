@@ -245,6 +245,22 @@
 
   function hubColour(h) { return theme.wheel[h.wheel % theme.wheel.length]; }
   function hubFill(h) { return h.type === 'untagged' ? theme.inactive : hubColour(h); }
+  // The count on a hub is 12px bold, so it needs 4.5:1 (#2503). White fails on
+  // the lighter half of the wheel, so each hub takes white or near-black,
+  // whichever contrasts more. `col` is ctx.fillStyle as the canvas normalised
+  // it: "#rrggbb", or "rgba(...)" for a colour with alpha.
+  const inkCache = new Map();
+  function inkOn(col) {
+    if (inkCache.has(col)) return inkCache.get(col);
+    let rgb;
+    if (col.charAt(0) === '#') rgb = [1, 3, 5].map((i) => parseInt(col.substr(i, 2), 16));
+    else rgb = (col.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
+    const lin = rgb.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    const L = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+    const ink = 1.05 / (L + 0.05) >= (L + 0.05) / (0.0058 + 0.05) ? '#fff' : '#0b0f1a';
+    inkCache.set(col, ink);
+    return ink;
+  }
 
   function nodeVisible(n) {
     // Edition (#1153): a paper falls in one edition; an author in several
@@ -571,7 +587,7 @@
       ctx.fill();
       ctx.textAlign = 'center';
       ctx.font = '700 12px Inter, system-ui, sans-serif';
-      ctx.fillStyle = '#fff';
+      ctx.fillStyle = inkOn(ctx.fillStyle);
       ctx.fillText(String(h.count), h.x, h.y + 4);
       ctx.globalAlpha = 1;
     });
@@ -746,13 +762,14 @@
     card.replaceChildren();
 
     if (node.type === 'theme' || node.type === 'untagged') {
-      addEl(card, 'nm', node.name);
-      addEl(card, 'meta', node.count + (node.count === 1 ? ' ' : ' ')
+      // The reader's language for the theme name and the noun (#2511).
+      addEl(card, 'nm', hubLabel(node));
+      addEl(card, 'meta', node.count + ' '
         + (lens === 'authors' ? (node.count === 1 ? t('author', 'author') : t('authors', 'authors'))
-                              : (node.count === 1 ? 'paper' : 'papers')));
+                              : (node.count === 1 ? t('paper', 'paper') : t('papers', 'papers'))));
     } else if (node.type === 'author') {
       addEl(card, 'nm', node.name);
-      const bits = [node.paperCount + (node.paperCount === 1 ? ' paper' : ' papers')];
+      const bits = [node.paperCount + ' ' + (node.paperCount === 1 ? t('paper', 'paper') : t('papers', 'papers'))];
       if (node.years.length) bits.push(node.years.slice().sort((a, b) => a - b).join(', '));
       addEl(card, 'meta', bits.join(' · '));
       if (node.hubs.length) {
@@ -1353,7 +1370,7 @@
         draw();
       });
       b.dataset.edition = e.key;
-      b.title = e.label + ' · ' + e.count + ' papers';
+      b.title = e.label + ' · ' + e.count + ' ' + (e.count === 1 ? t('paper', 'paper') : t('papers', 'papers'));
       yearsEl.appendChild(b);
     });
   }
@@ -2197,14 +2214,16 @@
     const isPhone = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
     const lensStep = { target: '#atlas-lens',
       title: t('tourLensTitle', 'Two lenses over one archive'),
-      body: t('tourLensBody', 'Switch between Papers — one dot per paper, coloured by edition year — and Authors — one dot per person, with co-authorship drawn on top.') };
+      body: t('tourLensBody', 'Switch between Papers, one dot per paper, coloured by its research theme, and Authors, one dot per person, with co-authorship drawn on top.') };
     const themesStep = { target: '#atlas-themes',
       title: t('tourThemesTitle', 'Spotlight a research theme'),
       body: t('tourThemesBody', 'Each labelled hub is one research theme. Toggle a chip to fade the rest; drag a hub on the map to pull its cluster apart.') };
     const stageStep = { target: '.atlas-stage',
       title: t('tourStageTitle', 'Read the map'),
-      body: t('tourStageBody', 'Solid dots have an Anthology page; hollow rings are programme entries without one yet. Hover any dot for details, and click through to the Anthology.') };
-    const statsStep = { target: '#atlas-stats',
+      body: t('tourStageBody', 'Solid dots have an Anthology page; hollow rings are programme entries without one yet. Point at or tap any dot for details, then follow it through to the Anthology.') };
+    // The figures row shows in the Authors lens only, so the step asks for
+    // that lens (#2502). It was filtered out as hidden and never shown.
+    const statsStep = { target: '#atlas-stats', lens: 'authors',
       title: t('tourStatsTitle', 'The corpus at a glance'),
       body: t('tourStatsBody', 'These figures are generated from the same data as the Anthology, so they update as the archive grows.') };
     const editionsStep = { target: '#atlas-years',
@@ -2218,15 +2237,17 @@
       { target: '#atlas-legend',
         title: t('tourLegendTitle', 'What the markers mean'),
         body: t('tourLegendBody', 'The legend decodes the dot styles: a landing page vs a programme-only entry, a Best Paper Prize ring, and a published version on record.') },
-      statsStep,
       { target: '#atlas-authoropts', lens: 'authors',
         title: t('tourCollabTitle', 'Collaboration, up close'),
         body: t('tourCollabBody', '‘Collaborators only’ hides solo authors so the co-authorship clusters stand out. We’ve switched you to the Authors lens to show it.') },
+      statsStep,
     ];
     // The welcome strip used to teach the editions filter in its tip list, and
     // that list went in #1444, so the phone tour picks the step up rather than
     // letting the lesson fall between the two.
-    const mobileSteps = [lensStep, editionsStep, themesStep, stageStep, statsStep];
+    // No stats step on a phone: it needs the Authors lens, which the phone
+    // tour does not switch to.
+    const mobileSteps = [lensStep, editionsStep, themesStep, stageStep];
     const rawSteps = isPhone ? mobileSteps : desktopSteps;
     // Drop steps whose target is absent/hidden/zero-size. A lens:'authors'
     // step is kept (onStep un-hides its row) as long as there are authors.

@@ -265,7 +265,9 @@
         if (saved && saved !== current && current === 'en' && saved !== 'en') {
           var alt = document.querySelector('link[rel="alternate"][hreflang="' + saved + '"]');
           if (alt && alt.href && alt.href !== location.href) {
-            location.replace(alt.href);
+            // Carry the query and hash across (#2505): ?person=, ?themes= and
+            // every shared filter used to land on the bare translated page.
+            location.replace(alt.href + location.search + location.hash);
           }
         }
       } catch(_) {}

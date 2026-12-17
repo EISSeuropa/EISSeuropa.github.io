@@ -99,7 +99,7 @@
 <div class="paper-export" data-paper-export hidden>
   <button type="button" class="btn btn-secondary btn-sm" data-export-format="bib">{{ icon("download") }} <span data-export-text>{{ p18n.exportBib }}</span></button>
   <button type="button" class="btn btn-secondary btn-sm" data-export-format="ris">{{ icon("download") }} <span data-export-text>{{ p18n.exportRis }}</span></button>
-  <span class="paper-export__hint muted"></span>
+  <span class="paper-export__hint muted" role="status" data-unavailable="{{ p18n.exportUnavailable }}"></span>
 </div>
 </div>
 
@@ -131,7 +131,7 @@
       {% if p.publishedUrl %}data-published="1"{% endif %}
       {% if p.prize %}data-prize="1"{% endif %}>
     <article class="paper-card">
-      <h2 class="paper-title" lang="en">{% if p.paperUrl %}<a href="{{ p.paperUrl }}">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}{%- if p.publishedUrl %}<span class="paper-pub-chip" lang="en" title="A published version of this paper exists">Published</span>{% endif %}{%- if p.prize %}<span class="paper-prize-chip" lang="en" title="{{ p.prize.award }} — EISS × {{ p.prize.partner }}">{{ icon("award") }} {{ p.prize.award }}</span>{% endif %}</h2>
+      <h2 class="paper-title" lang="en">{% if p.paperUrl %}<a href="{{ p.paperUrl }}">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}{%- if p.publishedUrl %}<span class="paper-pub-chip" title="{{ p18n.publishedTitle }}">{{ p18n.publishedChip }}</span>{% endif %}{%- if p.prize %}<span class="paper-prize-chip" lang="en" title="{{ p.prize.award }} — EISS × {{ p.prize.partner }}">{{ icon("award") }} {{ p.prize.award }}</span>{% endif %}</h2>
       {%- if p.authorsLinked.length %}
       {# Authors that are EISS board / community members link through to their
          profile page (the by-paper → by-person cross-link); others are plain. #}
