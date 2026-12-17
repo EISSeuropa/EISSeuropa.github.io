@@ -158,14 +158,14 @@
     "src/policy.njk": {
       "fr": {
         "file": "src/policy.fr.njk",
-        "source_sha1": "42fee3471c2e4334ac0d9c516d4eb33a65f7433c",
-        "translated_on": "2026-12-16",
+        "source_sha1": "0f7a85f4907d2afed5c7687e57dfb8e8ef988cf5",
+        "translated_on": "2026-12-17",
         "status": "beta"
       },
       "de": {
         "file": "src/policy.de.njk",
-        "source_sha1": "42fee3471c2e4334ac0d9c516d4eb33a65f7433c",
-        "translated_on": "2026-12-16",
+        "source_sha1": "0f7a85f4907d2afed5c7687e57dfb8e8ef988cf5",
+        "translated_on": "2026-12-17",
         "status": "beta"
       }
     },

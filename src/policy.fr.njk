@@ -129,17 +129,32 @@ alternates:
 
       <h2>4. Stockage navigateur</h2>
       <p>
-        Le site utilise une entrée <strong>localStorage</strong>, <code>eiss-theme</code>, pour
-        se souvenir si vous avez configuré manuellement le site en mode clair ou sombre. Elle est
-        écrite dans votre navigateur uniquement lorsque vous cliquez sur le bouton de bascule de
-        thème dans l'en-tête. Elle contient la valeur littérale <code>« light »</code> ou
-        <code>« dark »</code> et n'est jamais transmise à nous ou à quiconque. Vous pouvez la
-        supprimer en effaçant les données de site de votre navigateur pour
-        <code>eiss-europa.com</code>.
+        Le site conserve quelques entrées <strong>localStorage</strong> dans votre navigateur.
+        Chacune n'est écrite que lorsque vous faites ce dont elle se souvient, aucune n'est jamais
+        transmise à nous ou à quiconque, et vous pouvez toutes les supprimer en effaçant les
+        données de site de votre navigateur pour <code>eiss-europa.com</code>.
       </p>
+      <ul>
+        <li>
+          <code>eiss-theme</code> se souvient si vous avez mis le site en mode clair ou sombre avec
+          le bouton de bascule de thème dans l'en-tête. Elle contient la valeur
+          <code>« light »</code> ou <code>« dark »</code>.
+        </li>
+        <li>
+          <code>eiss-reading-list</code> contient les communications que vous enregistrez dans votre
+          <a href="/reading-list.fr.html">liste de lecture</a> (leurs adresses sur ce site) et le nom
+          que vous donnez à la liste. Un lien que vous partagez contient la liste elle-même, et non
+          une référence à quelque chose que nous conservons.
+        </li>
+        <li>
+          <code>eiss-atlas-tour-seen</code> indique que vous avez vu ou passé la visite guidée de
+          l'Atlas de l'Anthologie, et <code>eiss-whats-new-dismissed-&lt;version&gt;</code> que vous
+          avez fermé un bandeau « Nouveautés ».
+        </li>
+      </ul>
       <p>
-        Ce n'est pas un cookie. Elle ne peut pas être lue par des scripts tiers et ne vous suit pas
-        sur d'autres sites.
+        Ce ne sont pas des cookies. Elles ne peuvent pas être lues par des scripts tiers et ne vous
+        suivent pas sur d'autres sites.
       </p>
 
       <h2>5. Services tiers</h2>
@@ -321,7 +336,7 @@ alternates:
         France
       </p>
 
-      <p class="meta">Dernière mise à jour : 16 décembre 2026.</p>
+      <p class="meta">Dernière mise à jour : 17 décembre 2026.</p>
     </article>
   </div>
 </section>

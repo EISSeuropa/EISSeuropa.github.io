@@ -200,6 +200,9 @@
            as &#39; — a literal # in the attribute, which the link checker
            reads as an anchor. Browsers cope, the checker rightly does not. #}
         <a class="btn btn-secondary btn-sm" href="/anthology-atlas{{ sfx }}.html?find={{ paper.title | urlencode | replace("'", "%27") }}">{{ icon("share-2") }} {{ pt.seeAtlas }}</a>
+        {#- Reading list (#2526): shown by reading-list.js. -#}
+        <button type="button" class="btn btn-secondary btn-sm reading-add" data-reading-add="{{ paper.slug }}" aria-pressed="false" hidden>{{ icon("bookmark") }} {{ i18n[_pl].reading.save }}</button>
+        <a class="reading-link" data-reading-link hidden href="/reading-list{{ sfx }}.html"><span data-reading-link-label>{{ i18n[_pl].reading.title }}</span></a>
       </p>
       {# Cite this paper (#805). When the paper has a confirmed publication the
          cite controls live in the published-version card above (the citation is
@@ -315,3 +318,4 @@
 </script>
 <script src="{{ '/assets/js/paper-cite.js' | bust }}" defer></script>
 <script src="{{ '/assets/js/paper-back.js' | bust }}" defer></script>
+{% include "reading-script.njk" %}

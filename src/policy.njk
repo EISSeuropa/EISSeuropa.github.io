@@ -120,15 +120,31 @@ alternates:
 
       <h2>4. Browser storage</h2>
       <p>
-        The site uses one <strong>localStorage</strong> entry, <code>eiss-theme</code>, to
-        remember whether you have manually set the site to light or dark mode. It is written
-        to your browser only when you click the theme-toggle button in the header. It contains
-        the literal value <code>"light"</code> or <code>"dark"</code> and is never transmitted
-        to us or to anyone else. You can remove it by clearing your browser's site data for
+        The site keeps a few <strong>localStorage</strong> entries in your browser. Each is written
+        only when you do the thing it remembers, none is ever transmitted to us or to anyone else,
+        and you can remove them all by clearing your browser's site data for
         <code>eiss-europa.com</code>.
       </p>
+      <ul>
+        <li>
+          <code>eiss-theme</code> remembers whether you set the site to light or dark mode with the
+          theme-toggle button in the header. It holds the value <code>"light"</code> or
+          <code>"dark"</code>.
+        </li>
+        <li>
+          <code>eiss-reading-list</code> holds the papers you save to your
+          <a href="/reading-list.html">reading list</a> (their web addresses on this site) and the
+          name you give the list. A link you share contains the list itself, not a reference to
+          anything stored by us.
+        </li>
+        <li>
+          <code>eiss-atlas-tour-seen</code> records that you have seen or skipped the guided tour of
+          the Anthology Atlas, and <code>eiss-whats-new-dismissed-&lt;version&gt;</code> that you
+          closed a "What's new" banner.
+        </li>
+      </ul>
       <p>
-        This is not a cookie. It cannot be read by third-party scripts and does not follow you
+        These are not cookies. They cannot be read by third-party scripts and do not follow you
         across other sites.
       </p>
 
@@ -304,7 +320,7 @@ alternates:
         France
       </p>
 
-      <p class="meta">Last updated: 16 December 2026.</p>
+      <p class="meta">Last updated: 17 December 2026.</p>
     </article>
   </div>
 </section>

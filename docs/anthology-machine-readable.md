@@ -504,6 +504,26 @@ file, and every figure is also in a table. English only for now.
 the programme until #2524, so its 2025 figures moved from 47 papers to 44.
 `scripts/test-corpus.mjs` checks that the report and the Anthology agree.
 
+## 7. Reading lists
+
+Tracked in [#2526](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2526).
+A reader saves papers with the bookmark button on a paper page, on a row of
+the by-paper view or on an author page, and finds them on
+`/reading-list.html` (FR and DE beside it). The list lives in the reader's
+browser only, as `localStorage["eiss-reading-list"]` =
+`{v: 1, title, items: [slug, ...]}`, at most 200 papers. The privacy notice
+(§4, all three languages) names the entry.
+
+The list page reads `/data/reading-index.json` (`src/_data/readingIndex.js`):
+one entry per paper with a slug, `[code, title, authors, edition label, year,
+link]`. The code is five base-36 digits of an FNV-1a hash of the slug, and
+the build fails if two papers share one. A shared link carries the codes,
+`/reading-list.html?r=0ugz8.1q0do&t=Week%203`, and opens read-only with a
+button that adds those papers to the reader's own list. A code changes only
+when its paper's slug does. Exports reuse `/data/citations.json`, in list
+order. `scripts/test-reading-list.mjs` covers the state, the share link and
+the exports, and runs in the Build sanity workflow.
+
 ---
 
 ## Files at a glance
@@ -533,6 +553,8 @@ the programme until #2524, so its 2025 figures moved from 47 papers to 44.
 | `src/_data/badges.js` / `src/badge-svg.njk` | The per-edition badges. |
 | `src/_includes/badge-embed.njk` | The badge snippet on paper and author pages. |
 | `src/_data/fieldReport.js` / `src/anthology-report.njk` | The field in numbers. |
+| `src/_data/readingIndex.js` / `src/reading-index-json.njk` | The reading-list index and share codes. |
+| `src/assets/js/reading-list.js` / `src/_includes/reading-list-page.njk` | Save buttons and the reading list page. |
 
 
 ---

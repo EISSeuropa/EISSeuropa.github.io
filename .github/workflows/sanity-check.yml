@@ -102,6 +102,9 @@ jobs:
       - name: Test the Anthology topic search
         run: node --test scripts/test-anthology-topic.mjs
 
+      - name: Test reading lists
+        run: node --test scripts/test-reading-list.mjs
+
       - name: Run build-sanity check
         run: node scripts/check-build-sanity.mjs
 

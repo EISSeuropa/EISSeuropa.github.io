@@ -60,7 +60,8 @@ eleventyComputed:
       <h2 class="author-section-title">Papers</h2>
       <ol class="author-papers" role="list">
         {%- for p in a.papers %}
-        <li class="author-paper">
+        <li class="author-paper{% if p.slug %} author-paper--save{% endif %}">
+          {%- if p.slug %}<button type="button" class="reading-save" data-reading-add="{{ p.slug }}" aria-pressed="false" aria-label="{{ i18n.en.reading.save }}" hidden>{{ icon("bookmark") }}</button>{% endif %}
           <p class="author-paper-meta">
             <a href="{{ p.programmeUrl or p.conferenceUrl }}" lang="en">{{ p.event }}</a>
             {%- if p.city %}<span aria-hidden="true"> · </span><span class="sr-only">, </span>{{ p.city }}{% endif %}
@@ -147,3 +148,4 @@ eleventyComputed:
 }
 </script>
 <script src="{{ '/assets/js/paper-cite.js' | bust }}" defer></script>
+{% include "reading-script.njk" %}
