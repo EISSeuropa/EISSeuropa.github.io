@@ -3,13 +3,14 @@ name: whats-new-banner
 description: "Discipline for the site-wide \"What's New\" announcement banner driven by src/data/whats-new.json: when activating it is justified, when it is not, the 3-4 per year cadence, and how to update the file. Use when asked to activate, update, or retire the banner."
 ---
 
-# 12. "What's New" banner discipline
+# "What's New" banner discipline
 
 The site carries a sparingly-used site-wide announcement banner driven
 by `src/data/whats-new.json`. When `active: true`, every page shows a
 small dismissible bar above the sticky-chrome. Each visitor sees a given
 banner at most once (dismissed state lives in `localStorage` keyed by
-`version`). The JS render lives at the bottom of `src/assets/js/theme.js`.
+`version`). The JS render is in `src/assets/js/theme.js`, in the block
+that fetches `/data/whats-new.json`.
 
 ### When to activate
 

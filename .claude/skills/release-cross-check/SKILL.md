@@ -3,7 +3,7 @@ name: release-cross-check
 description: "Release-time six-point cross-check for EISS: the roadmap, sitemap, translations, repo docs, Anthology abstract-coverage and team-announcement surfaces (the For the team note, the dashboard release card, the EISS release notes email, the news item) to verify before cutting a minor or major release, plus milestone hygiene. Use when cutting a release, running scripts/release.sh, or asked what to check before a release. Skip for patch releases."
 ---
 
-# 5. Release-time six-point cross-check (minor / major only)
+# Release-time six-point cross-check (minor / major only)
 
 Every **minor (`X.Y.0` where `Y > prev`) or major (`X.0.0`)
 release** should trigger a deliberate check across six surfaces
@@ -27,8 +27,8 @@ same release. If yes but too big to fit, open a tracking issue
   attribute so it no longer renders a progress bar. The next planned
   card is auto-promoted to *In progress* by `roadmap-progress.js`.
 
-  **`scripts/release.sh` now offers to do this**, showing the diff and
-  applying it only on an explicit `y` (#280). To do it outside a
+  `scripts/release.sh` offers to do this, showing the diff and
+  applying it only on an explicit `y`. To do it outside a
   release, or to check what it would change:
 
   ```bash
