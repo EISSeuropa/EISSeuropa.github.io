@@ -11150,18 +11150,21 @@ a.profile-pub-title:hover { text-decoration: underline; }
 .atlas-share:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* The current view as a list (#1446). Closed by default, so its links stay
    out of the tab order until someone asks for them. */
-.atlas-list { margin: var(--space-3) 0 0; }
+.atlas-list { margin: var(--space-5) 0 0; border-top: 1px solid var(--border); }
+/* The four disclosures under the map (list, key, theme pairs, themes) share
+   one look since #2531: a row each with a hairline between, the same type and
+   ink. They were four sizes and two colours. */
 .atlas-list__summary {
-  cursor: pointer; font-size: var(--fs-sm); font-weight: 600; color: var(--accent);
-  padding: 6px 0;
+  cursor: pointer; padding: 12px 0;
+  font-size: var(--fs-sm); font-weight: 600; color: var(--text);
 }
 .atlas-list__summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* Map key (legend and interaction hints), closed by default. Same text
    disclosure as the list above. */
-.atlas-key { margin: 0; }
+.atlas-key { margin: 0; border-top: 1px solid var(--border); }
 .atlas-key__summary {
-  cursor: pointer; font-size: var(--fs-sm); font-weight: 600; color: var(--accent);
-  padding: 6px 0;
+  cursor: pointer; padding: 12px 0;
+  font-size: var(--fs-sm); font-weight: 600; color: var(--text);
 }
 .atlas-key__summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .atlas-list__lede { font-size: var(--fs-sm); margin: 2px 0 10px; }
@@ -11201,20 +11204,11 @@ a.profile-pub-title:hover { text-decoration: underline; }
    grid scrolls inside its own container rather than the page scrolling
    sideways. */
 .atlas-matrix {
-  margin-top: var(--space-5);
+  margin: 0; border-top: 1px solid var(--border);
 }
 .atlas-matrix__summary {
-  cursor: pointer;
-  /* max-content alone made the marker sit at its intrinsic 371px on a 375px
-     phone, which pushed the page 16px sideways. Capping it lets the label
-     wrap instead. */
-  width: max-content;
-  max-inline-size: 100%;
-  font-size: var(--fs-sm);
-  color: var(--accent);
-}
-.atlas-matrix__summary:hover {
-  color: var(--accent-hover);
+  cursor: pointer; padding: 12px 0;
+  font-size: var(--fs-sm); font-weight: 600; color: var(--text);
 }
 /* The grid and the ranked list are two shapes of one dataset, and exactly one
    of them is displayed at any width. `display: none` also removes the other
@@ -11310,6 +11304,17 @@ a.profile-pub-title:hover { text-decoration: underline; }
 
 /* The corpus over time (#1192), under the map where a time axis belongs. */
 .atlas-time { margin-top: var(--space-3); }
+/* On a phone the row label goes (the group keeps its name), so the play
+   button, the slider and the edition fit on one line (#2531). */
+@media (max-width: 640px) {
+  .atlas-time { flex-wrap: nowrap; }
+  .atlas-time .lbl {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+  .atlas-time__range { min-width: 0; }
+  .atlas-time__label { min-width: 0; white-space: nowrap; }
+}
 /* Icon button (#1508): a round target with a play or pause glyph, which is
    what every media control on the web looks like, rather than the words. */
 .atlas-time__play {
@@ -11347,12 +11352,20 @@ a.profile-pub-title:hover { text-decoration: underline; }
   background: var(--text-subtle);
 }
 .atlas-finding.is-action {
-  font: inherit; font-size: var(--fs-sm); font-weight: 600;
+  font: inherit; font-size: var(--fs-sm); font-weight: 400;
   cursor: pointer; padding: 0; border: 0; background: none;
-  color: var(--accent); text-align: left;
+  color: var(--text); text-align: left;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+  text-decoration-color: var(--accent);
 }
-.atlas-finding.is-action::before { background: var(--accent); }
-.atlas-finding.is-action:hover { text-decoration: underline; }
+.atlas-finding.is-action:hover { color: var(--accent); }
+/* One remark per line on a phone, in the same weight: the bold one read as a
+   heading (#2531). */
+@media (max-width: 640px) {
+  .atlas-findings { flex-direction: column; gap: 6px; }
+  .atlas-finding { align-items: baseline; }
+  .atlas-finding::before { transform: translateY(-2px); }
+}
 .atlas-finding.is-action:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* Theme hub panel (#1465). Sits under the map, in the same frosted-surface
@@ -11416,17 +11429,21 @@ a.profile-pub-title:hover { text-decoration: underline; }
 .atlas-legend .sw-collab { background: var(--accent); box-shadow: 0 0 0 1.5px var(--surface-strong); }
 .atlas-legend .sw-solo { background: var(--atlas-inactive); }
 .atlas-legend .sw-coauthor { background: var(--atlas-edge); width: 16px; height: 3px; border-radius: 2px; vertical-align: 2px; }
-@media (max-width: 640px) { #atlas-canvas { height: 480px; } }
+/* A phone stage is portrait and tall: 17 named themes did not fit at 480px. */
+@media (max-width: 640px) { #atlas-canvas { height: 600px; } }
 
 /* Theme wayfinding under the map (#1255). Own prefix per rule §15. */
-.atlas-themes { margin: var(--space-6) 0 0; }
-.atlas-themes__summary { cursor: pointer; }
+.atlas-themes { margin: 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.atlas-themes__summary {
+  cursor: pointer; padding: 12px 0;
+  font-size: var(--fs-sm); font-weight: 600; color: var(--text);
+}
 .atlas-themes__summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .atlas-themes__h {
   display: inline;
-  font-size: var(--fs-md);
+  font: inherit;
   margin: 0;
-  color: var(--text);
+  color: inherit;
 }
 .atlas-themes__more[open] > .atlas-themes__list { margin-block-start: var(--space-3); }
 .atlas-themes__list {
