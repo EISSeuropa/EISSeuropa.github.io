@@ -53,7 +53,8 @@
   <meta name="citation_publication_date" content="{{ paper.year }}">
   <meta name="citation_conference_title" content="{{ paper.conferenceName }}">
   {%- if paper.doi %}<meta name="citation_doi" content="{{ paper.doi }}">{% endif %}
-  {%- if paper.publishedUrl %}<meta name="citation_fulltext_world_readable" content="">{% endif %}
+  {#- No citation_fulltext_world_readable (#2504): Scholar reads it as "the
+      full text on this page is free", and these pages hold no full text. -#}
   {%- endif %}
 
   {# Citation metadata for the deposited corpus, on pages that set

@@ -241,19 +241,22 @@
   }
 
   // Restore all five controls from the URL on load (deep link / Back).
+  // Only when the URL names this view, or the people filter's ?q= and
+  // ?theme= would land here too (#2508).
+  var ownsUrl = new URL(window.location.href).searchParams.get("view") === "papers";
   function restore(param, sel) {
-    if (!sel) return;
+    if (!sel || !ownsUrl) return;
     var v = new URL(window.location.href).searchParams.get(param);
     if (v && [].some.call(sel.options, function (o) { return o.value === v; })) sel.value = v;
   }
   restore("event", eventSel);
   restore("theme", themeSel);
   restore("sort", sortEl);
-  if (pubCheck && new URL(window.location.href).searchParams.get("published") === "1") pubCheck.checked = true;
-  if (prizeCheck && new URL(window.location.href).searchParams.get("prize") === "1") prizeCheck.checked = true;
+  if (ownsUrl && pubCheck && new URL(window.location.href).searchParams.get("published") === "1") pubCheck.checked = true;
+  if (ownsUrl && prizeCheck && new URL(window.location.href).searchParams.get("prize") === "1") prizeCheck.checked = true;
   if (moreEl && ((sortEl && sortEl.value !== "edition-desc") ||
       (pubCheck && pubCheck.checked) || (prizeCheck && prizeCheck.checked))) moreEl.open = true;
-  var qParam = new URL(window.location.href).searchParams.get("q");
+  var qParam = ownsUrl ? new URL(window.location.href).searchParams.get("q") : null;
   if (findEl && qParam) findEl.value = qParam;
   apply();
 })();

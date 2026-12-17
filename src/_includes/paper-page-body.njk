@@ -272,18 +272,18 @@
 {
   "@context": "https://schema.org",
   "@type": "ScholarlyArticle",
-  "headline": {{ paper.title | dump | safe }},
-  "name": {{ paper.title | dump | safe }},
-  "author": [{% for a in paper.authorNames %}{ "@type": "Person", "name": {{ a | dump | safe }} }{% if not loop.last %}, {% endif %}{% endfor %}],
+  "headline": {{ paper.title | jsonScript | safe }},
+  "name": {{ paper.title | jsonScript | safe }},
+  "author": [{% for a in paper.authorNames %}{ "@type": "Person", "name": {{ a | jsonScript | safe }} }{% if not loop.last %}, {% endif %}{% endfor %}],
   "datePublished": "{{ paper.year }}",
-  "isPartOf": { "@type": "Event", "name": "European Security Studies Conference {{ paper.year }}" },
+  "isPartOf": { "@type": "Event", "name": {{ paper.conferenceName | jsonScript | safe }} },
   "publisher": { "@type": "Organization", "name": "European Initiative for Security Studies" },
-  {% if paper.abstract %}"abstract": {{ paper.abstract | dump | safe }},{% endif %}
+  {% if paper.abstract %}"abstract": {{ paper.abstract | jsonScript | safe }},{% endif %}
   "inLanguage": "{{ _pl }}",
   {%- if _pl != "en" %}
-  "translationOfWork": { "@id": {{ (site.url + "/papers/" + paper.slug + ".html") | dump | safe }} },
+  "translationOfWork": { "@id": {{ (site.url + "/papers/" + paper.slug + ".html") | jsonScript | safe }} },
   {%- endif %}
-  "url": {{ (site.url + "/papers/" + paper.slug + sfx + ".html") | dump | safe }}
+  "url": {{ (site.url + "/papers/" + paper.slug + sfx + ".html") | jsonScript | safe }}
 }
 </script>
 

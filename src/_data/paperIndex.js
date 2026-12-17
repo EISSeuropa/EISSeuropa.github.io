@@ -21,6 +21,7 @@
  * edition page.
  */
 const corpus = require("./corpus.js");
+const nameKey = require("./nameKey.js");
 
 // ── Theme facet (local to this feature) ─────────────────────────────────
 // Keyword rules matched against a paper's session/panel title. A paper may
@@ -123,26 +124,35 @@ function affiliationsOf(authors) {
 }
 
 // ── Flatten + dedup ──────────────────────────────────────────────────────
-// corpus.papers is already one row per contribution. Dedup defensively on
-// (normalised title + year): the same paper should not appear twice for one
-// edition. We keep the first occurrence (corpus orders newest-first, title
-// ascending), merging author lists if a later duplicate carries extra names.
+// corpus.papers is already one row per contribution. Dedup defensively: the
+// same paper should not appear twice for one event (the 2025 posters are
+// transcribed in two "continued" slots). Two rows are the same paper when they
+// share the normalised title, the year, the event AND at least one author. The
+// author test is what keeps apart contributions that only share a generic
+// title: the six one-person "Roundtable contribution" entries at the 2024
+// Ukraine conference were once merged into one six-author paper, which
+// invented fifteen co-authorships (#2501). We keep the first occurrence
+// (corpus orders newest-first, title ascending), merging author lists if a
+// later duplicate carries extra names.
 const normTitle = (s) =>
   String(s || "")
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/\s+/g, " ")
     .trim();
 
-const byKey = new Map();
+const byKey = new Map(); // title::year::event -> rows already kept under it
+const rows = [];
 for (const p of corpus.papers || []) {
   if (!p.title) continue;
-  const key = `${normTitle(p.title)}::${p.year || ""}`;
+  const key = `${normTitle(p.title)}::${p.year || ""}::${p.conferenceSlug || ""}`;
   const authors = (p.authors || []).map((a) => a.name).filter(Boolean);
-  if (byKey.has(key)) {
+  const keys = new Set(authors.map(nameKey).filter(Boolean));
+  const candidates = byKey.get(key) || [];
+  const row = candidates.find((r) => r.authors.some((n) => keys.has(nameKey(n))));
+  if (row) {
     // merge any author the earlier row missed (rare, but keeps the byline complete)
-    const row = byKey.get(key);
     for (const name of authors) if (!row.authors.includes(name)) row.authors.push(name);
     for (const aff of affiliationsOf(p.authors)) if (!row.affiliations.includes(aff)) row.affiliations.push(aff);
     // A paper counts as eligible if any of its merged instances sits in a
@@ -151,7 +161,7 @@ for (const p of corpus.papers || []) {
     if (p.abstract && !row.abstract) row.abstract = p.abstract;
     continue;
   }
-  byKey.set(key, {
+  const fresh = {
     title: p.title,
     authors, // array of display names
     affiliations: affiliationsOf(p.authors), // distinct affiliation strings
@@ -169,10 +179,13 @@ for (const p of corpus.papers || []) {
     doi: p.doi || null,
     prize: p.prize || null, // Best Paper Prize winner (badge + always a landing page)
     datasets: p.datasets || null, // confirmed datasets (a landing page, no "Published" chip)
-  });
+  };
+  candidates.push(fresh);
+  byKey.set(key, candidates);
+  rows.push(fresh);
 }
 
-const papers = [...byKey.values()].sort(
+const papers = rows.sort(
   (a, b) => (b.year || 0) - (a.year || 0) || a.title.localeCompare(b.title)
 );
 
@@ -267,8 +280,40 @@ const themes = THEME_ORDER.map((name) => ({
   .filter((t) => t.count > 0)
   .sort((a, b) => themeRank.get(a.name) - themeRank.get(b.name));
 
+// ── Themes per person (#2508) ──────────────────────────────────────────────
+// The by-person view used corpus.js's panel-title themes while this index adds
+// the abstract-derived ones (#1186), so 108 people carried a different theme
+// set from their own papers and a theme filter disagreed between the two tabs.
+// A person's themes are now the union of their papers' themes here, joined by
+// paper slug, as the stable keys the by-person filter speaks.
+const keyByEnglishName = new Map(
+  Object.entries(corpus.themeLabels).map(([key, label]) => [label.en, key])
+);
+const themesBySlug = new Map(papers.map((p) => [p.slug, p.theme]));
+// A merged duplicate keeps the first row's slug, so a person may hold the slug
+// of the dropped twin. Fall back to the title within the same year.
+const themesByTitle = new Map(papers.map((p) => [`${normTitle(p.title)}::${p.year}`, p.theme]));
+const keyRank = new Map(Object.keys(corpus.themeLabels).map((k, i) => [k, i]));
+const speakerThemes = {};
+for (const s of corpus.speakers || []) {
+  const keys = new Set(s.themes || []);
+  for (const sp of s.papers || []) {
+    const names = themesBySlug.get(sp.slug) || themesByTitle.get(`${normTitle(sp.title)}::${sp.year}`) || [];
+    for (const n of names) if (keyByEnglishName.has(n)) keys.add(keyByEnglishName.get(n));
+  }
+  speakerThemes[s.slug] = [...keys].sort((a, b) => keyRank.get(a) - keyRank.get(b));
+}
+const peopleThemes = (corpus.themes || []).map((t) => ({
+  ...t,
+  count: Object.values(speakerThemes).filter((ks) => ks.includes(t.key)).length,
+}));
+
 module.exports = {
   papers,
+  // Theme keys per person slug, and the by-person filter list counted from
+  // them (#2508).
+  speakerThemes,
+  peopleThemes,
   years,
   editions,
   themes,
@@ -287,7 +332,9 @@ module.exports = {
   themeDot: Object.fromEntries(themes.map((t, i) => [t.name, `var(--atlas-wheel-${i})`])),
   stats: {
     paperCount: papers.length,
-    editions: [...new Set(papers.map((p) => p.programmeUrl))].filter(Boolean).length,
+    // Distinct events, by their edition page (#2510). The programme URL carries
+    // a per-paper anchor, so counting it gave one edition per paper.
+    editions: editions.length,
     firstYear: years.length ? Math.min(...years.map((y) => y.year)) : null,
     lastYear: years.length ? Math.max(...years.map((y) => y.year)) : null,
     taggedPapers: papers.filter((p) => p.theme.length).length,

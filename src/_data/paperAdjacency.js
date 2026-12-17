@@ -31,6 +31,18 @@ const WEIGHT_THEME = 2;
 const WEIGHT_SEMANTIC = 10;
 const SEMANTIC_FLOOR = 0.55;
 
+// A panel whose title names no subject says nothing about what two papers
+// share (#2509): poster sessions, and slot numbers such as the 2019 "Session
+// I" to "IV". Sharing one scores nothing, or a poster-session neighbour on an
+// unrelated subject outranks a close text match. The same two classes
+// scripts/untagged-papers.mjs reports, which imports these patterns.
+const POSTER_PANEL = /poster/i;
+const PLACEHOLDER_PANEL = /^(session|panel|paper session)\s*[IVXLC0-9]+\s*$/i;
+function subjectPanel(panel) {
+  const t = String(panel || "").trim();
+  return !!t && !POSTER_PANEL.test(t) && !PLACEHOLDER_PANEL.test(t);
+}
+
 // Per-paper matching sets, built once so the pairwise loop stays cheap.
 function indexOf(papers) {
   return papers.map((p) => ({
@@ -54,7 +66,7 @@ function neighbours(papers, max, similar) {
       for (const k of meta[j].authorKeys) if (meta[i].authorKeys.has(k)) sharedAuthors++;
       let sharedThemes = 0;
       for (const t of meta[j].themes) if (meta[i].themes.has(t)) sharedThemes++;
-      const samePanel = p.panel && q.panel === p.panel && q.year === p.year;
+      const samePanel = subjectPanel(p.panel) && q.panel === p.panel && q.year === p.year;
       const sim = sims.get(q.slug) || 0;
       const score =
         sharedAuthors * WEIGHT_AUTHOR +
@@ -73,4 +85,4 @@ function neighbours(papers, max, similar) {
   });
 }
 
-module.exports = { neighbours, WEIGHT_AUTHOR, WEIGHT_PANEL, WEIGHT_THEME, WEIGHT_SEMANTIC };
+module.exports = { neighbours, subjectPanel, POSTER_PANEL, PLACEHOLDER_PANEL, WEIGHT_AUTHOR, WEIGHT_PANEL, WEIGHT_THEME, WEIGHT_SEMANTIC };

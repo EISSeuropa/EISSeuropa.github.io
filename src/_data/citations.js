@@ -16,6 +16,7 @@
 const paperIndex = require("./paperIndex.js");
 const paperLinks = require("./paperLinks.json");
 const site = require("./site.js");
+const { splitName } = require("./corpus.js");
 
 // Every paper page offers a citation export (#805). When a confirmed
 // publication exists, the citation describes the PUBLISHED work (title,
@@ -49,6 +50,36 @@ function bibtexValue(s) {
     .replace(/[\\&%$#_{}~^]/g, (c) => LATEX_ESCAPES[c])
     .replace(/\b[A-Z][A-Z0-9]+\b/g, (m) => `{${m}}`);
 }
+// A title in sentence case uses capitals only for proper nouns, so those words
+// are brace-protected too, or a style that sentence-cases titles prints
+// "europe" (#2504). A Title Case title cannot say which capitals are proper
+// nouns, so it keeps the acronym protection only and prints as written in
+// styles that keep title case.
+function isSentenceCase(title) {
+  const words = String(title).split(/\s+/).slice(1).filter((w) => /^\p{L}{4,}/u.test(w));
+  if (words.length < 3) return false;
+  const capped = words.filter((w) => /^\p{Lu}\p{Ll}/u.test(w)).length;
+  return capped / words.length < 0.5;
+}
+function bibtexTitle(title) {
+  const v = bibtexValue(title);
+  if (!isSentenceCase(title)) return v;
+  let first = true;
+  return v.replace(/(^|[\s(“"'‘-])(\p{Lu}\p{Ll}[\p{L}’'-]*)/gu, (m, pre, word) => {
+    if (first && pre === "") { first = false; return m; }
+    first = false;
+    return `${pre}{${word}}`;
+  });
+}
+
+// Authors as "Surname, Given" (#2504). BibTeX and RIS importers otherwise take
+// the last word as the surname, which splits "Luis De la Calle" wrongly.
+// corpus.splitName already folds particles into the surname.
+function surnameFirst(name) {
+  const { given, surname } = splitName(name);
+  return given ? `${surname}, ${given}` : surname;
+}
+
 const pageUrl = (p) => `${String(site.url || "").replace(/\/$/, "")}/papers/${p.slug}.html`;
 // Split a "1-23" / "1--23" page range into [start, end] for RIS SP/EP.
 function pageParts(pages) {
@@ -66,8 +97,8 @@ function toBibtex(p, link) {
   // Author names go through the escaper too: " and " is BibTeX's separator, so
   // the join has to happen on already-escaped parts rather than after.
   const fields = [
-    `author = {${authors.map(bibtexValue).join(" and ")}}`,
-    `title = {${bibtexValue(title)}}`,
+    `author = {${authors.map((a) => bibtexValue(surnameFirst(a))).join(" and ")}}`,
+    `title = {${bibtexTitle(title)}}`,
   ];
   let entry = "article";
   if (!published) {
@@ -111,7 +142,7 @@ function toRis(p, link) {
   else if (/book chapter|edited/i.test(type)) ty = "CHAP";
   else if (/^book$/i.test(type)) ty = "BOOK";
   const lines = [["TY", ty], ["TI", title]];
-  for (const a of authors) lines.push(["AU", a]);
+  for (const a of authors) lines.push(["AU", surnameFirst(a)]);
   if (year) lines.push(["PY", year]);
   // T2 = the container: journal/book for a publication, else the conference.
   lines.push(["T2", published ? link.journal || link.publisher || "" : confName(p)]);

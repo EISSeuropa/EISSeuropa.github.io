@@ -44,7 +44,7 @@
  *
  * Usage:  node scripts/sync-abstracts.mjs
  */
-import { writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -104,12 +104,22 @@ function abs(url) {
 const out = {};
 let totalWithAbstract = 0;
 let collisions = 0;
+// An event that fails to load keeps the abstracts the file already holds for
+// its year, and the run exits non-zero at the end (#2510). Writing the file
+// without that year used to drop every one of its abstracts with exit 0.
+const previous = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : {};
+const failedYears = [];
 
 for (const [year, id] of Object.entries(EVENTS)) {
   const url = `${BASE}/export/event/${id}.json?detail=contributions`;
   const res = await fetch(url);
   if (!res.ok) {
-    console.error(`! ${year} (event ${id}): HTTP ${res.status} — skipped`);
+    let kept = 0;
+    for (const [k, v] of Object.entries(previous)) {
+      if (k.startsWith(`${year}::`)) { out[k] = v; kept++; }
+    }
+    console.error(`! ${year} (event ${id}): HTTP ${res.status}, kept the ${kept} abstracts already on file`);
+    failedYears.push(year);
     continue;
   }
   const json = await res.json();
@@ -132,3 +142,7 @@ const sorted = {};
 for (const k of Object.keys(out).sort()) sorted[k] = out[k];
 writeFileSync(OUT, JSON.stringify(sorted, null, 2) + "\n");
 console.log(`✓ wrote ${totalWithAbstract} abstracts to src/_data/paperAbstracts.json${collisions ? ` (${collisions} title collisions skipped)` : ""}`);
+if (failedYears.length) {
+  console.error(`✗ ${failedYears.length} event(s) failed to load (${failedYears.join(", ")}). Their abstracts were kept, not refreshed.`);
+  process.exit(1);
+}

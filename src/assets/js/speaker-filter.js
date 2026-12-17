@@ -160,14 +160,18 @@
 
   // Restore theme, event and the name query from the URL on load (deep link /
   // Back).
+  // Only when this view is the one in the URL: ?view=papers&q=… belongs to
+  // the by-paper filter (#2508).
+  var urlView = new URL(window.location.href).searchParams.get("view");
+  var ownsUrl = !urlView || urlView === "people";
   function restore(param, sel) {
-    if (!sel) return;
+    if (!sel || !ownsUrl) return;
     var v = new URL(window.location.href).searchParams.get(param);
     if (v && [].some.call(sel.options, function (o) { return o.value === v; })) sel.value = v;
   }
   restore("theme", themeSel);
   restore("event", eventSel);
-  var qParam = new URL(window.location.href).searchParams.get("q");
+  var qParam = ownsUrl ? new URL(window.location.href).searchParams.get("q") : null;
   if (findEl && qParam) findEl.value = qParam;
   apply();
 
