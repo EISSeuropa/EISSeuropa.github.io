@@ -44,8 +44,8 @@ publishes data another repository uses.
 - How a system works goes in its repository. How EISS operates it and
   who holds access go in the EISS DevOps handbook (EISS Restricted >
   DevOps). Secrets go only in the password manager.
-- Notifications (mandatory, set 30 November 2026): IT alerts (a failed
-  run, an error, a missed heartbeat, an expired token) go to
+- Notifications: IT alerts (a failed run, an error, a missed
+  heartbeat, an expired token) go to
   admin@eiss-europa.com. Day-to-day notifications (an application, a
   draft waiting, an approval, a leaver) go to arthur.laudrain@eiss-europa.com.
   Nothing fails silently: a caught error sends an IT alert or counts as
@@ -185,8 +185,8 @@ Its readers are not developers.
 
 Covers every prose I write here: site pages, the CHANGELOG, PR
 descriptions, the documentation pack and multi-paragraph code comments.
-Code keeps its own punctuation. The rules apply from now on, and old
-text is changed only when it is being edited anyway.
+Code keeps its own punctuation. The rules cover text being written or
+edited. Other existing text stays as it is.
 
 - Minimise em dashes. Use commas, parentheses, full stops or colons.
 - No semicolons in prose.
@@ -308,10 +308,12 @@ sections.
    system.
 6. Then the shortest diff, deleting before adding.
 
-Mark a deliberate simplification with a `ponytail:` comment. Send broad
-searches (which partial defines a class, where a string sits in FR and
-DE) to an `Explore` subagent at `model: haiku`, told to read and report
-and never to run git or write. `.claude/hooks/guard-bulk-read.py`
+Mark a deliberate simplification with a `ponytail:` comment. Run a
+search that a grep or two answers (which partial defines a class, where
+a string sits in FR and DE) yourself. A search that spans many files and
+would fill the context with reading can go to one `Explore` subagent at
+`model: haiku`, briefed once to read and report and never to run git or
+write. `.claude/hooks/guard-bulk-read.py`
 refuses whole reads of `src/_data/archiveProgrammes.js` and `site.css`.
 
 ---

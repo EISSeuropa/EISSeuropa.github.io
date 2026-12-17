@@ -27,8 +27,8 @@ same release. If yes but too big to fit, open a tracking issue
   attribute so it no longer renders a progress bar. The next planned
   card is auto-promoted to *In progress* by `roadmap-progress.js`.
 
-  **`scripts/release.sh` now offers to do this**, showing the diff and
-  applying it only on an explicit `y` (#280). To do it outside a
+  `scripts/release.sh` offers to do this, showing the diff and
+  applying it only on an explicit `y`. To do it outside a
   release, or to check what it would change:
 
   ```bash
