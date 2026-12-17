@@ -72,6 +72,16 @@
     {%- if paper.affiliations and paper.affiliations.length %}
     <p class="muted" lang="en">{{ paper.affiliations | join(' · ') }}</p>
     {%- endif %}
+    {#- Where and in which panel the paper was given (#2515). The panel line
+        used to sit under the abstract, and the city appeared nowhere. The
+        city is known for the annual conferences only. -#}
+    {%- set _conf = conferences.byYear[paper.year] if paper.conferenceUrl == "/" ~ paper.year ~ ".html" else null %}
+    {%- set _city = (_conf.displayCity[_pl] if _conf and _conf.displayCity else (_conf.city if _conf else "")) %}
+    <p class="paper-where">
+      <a href="{{ paper.conferenceUrl }}" lang="en">{{ _event }}</a>
+      {%- if _city %}<span aria-hidden="true"> · </span><span class="sr-only">, </span>{{ _city }}{% endif %}
+      {%- if paper.panel %}<span aria-hidden="true"> · </span><span class="sr-only">. </span>{{ pt.panel }} <a href="{{ paper.conferenceUrl }}#panel-{{ paper.panel | slugify }}" lang="en">{{ paper.panel }}</a>{% endif %}
+    </p>
     {%- if paper.themes and paper.themes.length %}
     {# Research-theme tags (#1149). Each links to the by-paper view filtered to
        that theme (paper-filter.js restores it from the URL). Reuses the
@@ -90,7 +100,7 @@
 
 <section class="section-tight">
   <div class="container">
-    <article class="prose" style="max-width: 48rem;">
+    <article class="prose paper-article">
       {%- if paper.publishedUrl %}
       {# Published version (#805). Auto-matched by author + title, so flagged a
          "Beta feature" that may be wrong. The outlet line, author byline and
@@ -158,7 +168,7 @@
       </aside>
       {%- endif %}
       {%- if paper.abstract %}
-      <h2>{{ pt.abstract }}</h2>
+      <h2 class="paper-section-title">{{ pt.abstract }}</h2>
       {%- if _pl != "en" %}
       {# Translated abstract (#1224): always labelled, with the English
          original one click away. #}
@@ -166,25 +176,21 @@
       {%- endif %}
       <p lang="{{ _pl }}">{{ paper.abstract | markQuotes | safe }}</p>
       {%- endif %}
-      {%- if paper.panel %}
-      {# Panel title links to that panel's anchor in the edition programme. #}
-      <p class="muted"><strong>{{ pt.panel }}</strong> <a href="{{ paper.conferenceUrl }}#panel-{{ paper.panel | slugify }}" lang="en">{{ paper.panel }}</a></p>
-      {%- endif %}
       {# Adaptive Back (#889). Stands apart from the secondary actions and is a
          touch larger, with a return arrow. Baseline: a real anchor to the index
          at this paper's row. paper-back.js upgrades it to history.back() with
          a referrer-aware label when the reader came from a same-origin page,
          returning them to their exact filtered index + scroll. #}
-      <p style="margin-top: var(--space-5);">
-        <a class="btn btn-secondary" href="/anthology{{ sfx }}.html?view=papers&amp;paper={{ paper.slug }}"
+      {#- One row of actions since #2515: Back leads, the rest follow at the
+          same size. They were two rows of mixed sizes. -#}
+      <p class="paper-actions">
+        <a class="btn btn-secondary btn-sm" href="/anthology{{ sfx }}.html?view=papers&amp;paper={{ paper.slug }}"
            data-paper-back
            data-back-conf-path="{{ paper.conferenceUrl }}"
            data-back-event="{{ _event }}"
            data-back-to="{{ pt.backTo }}"
            data-back-anthology="{{ pt.backToAnthology }}"
            data-back-generic="{{ pt.back }}">{{ icon("arrow-left") }} <span data-back-label>{{ pt.allPapers }}</span></a>
-      </p>
-      <p style="margin-top: var(--space-4); display: flex; gap: var(--space-3); flex-wrap: wrap;">
         {%- if paper.abstractUrl %}<a class="btn btn-secondary btn-sm" href="{{ paper.abstractUrl }}" target="_blank" rel="noopener">{{ icon("external-link") }} {{ pt.viewIndico }}</a>{% endif %}
         <a class="btn btn-secondary btn-sm" href="{{ paper.conferenceUrl }}#programme">{{ icon("file-text") }} {{ pt.programme | replace("{event}", _event) }}</a>
         {# Reciprocal Atlas link (#1189): the map spotlights this paper via the

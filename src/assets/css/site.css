@@ -3828,12 +3828,27 @@ a[href^="http"]:not([class]) {
   border-top: 1px solid var(--border);
 }
 .paper-related__title {
-  font-size: var(--fs-sm);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
   margin: 0 0 var(--space-3);
 }
+/* One heading style on the paper page (#2515). The section headings mixed
+   sentence case at three sizes with spaced small capitals. */
+/* Scoped past `.prose h2`, which sets the big article heading size. */
+.prose .paper-section-title,
+.prose .paper-related__title,
+.prose .paper-cite-title {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: normal;
+}
+/* The body column starts where the header does (#2515). Centred, it sat
+   offset from the title above it. */
+.prose.paper-article { max-width: 48rem; margin-inline: 0; }
+/* Edition, city and panel under the authors (#2515). */
+.paper-where { margin: 0.35rem 0 0; font-size: var(--fs-sm); color: var(--text-muted); }
+.paper-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-5) 0 0; }
 .paper-related__list {
   list-style: none;
   margin: 0;
@@ -6015,7 +6030,6 @@ a.programme-live-tag:focus-visible {
   border-top: 1px solid var(--border);
 }
 .paper-cite-title {
-  font-size: var(--fs-base);
   margin: 0 0 var(--space-3);
 }
 .paper-cite-actions {
