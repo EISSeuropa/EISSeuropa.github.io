@@ -99,6 +99,9 @@ jobs:
       - name: Test the Anthology corpus
         run: node --test scripts/test-corpus.mjs
 
+      - name: Test the Anthology topic search
+        run: node --test scripts/test-anthology-topic.mjs
+
       - name: Run build-sanity check
         run: node scripts/check-build-sanity.mjs
 

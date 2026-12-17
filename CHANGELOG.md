@@ -106,6 +106,7 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ### Added
 
+- The Anthology's by-person view finds authors by topic: "drone warfare" or "Baltic defence" lists the authors whose papers match, with those papers, most relevant first. The search reads paper titles, themes and abstracts, understands the same synonyms and translations as site search, and can be narrowed by theme or edition, in English, French and German. Closes [#2523](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2523).
 - Every Anthology author has a page at `/people/<slug>.html` with their papers and abstracts, editions, themes, co-authors and the open call for papers, plus links to their EISS profile, NetSec Directory profile and ORCID iD where those exist. Author names in the Anthology, on paper pages and on board profiles open it. An author can ask for their page to be taken down. Closes [#2522](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2522).
 - Paper pages and author pages offer a "Presented at" badge for each edition, with the HTML to put it on a website and a line for a CV, each with a copy button. Closes [#2525](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2525).
 - Zooming into the Anthology Atlas spreads the dots apart instead of enlarging them, and from 2.5 times the papers and authors nearest the middle of the view show their titles. Part of [#2512](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2512).

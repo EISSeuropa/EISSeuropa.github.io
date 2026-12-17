@@ -1,0 +1,7 @@
+---
+permalink: /data/anthology-topics.json
+eleventyExcludeFromCollections: true
+---
+{#- The topic search index (#2523), fetched on first use. Built by
+    src/_data/anthologyTopics.js. -#}
+{{ anthologyTopics | dump | safe }}

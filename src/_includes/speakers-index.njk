@@ -16,6 +16,12 @@
     <label class="speaker-field-label" for="speaker-find">{{ s18n.findLabel }}</label>
     <input id="speaker-find" type="search" data-speaker-find placeholder="{{ s18n.findPlaceholder }}" autocomplete="off">
   </div>
+  {#- Topic search (#2523), anthology-topic.js. Hidden without JavaScript,
+      since it runs in the browser. -#}
+  <div class="speaker-field speaker-field--search" data-topic-field hidden>
+    <label class="speaker-field-label" for="speaker-topic">{{ s18n.topicLabel }}</label>
+    <input id="speaker-topic" type="search" data-topic-input placeholder="{{ s18n.topicPlaceholder }}" autocomplete="off" aria-controls="topic-results">
+  </div>
   <div class="speaker-field">
     <label class="speaker-field-label" for="speaker-theme">{{ s18n.themeLabel }}</label>
     <select id="speaker-theme" data-speaker-theme>
@@ -55,6 +61,27 @@
    data-msg-one="{{ s18n.resultsOne }}"
    data-msg-many="{{ s18n.resultsMany }}"
    data-msg-matching="{{ s18n.matching }}">{{ s18n.resultsAll | replace("{n}", corpus.stats.speakerCount) }}</p>
+
+{#- Topic results (#2523). Replaces the list while a topic is typed. -#}
+<section class="topic-results" id="topic-results" data-topic-search hidden aria-labelledby="topic-results-h"
+  data-index="/data/anthology-topics.json"
+  data-vocab="/data/search-synonyms.json"
+  data-expand-src="{{ '/assets/js/search-expand.js' | bust }}"
+  data-msg-loading="{{ s18n.topicLoading }}"
+  data-msg-one="{{ s18n.topicOne }}"
+  data-msg-many="{{ s18n.topicMany }}"
+  data-msg-partial="{{ s18n.topicPartial }}"
+  data-msg-none="{{ s18n.topicNone }}"
+  data-msg-short="{{ s18n.topicShort }}"
+  data-msg-error="{{ s18n.topicError }}"
+  data-msg-more="{{ s18n.topicMore }}"
+  data-msg-capped="{{ s18n.topicCapped }}"
+  data-msg-netsec="{{ s18n.topicNetsec }}">
+  <h2 class="sr-only" id="topic-results-h">{{ s18n.topicHeading }}</h2>
+  <p class="topic-status" role="status" aria-live="polite" data-topic-status></p>
+  <ol class="topic-list" role="list" data-topic-list></ol>
+  <p class="topic-note">{{ s18n.topicNote }}</p>
+</section>
 
 <ol class="speaker-index" role="list" data-speaker-list>
   {%- for s in corpus.speakers %}
@@ -152,3 +179,4 @@
 </p>
 
 <script src="{{ '/assets/js/speaker-filter.js' | bust }}" defer></script>
+<script src="{{ '/assets/js/anthology-topic.js' | bust }}" defer></script>

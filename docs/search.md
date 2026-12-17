@@ -168,6 +168,28 @@ the 17 themes (keys in `corpus.js`). Keep each term in one group.
 the file. The expansion code is `src/assets/js/search-expand.js`, and
 netsec-cost.eu carries an identical copy: change both together.
 
+## Topic search in the Anthology (#2523)
+
+The Anthology's by-person view has a second search field, "Find authors by
+topic", separate from site search. `src/_data/anthologyTopics.js` publishes
+`/data/anthology-topics.json` (every paper's title, abstract, theme keys,
+edition and authors, about 200 KB compressed), and
+`src/assets/js/anthology-topic.js` fetches it with
+`/data/search-synonyms.json` and `search-expand.js` only when a reader first
+types a topic. It does not use Pagefind.
+
+Each synonym group the query names becomes one concept with all its terms
+as alternatives, and every other word of three letters or more is a concept
+of its own. A paper scores 3 for a concept in its title and 1 in its
+abstract, times the concept's rarity across the corpus. A paper in the
+theme a concept points to gets 0.5 without the words, which lifts it but
+never makes a match. A paper matches when it has every concept, and when
+fewer than eight do, papers with some of them follow below. An author
+ranks by their best paper plus a third of the others. The address carries
+the query as `?topic=`. Authors in `authorPagesOptOut.json` are left out.
+`node --test scripts/test-anthology-topic.mjs` (run by Build sanity) checks
+the matching against the real corpus.
+
 ## Result-type chips (#2483)
 
 `base.njk` gives every indexed page a `type` (`paper`, `conference`,

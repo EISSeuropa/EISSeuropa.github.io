@@ -6229,6 +6229,65 @@ a.programme-live-tag:focus-visible {
   word-break: break-all;
 }
 
+/* ---------- Topic search in the by-person view (#2523) ----------------
+   Replaces the A to Z list while a topic is typed. Built by
+   anthology-topic.js. */
+.topic-results { margin-bottom: var(--space-6); }
+.topic-status {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.topic-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-3);
+}
+@media (min-width: 1100px) {
+  .topic-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.topic-item {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elev);
+}
+.topic-name {
+  margin: 0 0 var(--space-2);
+  font-weight: 600;
+}
+.topic-aff {
+  display: block;
+  font-weight: 400;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.topic-papers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+}
+.topic-papers li + li { margin-top: var(--space-2); }
+.topic-paper-event {
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.topic-more {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.topic-note {
+  margin: var(--space-4) 0 0;
+  max-width: 44rem;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
 /* ---------- Speaker index (/speakers) ----------------------------------
    Alphabetical list of everyone who has presented across ESSC editions,
    built from the corpus.js data spine. */
@@ -6582,7 +6641,7 @@ a.speaker-paper-title:hover {
   min-width: 0;
 }
 .speaker-field--search {
-  flex: 1 1 16rem;
+  flex: 1 1 12rem;
 }
 .speaker-field--check {
   justify-content: flex-end;
