@@ -3,7 +3,7 @@ name: cross-repo-project
 description: "The private GitHub Project spanning open enhancement issues across the EISS and NetSec repos: its scope, its boundary against milestones, the single Effort field, the manual add step, and the retirement threshold. Use when asked about the cross-repo Project board."
 ---
 
-# 13. Cross-repo Project
+# Cross-repo Project
 
 A private GitHub Project at <https://github.com/users/EISSeuropa/projects/1>
 ("NetSec + EISS websites") spans open enhancement issues from both this
@@ -26,7 +26,7 @@ Project.
 `Effort: S / M / L`. Adding more fields requires a recurring need; the
 anti-creep clause keeps the Project from becoming a second backlog.
 
-### Not part of the release-time §5 cross-check
+### Not part of the release cross-check (`release-cross-check` skill)
 
 The Project is ambient awareness between cycles, not a release gate.
 

@@ -3,7 +3,7 @@ name: release-cross-check
 description: "Release-time six-point cross-check for EISS: the roadmap, sitemap, translations, repo docs, Anthology abstract-coverage and team-announcement surfaces (the For the team note, the dashboard release card, the EISS release notes email, the news item) to verify before cutting a minor or major release, plus milestone hygiene. Use when cutting a release, running scripts/release.sh, or asked what to check before a release. Skip for patch releases."
 ---
 
-# 5. Release-time six-point cross-check (minor / major only)
+# Release-time six-point cross-check (minor / major only)
 
 Every **minor (`X.Y.0` where `Y > prev`) or major (`X.0.0`)
 release** should trigger a deliberate check across six surfaces

@@ -82,11 +82,12 @@ publishes data another repository uses.
   `set_monitor` (and `bind_pr` if needed). A CI or conflict fix goes to
   the PR's own branch. Anything else (a review tweak, a refinement) takes
   a fresh branch and PR.
-- Cloud sessions (claude.ai/code): same rules, other tools. `gh` is for
-  search only (`gh api -X GET search/issues` or `search/code`). Work on
-  the `claude/...` branch the session names, created from freshly
-  fetched `origin/master`. Open the PR with `create_pull_request`, set
-  milestone and labels with `issue_write` (method `update`), never arm
+- Cloud sessions (claude.ai/code): same rules, other tools. `gh pr` and
+  `gh issue` do not work there, and `gh api` (REST) does. Work on the
+  `claude/...` branch the session names, created from freshly fetched
+  `origin/master`. Open the PR and set milestone and labels with the
+  GitHub connector (`create_pull_request`, then `issue_write` method
+  `update`) when the session has it, otherwise with `gh api`. Never arm
   auto-merge, and use `subscribe_pr_activity` for Auto-fix. `add_repo`
   attaches another repository. Full table in
   `docs/repositories-and-workflow.md`.
@@ -116,7 +117,9 @@ publishes data another repository uses.
 Work that will not ship this turn (a bug out of scope, a feature need, a
 root cause behind a workaround, anything tagged "later") gets a GitHub
 issue before the session ends. Search first
-(`gh issue list --state open --search "..."`) and comment on an existing
+(`gh issue list --state open --search "..."`, or in the cloud
+`gh api -X GET search/issues -f q='repo:<owner>/<repo> is:open ...'`)
+and comment on an existing
 issue instead of opening a duplicate. No issue for work shipping now,
 pure observations or trivial inline fixes.
 
@@ -136,7 +139,8 @@ Code paths, file names, line numbers.
 The target release, or `Backlog — Under watch` (§10).
 ```
 
-Set the milestone at creation (`gh issue create --milestone ...`). Use
+Set the milestone at creation (`gh issue create --milestone ...`, or
+the cloud equivalent in §2). Use
 the existing labels only (`bug`, `enhancement`, `documentation`,
 `data-sync`, `dashboard`, `news`, `a11y`, `automated`, `known-issue`),
 and ask before adding one. When an issue tracks a deferred row in an
@@ -155,7 +159,7 @@ that row to read "open (tracked in #N)".
   quote. GitHub Releases renders a soft line break as `<br>`.
 - Every PR with a user-visible change adds a bullet under
   `[Unreleased]` (`Added`, `Changed` or `Fixed`) in the same PR. Exempt:
-  Dependabot, the `*/auto` data-refresh PRs (`indico-sync`, `bios-sync`,
+  Dependabot, the `*/auto` data-refresh PRs (`indico-sync`, `board-sync`,
   `roadmap-refresh`, `netsec-directory-sync`, `conference-pace`) and
   internal-only commits.
 - Two open PRs that both add `[Unreleased]` bullets conflict on GitHub.
@@ -183,7 +187,7 @@ Its readers are not developers.
 
 ## 7. Prose voice
 
-Covers every prose I write here: site pages, the CHANGELOG, PR
+Covers all prose written in this repository: site pages, the CHANGELOG, PR
 descriptions, the documentation pack and multi-paragraph code comments.
 Code keeps its own punctuation. The rules cover text being written or
 edited. Other existing text stays as it is.
@@ -208,7 +212,7 @@ edited. Other existing text stays as it is.
   `sync-indico.py`, `derive-logo-variants.py`) changes tracked files
   during a check, include the change in the PR or revert it.
 - `sync-board.yml` (every second day) produces no PR when nobody changed their
-  entry. An apparently empty bios-sync PR is a regression: open an issue
+  entry. An apparently empty board-sync PR is a regression: open an issue
   before silencing it.
 - Delete scratch and probe files before staging, and read `git status`
   before every commit. `.gitignore` drops Finder duplicates

@@ -25,9 +25,9 @@ of the previous month to the day before the run.
   when there is one, is the item's `body` in `src/_data/news.json` on
   `master`.
 - NetSec: `https://netsec-cost.eu/news.xml` (RSS). Take each `<item>` with
-  `<category>newsletter</category>` and a `<pubDate>` in the window. Until
-  NetSec's feed carries that flag, list the window's NetSec items and ask
-  which ones to include. Do not guess.
+  `<category>newsletter</category>` and a `<pubDate>` in the window. If no
+  item in NetSec's feed carries that category at all, list the window's
+  NetSec items and ask which ones to include. Do not guess.
 - An item in both feeds (a joint item) appears once, under the organiser's
   name.
 
@@ -43,8 +43,8 @@ link, else the Indico page (`https://indico.eiss-europa.com/event/<id>/`).
 Leave out anything whose description marks it internal (a `roles:` line, or
 a board or management meeting).
 
-If the calendar does not exist yet (#2053) or the connector is off, leave the
-dates section as it is and say so.
+If the calendar is not found or the connector is off, leave the dates section
+as it is and say so.
 
 ## 3. Fill the block
 

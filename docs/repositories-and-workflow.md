@@ -177,11 +177,11 @@ tools differ.
 | Step | On the Mac | In a cloud session |
 |---|---|---|
 | Branch | `git fetch origin && git checkout -b <branch> origin/<default>` | The session names a `claude/...` branch. Create or reset it from freshly fetched `origin/<default>` before the first edit |
-| Open a PR | `gh pr create --milestone ...` | GitHub connector `create_pull_request`, then `issue_write` (method `update`, the PR number, the milestone number) to set the milestone |
+| Open a PR | `gh pr create --milestone ...` | GitHub connector `create_pull_request`, then `issue_write` (method `update`, the PR number, the milestone number) to set the milestone. Without the connector: `gh api repos/<owner>/<repo>/pulls -f title=... -f head=<branch> -f base=<default> -f body=...`, then `gh api -X PATCH repos/<owner>/<repo>/issues/<n> -F milestone=<number> -f 'labels[]=<label>'` |
 | Merge | EISS: none, the maintainer merges with the bypass. NetSec: `gh pr merge --auto --squash` | EISS: none. NetSec: `enable_pr_auto_merge` with `mergeMethod: SQUASH` |
 | Auto-fix | `set_monitor` in the desktop app | `subscribe_pr_activity` |
-| Issues | `gh issue create --milestone ...` | `issue_write` (method `create`, `milestone` number) |
-| Search | `gh` | `gh api -X GET search/issues` or `search/code` (search only) |
+| Issues | `gh issue create --milestone ...` | `issue_write` (method `create`, `milestone` number). Without the connector: `gh api repos/<owner>/<repo>/issues -f title=... -f body=... -F milestone=<number>` |
+| Search | `gh` | `gh api -X GET search/issues` or `search/code`. `gh pr` and `gh issue` do not work in a cloud session |
 | Deploy Apps Script | `clasp push` by hand, or merge | Merge only: no clasp credential reaches a session |
 | Another repository | Already cloned | `add_repo`, if the session was not started with it |
 
