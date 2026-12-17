@@ -352,7 +352,7 @@
         const h = hubById[id];
         const dx = h.x - n.x, dy = h.y - n.y;
         const d = Math.hypot(dx, dy) || 1;
-        const rest = h.r + (small ? 30 : 46);
+        const rest = h.r + (small ? 16 : 46);
         const f = (d - rest) * 0.004;
         n.vx += (dx / d) * f * 60;
         n.vy += (dy / d) * f * 60;
@@ -379,14 +379,19 @@
     // ponytail: if this visibly chugs, bucket nodes into a uniform spatial
     // grid and only test neighbours within the cutoff radius (√4600 ≈ 68px);
     // that drops the pass to near-linear without changing the settled layout.
+    // A phone packs the same dots closer (the spacing scales with `sp`), so
+    // each theme reads as a cluster with room between clusters instead of an
+    // even carpet of dots from edge to edge.
+    const sp = small ? 0.5 : 1;
+    const cut = 4600 * sp, push = 24 * sp;
     for (let i = 0; i < visible.length; i++) {
       for (let j = i + 1; j < visible.length; j++) {
         const a = visible[i], b = visible[j];
         let dx = b.x - a.x, dy = b.y - a.y;
         const d2 = dx * dx + dy * dy;
-        if (d2 > 4600 || d2 === 0) continue;
+        if (d2 > cut || d2 === 0) continue;
         const d = Math.sqrt(d2);
-        const f = 24 / d2;
+        const f = push / d2;
         dx /= d; dy /= d;
         a.vx -= dx * f * 60; a.vy -= dy * f * 60;
         b.vx += dx * f * 60; b.vy += dy * f * 60;
@@ -462,10 +467,14 @@
             : (focus.members || [])))
       : (spotlightSet ? spotlightSet.ids : null);
 
-    // Edges: node → each of its theme hubs.
+    // Edges: node → each of its theme hubs. On a phone they are drawn only
+    // for what is lit: 500 hairlines on a 350px stage read as a mesh over the
+    // dots, and the clusters already say which hub a node belongs to. The
+    // Authors lens keeps its co-author links, drawn separately.
     items().forEach((n) => {
       if (!nodeVisible(n)) return;
       const lit = hoverIds && hoverIds.has(n.id);
+      if (small && !lit) return;
       n.hubs.forEach((id) => {
         const h = hubById[id];
         if (!activeHubs.has(id)) return;
@@ -533,8 +542,16 @@
         && n.type === 'paper' && !n.hasAbstract
         && !(focus && focus.id === n.id);
       const dim = (hoverIds && !hoverIds.has(n.id)) || noAbstract;
-      const r = ((focus && focus.id === n.id) ? n.r + 2 : n.r) * z;
-      ctx.globalAlpha = dim ? 0.14 : 1;
+      // Paper and author dots are a quarter smaller on a phone, to match the
+      // tighter spacing above.
+      const nr = small && n.type !== 'hub' ? n.r * 0.75 : n.r;
+      const r = ((focus && focus.id === n.id) ? nr + 2 : nr) * z;
+      // On a phone at the opening zoom the dots step back, so the hubs
+      // and their names are what the eye meets first. They come up to full
+      // strength once the reader zooms in or lights a neighbourhood.
+      const calm = small && n.type !== 'hub' && view.k < 1.8 && !hoverIds;
+      const full = calm ? 0.62 : 1;
+      ctx.globalAlpha = dim ? 0.14 : full;
 
       if (n.type === 'author') {
         // Author dot: accent fill, sized by paper count; a collaborator (has a
@@ -569,12 +586,14 @@
         ctx.fill();
         ctx.lineWidth = 1.4 * z;
         ctx.strokeStyle = col;
-        ctx.globalAlpha = dim ? 0.14 : 0.85;
+        ctx.globalAlpha = dim ? 0.14 : 0.85 * full;
         ctx.stroke();
-        ctx.globalAlpha = dim ? 0.14 : 1;
+        ctx.globalAlpha = dim ? 0.14 : full;
       }
       // Published version on record → subtle inner ring.
-      if (n.published) {
+      // The inner ring is too fine to read on a calm phone map, where it only
+      // adds texture. The card still says "Published version".
+      if (n.published && !calm) {
         ctx.beginPath();
         ctx.arc(n.x, n.y, Math.max(1.4 * z, r - 2 * z), 0, Math.PI * 2);
         ctx.lineWidth = z;
@@ -718,14 +737,17 @@
     // The stage clips anything past its edge, so a spot that would put any
     // part of the label outside it is not a spot (#2512).
     const inside = (a) => a.x0 >= 2 && a.x1 <= W - 2 && a.y0 >= 2 && a.y1 <= H - 2;
-    const maxW = small ? 96 : 150;
+    const maxW = small ? 112 : 150;
 
     // Biggest hubs first: when something has to give, it should be the theme
     // with three papers rather than the one with seventy.
     hubs.slice().sort((a, b) => b.count - a.count).forEach((h) => {
       // Two lines before an ellipsis: nine of eighteen names used to be cut.
-      const lines = wrapLabel(hubLabel(h), maxW);
-      const w = Math.max.apply(null, lines.map((l) => ctx.measureText(l).width));
+      const lines = wrapLabel(hubLabel(h), maxW, 2);
+      // A dot in the hub's colour leads the name, so a label that sits
+      // between two hubs still says which one it names.
+      const dotW = 10;
+      const w = dotW + Math.max.apply(null, lines.map((l) => ctx.measureText(l).width));
       const tall = lines.length * lh;
       const hx = toScreenX(h.x), hy = toScreenY(h.y), hr = h.r;
       // Zoomed in, a hub off the stage has no label: pulled to the edge, the
@@ -733,14 +755,23 @@
       if (hx < -hr || hx > W + hr || hy < -hr || hy > H + hr) return;
       const gap = hr + 6;
       // Each candidate is the box's top-left corner.
-      const below = { x: hx - w / 2, y: hy + gap };
-      const above = { x: hx - w / 2, y: hy - gap - tall };
+      // Under or over the hub, slid sideways to stay on the stage: a hub near
+      // the edge lost its name for want of three pixels.
+      const cxOf = Math.max(5, Math.min(W - 5 - w, hx - w / 2));
+      const below = { x: cxOf, y: hy + gap };
+      const above = { x: cxOf, y: hy - gap - tall };
       const right = { x: hx + hr + 8, y: hy - tall / 2 };
       const left = { x: hx - hr - 8 - w, y: hy - tall / 2 };
       const dx = hx - cx, dy = hy - cy;
       const order = Math.abs(dx) > Math.abs(dy)
         ? (dx > 0 ? [right, below, above, left] : [left, below, above, right])
         : (dy > 0 ? [below, right, left, above] : [above, right, left, below]);
+      // The corners, as a second choice: on a phone the hubs sit close
+      // enough that the four sides were often all taken.
+      const k = hr + 4;
+      order.push(
+        { x: hx + k, y: hy + k }, { x: hx - k - w, y: hy + k },
+        { x: hx + k, y: hy - k - tall }, { x: hx - k - w, y: hy - k - tall });
       const boxOf = (c) => ({ x0: c.x - 3, x1: c.x + w + 3, y0: c.y - 2, y1: c.y + tall + 1 });
 
       let spot = null;
@@ -761,13 +792,22 @@
       const dim = (hoverIds && !hoverIds.has(h.id)) || !activeHubs.has(h.id);
       ctx.globalAlpha = dim ? 0.35 : 1;
       halo();
+      ctx.textAlign = 'left';
       ctx.fillStyle = theme.muted;
       lines.forEach((l, i) => {
-        ctx.strokeText(l, spot.x + w / 2, spot.y + fs + i * lh);
-        ctx.fillText(l, spot.x + w / 2, spot.y + fs + i * lh);
+        ctx.strokeText(l, spot.x + dotW, spot.y + fs + i * lh);
+        ctx.fillText(l, spot.x + dotW, spot.y + fs + i * lh);
       });
+      ctx.beginPath();
+      ctx.arc(spot.x + 3.5, spot.y + fs * 0.62, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = hubFill(h);
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = theme.stage;
+      ctx.stroke();
     });
     ctx.globalAlpha = 1;
+    ctx.textAlign = 'center';
     labelBoxes = placed;
   }
 
@@ -781,24 +821,24 @@
 
   // Greedy word wrap into at most two lines, the second cut with an ellipsis
   // when the name still does not fit.
-  function wrapLabel(name, maxW) {
-    if (ctx.measureText(name).width <= maxW) return [name];
+  function wrapLabel(name, maxW, maxLines) {
+    const most = maxLines || 2;
     const words = name.split(' ');
-    let first = '';
+    const lines = [];
     let i = 0;
-    for (; i < words.length; i++) {
-      const next = first ? first + ' ' + words[i] : words[i];
-      if (first && ctx.measureText(next).width > maxW) break;
-      first = next;
+    while (i < words.length && lines.length < most) {
+      let line = words[i++];
+      while (i < words.length && ctx.measureText(line + ' ' + words[i]).width <= maxW) line += ' ' + words[i++];
+      lines.push(line);
     }
-    let rest = words.slice(i).join(' ');
-    if (!rest) return [first];
-    if (ctx.measureText(rest).width > maxW) {
-      while (rest.length > 1 && ctx.measureText(rest + '…').width > maxW) rest = rest.slice(0, -1);
-      rest = rest.trimEnd() + '…';
+    if (i < words.length) {
+      let last = lines.pop() + ' ' + words.slice(i).join(' ');
+      while (last.length > 1 && ctx.measureText(last + '…').width > maxW) last = last.slice(0, -1);
+      lines.push(last.trimEnd() + '…');
     }
-    return [first, rest];
+    return lines;
   }
+
 
   // ── Interaction ──
   // Pointer coordinates arrive in screen space; the layout lives in world

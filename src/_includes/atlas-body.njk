@@ -286,6 +286,43 @@
     <output class="atlas-time__label" id="atlas-time-label" for="atlas-time-range">{{ a.timeEvery }}</output>
   </div>
 
+  {# Under the map and its time row: the hub panel when a hub is open, then
+     the figures and findings, then the disclosures, which share one style
+     (#2531). The findings sat between the disclosures until then. #}
+  {# Theme hub panel (#1465). Clicking a hub used to do nothing at all, and on
+     a touchscreen a hub had no hover card either, so the labelled circles that
+     organise the whole map were the one thing on it that answered nothing.
+     The panel sits under the map rather than floating over it, because at
+     375px an overlay covers the cluster it is describing. The map keeps the
+     hub's own highlight while the panel is open, which is what ties the two
+     together. #}
+  <aside class="atlas-hub" id="atlas-hub" aria-labelledby="atlas-hub-name" hidden>
+    <button class="atlas-hub__close" id="atlas-hub-close" type="button" aria-label="{{ a.hubClose }}">&times;</button>
+    <h2 class="atlas-hub__name" id="atlas-hub-name" tabindex="-1"></h2>
+    <p class="atlas-hub__meta" id="atlas-hub-meta"></p>
+    {# What the map cannot show: which themes this one actually bridges into.
+       Each is a button that moves the panel across to that theme. #}
+    <div class="atlas-hub__bridges" id="atlas-hub-bridges"></div>
+    {# The button carries its default label in the markup rather than waiting
+       for JS, or it would ship as a button with no accessible name. The two
+       links are built by the script instead: a placeholder href="#" is a
+       broken link on 18 pages, and there is no honest default for a link
+       whose target is whichever theme you just clicked. #}
+    <div class="atlas-hub__actions" id="atlas-hub-actions">
+      <button class="atlas-hub__filter" id="atlas-hub-filter" type="button">{{ a.hubShowOnlyTheme }}</button>
+    </div>
+  </aside>
+
+  {# The corpus figures read as context for the map, so they sit under it
+     rather than above it, where they were part of the 1074px of chrome a
+     reader had to scroll past to reach the thing itself (#1430). #}
+  <div class="atlas-stats" id="atlas-stats" role="group" aria-label="{{ a.statsAria }}"></div>
+
+  {# Findings, not inventory (#1468). The tiles above count the corpus, which
+     the Anthology can do just as well. These say what only the map's own
+     structure knows, and the first is a button into the two themes it names. #}
+  <div class="atlas-findings" id="atlas-findings"></div>
+
   {# Visible list alternative (#1155, widened in #1446): the canvas is opaque
      to assistive technologies, and a plain list suits plenty of sighted
      readers too. It lists what the CURRENT view holds rather than sending
@@ -329,29 +366,6 @@
       {%- if listCount > 200 %}{{ a.listMore | replace("{cap}", 200) | replace("{count}", listCount) }}{% endif %}
     </p>
   </details>
-  {# Theme hub panel (#1465). Clicking a hub used to do nothing at all, and on
-     a touchscreen a hub had no hover card either, so the labelled circles that
-     organise the whole map were the one thing on it that answered nothing.
-     The panel sits under the map rather than floating over it, because at
-     375px an overlay covers the cluster it is describing. The map keeps the
-     hub's own highlight while the panel is open, which is what ties the two
-     together. #}
-  <aside class="atlas-hub" id="atlas-hub" aria-labelledby="atlas-hub-name" hidden>
-    <button class="atlas-hub__close" id="atlas-hub-close" type="button" aria-label="{{ a.hubClose }}">&times;</button>
-    <h2 class="atlas-hub__name" id="atlas-hub-name" tabindex="-1"></h2>
-    <p class="atlas-hub__meta" id="atlas-hub-meta"></p>
-    {# What the map cannot show: which themes this one actually bridges into.
-       Each is a button that moves the panel across to that theme. #}
-    <div class="atlas-hub__bridges" id="atlas-hub-bridges"></div>
-    {# The button carries its default label in the markup rather than waiting
-       for JS, or it would ship as a button with no accessible name. The two
-       links are built by the script instead: a placeholder href="#" is a
-       broken link on 18 pages, and there is no honest default for a link
-       whose target is whichever theme you just clicked. #}
-    <div class="atlas-hub__actions" id="atlas-hub-actions">
-      <button class="atlas-hub__filter" id="atlas-hub-filter" type="button">{{ a.hubShowOnlyTheme }}</button>
-    </div>
-  </aside>
 
   {# Closed by default. The tour opens it for its legend step. #}
   <details class="atlas-key" id="atlas-key">
@@ -378,15 +392,6 @@
   </div>
   </details>
 
-  {# The corpus figures read as context for the map, so they sit under it
-     rather than above it, where they were part of the 1074px of chrome a
-     reader had to scroll past to reach the thing itself (#1430). #}
-  <div class="atlas-stats" id="atlas-stats" role="group" aria-label="{{ a.statsAria }}"></div>
-
-  {# Findings, not inventory (#1468). The tiles above count the corpus, which
-     the Anthology can do just as well. These say what only the map's own
-     structure knows, and the first is a button into the two themes it names. #}
-  <div class="atlas-findings" id="atlas-findings"></div>
 
   {# Every theme pair at once (#1567). The hub panel answers one pair at a
      time, and 70 of the 136 possible pairs carry papers, so the structure a
