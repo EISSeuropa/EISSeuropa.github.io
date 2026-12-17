@@ -109,37 +109,37 @@
         {%- for th in sThemes %}{% set dot = paperIndex.themeDot[corpus.themeLabels[th].en] %}<span class="speaker-theme-chip"{% if dot %} style="--chip-dot: {{ dot }}"{% endif %}>{{ corpus.themeLabels[th][lang or "en"] or corpus.themeLabels[th].en }}</span> {% endfor %}
       </p>
       {%- endif %}
-      <details class="speaker-papers">
-        {#- The years were also pills under the name. They now live here only. #}
-        <summary>{{ s.count }} {{ s18n.contributionOne if s.count == 1 else s18n.contributionMany }}{% if s.years.length %} · {{ s.years | join(", ") }}{% endif %}</summary>
+      {#- The first two papers show inline (#2514). Most people have one, and
+          it used to sit behind a "1 contribution" toggle. -#}
+      <div class="speaker-papers">
         <ul role="list">
-          {%- for p in s.papers %}
-          <li>
-            <span class="speaker-paper-conf"><a href="{{ p.programmeUrl or p.conferenceUrl }}">{{ p.conferenceLabel }}{% if p.year %} {{ p.year }}{% endif %}</a></span>
-            {%- if p.paperUrl %}<a class="speaker-paper-title" href="{{ p.paperUrl }}" lang="en">{{ p.title }}</a>
-            {%- else %}<span class="speaker-paper-title" lang="en">{{ p.title }}</span>{% endif %}
-            {%- if p.publishedUrl %}<span class="paper-pub-chip" title="{{ t.papers.publishedTitle }}">{{ t.papers.publishedChip }}</span>{% endif %}
-            {%- if p.prize %}<span class="paper-prize-chip" lang="en" title="{{ p.prize.award }} — EISS × {{ p.prize.partner }}">{{ icon("award") }} {{ p.prize.award }}</span>{% endif %}
-          </li>
-          {%- endfor %}
+          {%- for p in s.papers %}{% if loop.index <= 2 %}{% include "speaker-paper-row.njk" %}{% endif %}{% endfor %}
         </ul>
-        {#- Atlas link and co-authors are about the papers, so they open with them. #}
-        {%- if coauthorsIndex[s.key] %}
-        {# Co-authors (#1150): the Atlas's co-authorship relation joined back
-           onto the entry. Each name anchors to that person's own entry. #}
-        <p class="speaker-coauthors">{{ s18n.coauthorsLabel }}
-          {%- for c in coauthorsIndex[s.key] %} <a href="#person-{{ c.slug }}" lang="en">{{ c.name }}</a>{% if not loop.last %},{% endif %}{% endfor %}
+        {%- if s.papers.length > 2 %}
+        <details class="speaker-papers-more">
+          <summary>{{ s18n.contributionsMore | replace("{n}", s.papers.length - 2) }}</summary>
+          <ul role="list">
+            {%- for p in s.papers %}{% if loop.index > 2 %}{% include "speaker-paper-row.njk" %}{% endif %}{% endfor %}
+          </ul>
+        </details>
+        {%- endif %}
+        {%- if coauthorsIndex[s.key] or s.count %}
+        <p class="speaker-links">
+          {%- if coauthorsIndex[s.key] %}
+          {# Co-authors (#1150): the Atlas's co-authorship relation joined back
+             onto the entry. Each name anchors to that person's own entry. #}
+          <span class="speaker-coauthors">{{ s18n.coauthorsLabel }}
+            {%- for c in coauthorsIndex[s.key] %} <a href="#person-{{ c.slug }}" lang="en">{{ c.name }}</a>{% if not loop.last %},{% endif %}{% endfor %}</span>
+          {%- endif %}
+          {%- if s.count %}
+          {# Reciprocal Atlas link (#1189). The map pins this person's papers via
+             the ?author= deep link (#1190). The Atlas has FR and DE pages since
+             #1495, so the link stays in the reader's language (#2505). #}
+          <a class="speaker-atlas" href="{{ '/anthology-atlas.html' | localizedHref(lang) }}?author={{ s.name | urlencode | replace("'", "%27") }}">{{ s18n.atlasLink }}</a>
+          {%- endif %}
         </p>
         {%- endif %}
-        {%- if s.count %}
-        {# Reciprocal Atlas link (#1189). The map pins this person's papers via
-           the ?author= deep link (#1190). The Atlas has FR and DE pages since
-           #1495, so the link stays in the reader's language (#2505). #}
-        <p class="speaker-atlas">
-          <a href="{{ '/anthology-atlas.html' | localizedHref(lang) }}?author={{ s.name | urlencode | replace("'", "%27") }}">{{ s18n.atlasLink }}</a>
-        </p>
-        {%- endif %}
-      </details>
+      </div>
     </div>
   </li>
   {%- endfor %}

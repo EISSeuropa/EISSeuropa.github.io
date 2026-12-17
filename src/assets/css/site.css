@@ -6116,6 +6116,19 @@ a.programme-live-tag:focus-visible {
   padding: 0;
   max-width: 52rem;
 }
+/* Two columns on a wide screen (#2514). The single column used about 830px
+   of a 1150px container and ran to roughly 107,000px. Letter headings span
+   both columns, so the A to Z order reads across then down within a letter. */
+@media (min-width: 1100px) {
+  .speaker-index {
+    max-width: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-6);
+  }
+  .speaker-letter { grid-column: 1 / -1; }
+  .speaker-index .speaker-paper-conf { flex-basis: 8.5rem; }
+}
 .speaker-letter-h {
   scroll-margin-top: 6rem;
   margin: var(--space-6) 0 var(--space-2);
@@ -6141,7 +6154,7 @@ a.programme-live-tag:focus-visible {
      estimate is close rather than nominal: at 108px the document reported
      69,871px against a true 100,327px and the A to Z jumps landed short. */
   content-visibility: auto;
-  contain-intrinsic-size: auto 186px;
+  contain-intrinsic-size: auto 210px;
 }
 /* `display: flex` above overrides the UA `[hidden] { display: none }`
    rule, so the filter JS (which toggles the hidden attribute) could not
@@ -6325,7 +6338,8 @@ a.programme-live-tag:focus-visible {
 .speaker-papers {
   margin-top: 0.3rem;
 }
-.speaker-papers > summary {
+.speaker-papers-more { margin-top: 0.35rem; }
+.speaker-papers-more > summary {
   cursor: pointer;
   font-size: var(--fs-sm);
   color: var(--text-muted);
@@ -6333,7 +6347,7 @@ a.programme-live-tag:focus-visible {
 }
 .speaker-papers ul {
   list-style: none;
-  margin: 0.5rem 0 0;
+  margin: 0.45rem 0 0;
   padding: 0 0 0 var(--space-3);
   border-left: 2px solid var(--border);
   display: grid;
@@ -6584,18 +6598,15 @@ a.speaker-paper-title:hover {
   gap: 0.3rem;
   margin: 0.35rem 0 0;
 }
-/* Reciprocal Atlas link (#1189) and co-authors, inside the papers
-   disclosure under the list. */
-.speaker-atlas {
-  margin: 0.5rem 0 0;
+/* Co-authors (#1150) and the reciprocal Atlas link (#1189), one line under
+   the papers since they show inline (#2514). Co-author names anchor to their
+   own entries on this page. */
+.speaker-links {
+  display: flex; flex-wrap: wrap; gap: 0.2rem 1rem;
+  margin: 0.45rem 0 0;
   font-size: var(--fs-xs);
 }
-/* Co-author line (#1150): names anchor to their own entries on this page. */
-.speaker-coauthors {
-  margin: 0.5rem 0 0;
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
+.speaker-coauthors { color: var(--text-muted); }
 .speaker-theme-chip {
   display: inline-flex; align-items: center; gap: 0.4em;
   font-size: var(--fs-xs);

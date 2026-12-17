@@ -182,7 +182,7 @@
     var personEl = document.getElementById("person-" + personSlug);
     if (personEl) {
       personEl.scrollIntoView({ behavior: "smooth", block: "center" });
-      var det = personEl.querySelector("details.speaker-papers");
+      var det = personEl.querySelector("details.speaker-papers-more");
       if (det) det.open = true;
       // Move focus to the entry so keyboard and screen-reader users land on it,
       // matching the #paper-/#person- hash focus-return in archive.js (#889).

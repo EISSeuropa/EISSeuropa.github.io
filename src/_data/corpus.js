@@ -132,6 +132,26 @@ const stripDiacritics = (s) =>
 
 const cleanDisplay = require("./cleanName.js");
 
+// One typographic form for the text the corpus shows (#2514). Titles came in
+// with straight and curly quotes and the odd double space, and two abstracts
+// carried Markdown emphasis that rendered as literal asterisks. Quotes go
+// straight, which is also what the BibTeX and RIS exports want. Matching keys
+// are built from the raw title, so nothing here moves a slug or a join.
+function tidyText(v, { markdown = false } = {}) {
+  if (v == null) return v;
+  let t = String(v)
+    .replace(/[\u201c\u201d\u201e\u00ab\u00bb]/g, '"')
+    .replace(/[\u2018\u2019\u201a]/g, "'");
+  if (markdown) {
+    t = t
+      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/__([^_]+)__/g, "$1")
+      .replace(/^#{1,6}\s+/gm, "");
+  }
+  // Runs of spaces and tabs inside a line. Paragraph breaks in abstracts stay.
+  return t.replace(/[ \t\u00a0]{2,}/g, " ").replace(/[ \t]+\n/g, "\n").trim();
+}
+
 // Split a "Given … Surname" string into given + surname, folding a
 // trailing particle run into the surname ("Paul van Hooft" → given "Paul",
 // surname "van Hooft"). Single-token names are treated as the surname.
@@ -415,9 +435,9 @@ for (const { slug, slot, c } of iterContributions()) {
       .filter(Boolean)
       .sort((a, b) => b.length - a.length)[0] || null;
   papers.push({
-    title: c.title,
+    title: tidyText(c.title),
     authors,
-    abstract,
+    abstract: tidyText(abstract, { markdown: true }),
     abstractUrl: c.abstractUrl || (fullAbs && fullAbs.url) || null, // Indico record, when the abstract came from there
     publishedUrl: c.publishedUrl || null, // "later published at" link (hand-curated; growth lever)
     doi: c.doi || null,
