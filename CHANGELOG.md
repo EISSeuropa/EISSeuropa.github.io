@@ -106,6 +106,7 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ### Added
 
+- "The field in numbers" (`/anthology-report.html`) charts the annual conference since 2017 from the Anthology: papers, first-time authors and co-authored papers per edition, the share of papers in each theme, and the papers that reached print. It updates when an edition is added, and every figure is also in a table. Closes [#2524](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2524).
 - The Anthology's by-person view finds authors by topic: "drone warfare" or "Baltic defence" lists the authors whose papers match, with those papers, most relevant first. The search reads paper titles, themes and abstracts, understands the same synonyms and translations as site search, and can be narrowed by theme or edition, in English, French and German. Closes [#2523](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2523).
 - Every Anthology author has a page at `/people/<slug>.html` with their papers and abstracts, editions, themes, co-authors and the open call for papers, plus links to their EISS profile, NetSec Directory profile and ORCID iD where those exist. Author names in the Anthology, on paper pages and on board profiles open it. An author can ask for their page to be taken down. Closes [#2522](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2522).
 - Paper pages and author pages offer a "Presented at" badge for each edition, with the HTML to put it on a website and a line for a CV, each with a copy button. Closes [#2525](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2525).
@@ -142,6 +143,7 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ### Fixed
 
+- The renewal table on the Anthology page counted three 2025 posters twice, and showed 47 papers for 2025 where the Anthology lists 44. Part of [#2524](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2524).
 - Anthology entries that share a title at one event but have no author in common are no longer merged. Five 2024 roundtable contributions are back, the corpus holds 516 papers, and the 2024 paper on foreign volunteers in Ukraine names its author. A person's twin entries of one paper count once. Closes [#2501](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2501).
 - Paper pages name the right event in their structured data, BibTeX writes authors surname first and protects proper nouns in sentence-case titles, and the full-text claim to Google Scholar is gone. Closes [#2504](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2504).
 - Switching the site to French or German keeps the query string and anchor, so `?person=` and filtered Atlas links reach the right view. Closes [#2505](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2505).

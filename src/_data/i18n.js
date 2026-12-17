@@ -1186,6 +1186,7 @@ const locales = {
       // Renewal and collaboration by edition (#1566). The rows come from
       // corpusRenewal.js, so only this chrome is translated.
       renewalSummary: "Renewal and collaboration by edition",
+      reportLink: "Charts, themes and publication by edition: the field in numbers",
       renewalColEdition: "Edition",
       renewalColPapers: "Papers",
       renewalColPeople: "People",
@@ -2401,6 +2402,7 @@ const locales = {
       coverageSummary: "Couverture des résumés par année",
       coverageNote: "La couverture est la plus complète pour les éditions récentes. Les années antérieures sont récupérées édition après édition.",
       renewalSummary: "Renouvellement et collaboration par édition",
+      reportLink: "Graphiques, thèmes et publications par édition : le domaine en chiffres (en anglais)",
       renewalColEdition: "Édition",
       renewalColPapers: "Communications",
       renewalColPeople: "Personnes",
@@ -3591,6 +3593,7 @@ const locales = {
       coverageSummary: "Abstract-Abdeckung nach Jahr",
       coverageNote: "Die Abdeckung ist bei den jüngeren Ausgaben am vollständigsten. Frühere Jahre werden Ausgabe für Ausgabe ergänzt.",
       renewalSummary: "Erneuerung und Zusammenarbeit nach Ausgabe",
+      reportLink: "Diagramme, Themen und Veröffentlichungen nach Ausgabe: das Feld in Zahlen (auf Englisch)",
       renewalColEdition: "Ausgabe",
       renewalColPapers: "Beiträge",
       renewalColPeople: "Personen",

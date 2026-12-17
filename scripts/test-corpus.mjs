@@ -136,3 +136,21 @@ test("every edition has a badge, and every author page names one", () => {
   assert.equal(files.size, corpus.editions.length);
   authorPages.forEach((a) => assert.ok(files.has(a.latestBadge), `${a.slug}: no badge ${a.latestBadge}`));
 });
+
+// The field in numbers (#2524).
+const fieldReport = require("../src/_data/fieldReport.js");
+
+test("the report and the Anthology count the same papers per edition", () => {
+  fieldReport.rows.forEach((r) => {
+    const n = paperIndex.papers.filter((p) => p.year === r.year && /^(EISS|ESSC)$/.test(p.conferenceLabel)).length;
+    assert.equal(r.papers, n, `${r.label}`);
+  });
+  assert.equal(fieldReport.papers, fieldReport.rows.reduce((s, r) => s + r.papers, 0));
+});
+
+test("every chart has one column per edition, inside its plot", () => {
+  for (const [name, ch] of Object.entries(fieldReport.charts)) {
+    assert.equal(ch.bars.length, fieldReport.rows.length, name);
+    ch.bars.forEach((b) => assert.ok(b.top >= ch.PAD.top - 0.5 && b.top <= ch.base, `${name} ${b.year}`));
+  }
+});

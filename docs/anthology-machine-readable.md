@@ -488,6 +488,22 @@ their width is estimated from the character count. **Never rename a badge
 file**: authors' sites link to it. `src/_includes/badge-embed.njk` shows the
 badge, its HTML snippet and, on paper pages, a CV line.
 
+## 6. The field in numbers
+
+Tracked in [#2524](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2524).
+`/anthology-report.html` (`src/anthology-report.njk`) charts the annual
+conferences from `src/_data/fieldReport.js`: papers, first-time authors and
+co-authored papers per edition (from `corpusRenewal.js`, the rows of the
+table on `/anthology.html`), the share of papers in each theme, and the share
+with a known published version. It rebuilds with the corpus, so a new edition
+appears without editing. The column charts are SVG drawn at build time by
+`src/_includes/field-columns.njk`, with their geometry computed in the data
+file, and every figure is also in a table. English only for now.
+
+`corpusRenewal.js` counted the three 2025 poster rows that appear twice in
+the programme until #2524, so its 2025 figures moved from 47 papers to 44.
+`scripts/test-corpus.mjs` checks that the report and the Anthology agree.
+
 ---
 
 ## Files at a glance
@@ -516,6 +532,7 @@ badge, its HTML snippet and, on paper pages, a CV line.
 | `src/_data/authorPagesOptOut.json` | **Committed.** Authors who asked for no page. |
 | `src/_data/badges.js` / `src/badge-svg.njk` | The per-edition badges. |
 | `src/_includes/badge-embed.njk` | The badge snippet on paper and author pages. |
+| `src/_data/fieldReport.js` / `src/anthology-report.njk` | The field in numbers. |
 
 
 ---

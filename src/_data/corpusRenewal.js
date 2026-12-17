@@ -26,7 +26,19 @@ const ANNUAL = new Set(["EISS", "ESSC"]);
 
 module.exports = function () {
   const c = typeof corpus === "function" ? corpus() : corpus;
-  const dated = c.papers.filter((p) => p.year);
+  // One paper transcribed in two slots of one event (the 2025 "Poster session
+  // (continued)" rows) counts once, as in paperIndex.js (#2501). Counted
+  // twice, 2025 showed 47 papers to the Anthology's 44. The authors are part
+  // of the key: roundtable contributions share a title and stay separate.
+  const seen = new Set();
+  const dated = c.papers.filter((p) => {
+    if (!p.year) return false;
+    const who = (p.authors || []).map((a) => c.canonicalKey(a.name || a)).sort().join("|");
+    const twin = `${String(p.title).trim().toLowerCase()}::${p.year}::${p.conferenceUrl}::${who}`;
+    if (seen.has(twin)) return false;
+    seen.add(twin);
+    return true;
+  });
   const authorsOf = (p) =>
     [...new Set((p.authors || []).map((a) => c.canonicalKey(a.name || a)).filter(Boolean))];
 

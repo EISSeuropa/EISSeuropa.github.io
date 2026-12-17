@@ -6288,6 +6288,71 @@ a.programme-live-tag:focus-visible {
   color: var(--text-muted);
 }
 
+/* ---------- The field in numbers (/anthology-report.html, #2524) --------
+   Column charts drawn at build time (field-columns.njk) and a theme table
+   shaded by share. One series per chart, in the accent, so no legend. */
+.field-body { max-width: 52rem; }
+.field-section { margin-bottom: var(--space-7); }
+.field-section h2 { margin-bottom: var(--space-2); }
+.field-section > p { max-width: 44rem; }
+.field-chart {
+  display: block;
+  width: 100%;
+  min-width: 30rem;
+  height: auto;
+  overflow: visible;
+}
+.field-grid line,
+.field-base { stroke: var(--border); stroke-width: 1; }
+.field-tick { fill: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.field-value { fill: var(--text); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.field-bar { fill: var(--accent); }
+.field-hit { fill: transparent; }
+.field-col { outline: none; }
+.field-col:hover .field-bar,
+.field-col:focus-visible .field-bar { fill: var(--accent-hover); }
+.field-col:focus-visible .field-hit { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.field-scroll {
+  margin-top: var(--space-4);
+  overflow-x: auto;
+}
+.field-heat,
+.field-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.field-heat th,
+.field-heat td,
+.field-table th,
+.field-table td {
+  padding: 6px 8px;
+  text-align: right;
+  white-space: nowrap;
+}
+.field-heat th:first-child,
+.field-table th:first-child { text-align: left; }
+.field-heat tbody th {
+  font-weight: 400;
+  white-space: normal;
+  min-width: 12rem;
+}
+.field-heat thead th,
+.field-table thead th {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.field-heat td {
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--accent) var(--heat, 0%), transparent);
+}
+.field-heat .field-heat-all { background: none; font-weight: 600; }
+.field-table tbody th,
+.field-table tbody td { border-bottom: 1px solid var(--border); }
+
 /* ---------- Speaker index (/speakers) ----------------------------------
    Alphabetical list of everyone who has presented across ESSC editions,
    built from the corpus.js data spine. */
