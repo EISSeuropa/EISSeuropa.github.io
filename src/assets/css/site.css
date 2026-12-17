@@ -10868,6 +10868,27 @@ a.profile-pub-title:hover { text-decoration: underline; }
 .atlas-proto-pill { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 4px 11px; border-radius: var(--radius-full); background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent-hover); } /* RGAA 3.2 */
 .atlas-lede { color: var(--text-muted); max-width: 74ch; margin: 0 0 20px; font-size: var(--fs-base); line-height: var(--lh-normal); }
 .atlas-lede a { color: var(--accent); }
+/* The programme still ahead (#2527). */
+.atlas-upcoming {
+  max-width: 74ch;
+  margin: -8px 0 20px;
+  padding: 10px 14px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.atlas-upcoming a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.atlas-upcoming-dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 0.5rem;
+  vertical-align: -1px;
+  border: 2px dashed var(--accent);
+  border-radius: 50%;
+}
 /* The masthead is the biggest single cost on a narrow screen in a language
    whose title is longer than the English one (#1548). At 375px "Atlas de
    l'Anthologie" wrapped at --fs-2xl and pushed the Beta pill onto a line of
@@ -11115,6 +11136,7 @@ a.profile-pub-title:hover { text-decoration: underline; }
 .atlas-card .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 7px; font-size: .72rem; font-weight: 600; }
 .atlas-card .badge-prize { color: var(--atlas-prize); } /* --warning is 2.2:1 on white (#2503) */
 .atlas-card .badge-pub { color: var(--accent); }
+.atlas-card .badge-new { color: var(--accent); font-weight: 600; }
 .atlas-card .coauth { font-size: .76rem; color: var(--text-muted); margin-top: 7px; line-height: var(--lh-snug); }
 .atlas-card .go { font-size: .78rem; color: var(--accent); margin-top: 8px; font-weight: 600; }
 /* Copy-link button (#1445), shaped like the chips it sits among. */
@@ -11389,6 +11411,7 @@ a.profile-pub-title:hover { text-decoration: underline; }
 .atlas-legend .sw-nopage { background: transparent; box-shadow: inset 0 0 0 2px var(--text-muted); }
 .atlas-legend .sw-ring { background: transparent; border: 2px solid; }
 .atlas-legend .sw-prize { border-color: var(--atlas-prize); }
+.atlas-legend .sw-new { border: 2px dashed var(--accent); } /* new programme (#2527) */
 .atlas-legend .sw-pub { background: transparent; box-shadow: inset 0 0 0 2px var(--text-muted); width: 9px; height: 9px; }
 .atlas-legend .sw-collab { background: var(--accent); box-shadow: 0 0 0 1.5px var(--surface-strong); }
 .atlas-legend .sw-solo { background: var(--atlas-inactive); }

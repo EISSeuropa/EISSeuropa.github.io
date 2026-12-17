@@ -213,6 +213,7 @@
   let paperEdges = [];             // {a, b, weight} — paper node refs (#1188)
   let yearsAsc = [];
   let editions = [];               // {key, label, short, year, count}, newest first (#1153)
+  let upcoming = null;             // {key, label, count, ...} while a programme is ahead (#2527)
   let lens = 'papers';             // 'papers' | 'authors'
   let collabOnly = false;          // Authors lens: hide solo-only authors
   let abstractsOnly = false;       // Papers lens: dim papers without an abstract (#1152)
@@ -579,6 +580,16 @@
         ctx.lineWidth = z;
         ctx.strokeStyle = theme.dark ? 'rgba(10,12,20,.75)' : 'rgba(255,255,255,.95)';
         ctx.stroke();
+      }
+      // In the new programme (#2527) → dashed accent ring.
+      if (n.upcoming) {
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, r + 3 * z, 0, Math.PI * 2);
+        ctx.lineWidth = 1.6 * z;
+        ctx.setLineDash([2.5 * z, 2 * z]);
+        ctx.strokeStyle = theme.accent;
+        ctx.stroke();
+        ctx.setLineDash([]);
       }
       // Best Paper Prize → gold ring.
       if (n.prize) {
@@ -965,8 +976,9 @@
           pills.append(s);
         }
       }
-      if (node.prize || node.published) {
+      if (node.prize || node.published || node.upcoming) {
         const b = addEl(card, 'badges');
+        if (node.upcoming && upcoming) { const s = document.createElement('span'); s.className = 'badge-new'; s.textContent = fill(t('cardUpcoming', 'New: {edition} programme'), { edition: upcoming.label }); b.append(s); }
         if (node.prize) { const s = document.createElement('span'); s.className = 'badge-prize'; s.textContent = t('cardPrize', '★ Best Paper Prize'); b.append(s); }
         if (node.published) { const s = document.createElement('span'); s.className = 'badge-pub'; s.textContent = t('cardPublished', 'Published version'); b.append(s); }
       }
@@ -1415,6 +1427,7 @@
     const url = new URL(location.href);
     const sp = url.searchParams;
     if (lens !== 'papers') sp.set('lens', lens); else sp.delete('lens');
+    sp.delete('upcoming'); // expanded into editions= on load (#2527)
     if (activeEditions.size && activeEditions.size !== editions.length) {
       sp.set('editions', editions.filter((e) => activeEditions.has(e.key)).map((e) => e.key).join(','));
     } else sp.delete('editions');
@@ -1453,6 +1466,9 @@
     (sp.get('years') || '').split(',').map(Number).forEach((y) => {
       editions.forEach((e) => { if (e.year === y) wantedEds.push(e.key); });
     });
+    // ?upcoming=1 (#2527): the papers of the programme still ahead, which is
+    // the edition filter set to that one edition.
+    if (sp.get('upcoming') === '1' && upcoming && known.has(upcoming.key)) wantedEds.push(upcoming.key);
     if (wantedEds.length) { activeEditions.clear(); wantedEds.forEach((k) => activeEditions.add(k)); }
     // Theme pages (#1255) pre-filter from the page itself rather than the URL,
     // so /anthology-atlas/theme/<slug>.html arrives already filtered instead of
@@ -2215,7 +2231,7 @@
         id: 'p' + i, type: 'paper',
         title: p.title, authors: p.authors || [], year: p.year, panel: p.panel,
         edition: p.edition, url: p.url, hasPage: !!p.hasPage, hasAbstract: !!p.hasAbstract,
-        published: !!p.published, prize: !!p.prize,
+        published: !!p.published, prize: !!p.prize, upcoming: !!p.upcoming,
         hubs: hubIdsFor(p.themes), r: p.hasPage ? 4.6 : 3.6, x: 0, y: 0, vx: 0, vy: 0,
       }));
 
@@ -2249,6 +2265,7 @@
 
       yearsAsc = data.years.slice().sort((a, b) => a - b);
       editions = data.editions || [];
+      upcoming = data.upcoming || null;
 
       editions.forEach((e) => activeEditions.add(e.key));
       hubs.forEach((h) => activeHubs.add(h.id));

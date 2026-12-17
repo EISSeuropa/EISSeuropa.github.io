@@ -524,6 +524,20 @@ when its paper's slug does. Exports reuse `/data/citations.json`, in list
 order. `scripts/test-reading-list.mjs` covers the state, the share link and
 the exports, and runs in the Build sanity workflow.
 
+## 8. The upcoming programme on the Atlas
+
+Tracked in [#2527](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2527).
+When an edition has papers in the corpus and its conference in
+`conferences.js` has not ended (`endDate` on or after the build date),
+`anthologyAtlas.js` publishes it as `upcoming` (`{key, label, count,
+startDate, endDate}`) and marks its papers `upcoming: true`. The Atlas then
+rings those papers with a dashed accent line, names the programme on their
+card and in the legend, and shows a "New: the ESSC 2027 programme is out"
+line under the lede. Its link, `?upcoming=1`, is the edition filter set to
+that edition. Everything goes at the first build after the conference's last
+day, with no edit. `scripts/test-atlas-upcoming.mjs` checks the date rule
+against fixture editions, since no 2027 papers exist yet.
+
 ---
 
 ## Files at a glance

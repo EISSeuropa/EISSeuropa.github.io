@@ -104,6 +104,13 @@
   {% else %}
   {%- set anthologyLink = '<a href="' + ('/anthology.html' | localizedHref(lang)) + '">' + a.ledeLinkText + '</a>' -%}
   <p class="atlas-lede">{{ a.ledeWhole | replace("{link}", anthologyLink) | safe }}</p>
+  {%- set up = anthologyAtlas.upcoming %}
+  {%- if up %}
+  {# The programme still ahead (#2527): its papers wear a dashed ring, and the
+     link filters the map to them. Gone at the first build after the
+     conference ends. #}
+  <p class="atlas-upcoming"><span class="atlas-upcoming-dot" aria-hidden="true"></span>{{ a.upcomingLead | replace("{edition}", up.label) | replace("{count}", up.count) }} <a href="?upcoming=1">{{ a.upcomingShow }}</a></p>
+  {%- endif %}
   {% endif %}
 
   {# First-visit welcome strip (#1134). Rendered hidden; the inline head
@@ -355,6 +362,9 @@
     <span><span class="sw sw-nopage"></span>{{ a.legendNoPage }}</span>
     <span><span class="sw sw-ring sw-prize"></span>{{ a.legendPrize }}</span>
     <span><span class="sw sw-pub"></span>{{ a.legendPublished }}</span>
+    {%- if anthologyAtlas.upcoming %}
+    <span><span class="sw sw-ring sw-new"></span>{{ a.legendUpcoming | replace("{edition}", anthologyAtlas.upcoming.label) }}</span>
+    {%- endif %}
     <span>{{ a.hintHub }}</span>
     <span>{{ a.hintZoom }}</span>
   </div>
