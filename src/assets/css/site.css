@@ -3845,7 +3845,7 @@ a[href^="http"]:not([class]) {
 }
 /* The body column starts where the header does (#2515). Centred, it sat
    offset from the title above it. */
-.prose.paper-article { max-width: 48rem; margin-inline: 0; }
+article.paper-article { max-width: 48rem; margin-inline: 0; }
 /* Edition, city and panel under the authors (#2515). */
 .paper-where { margin: 0.35rem 0 0; font-size: var(--fs-sm); color: var(--text-muted); }
 .paper-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-5) 0 0; }
@@ -6621,6 +6621,7 @@ a.speaker-paper-title:hover {
   font-size: var(--fs-xs);
 }
 .speaker-coauthors { color: var(--text-muted); }
+.speaker-atlas { white-space: nowrap; }
 .speaker-theme-chip {
   display: inline-flex; align-items: center; gap: 0.4em;
   font-size: var(--fs-xs);
@@ -10492,21 +10493,14 @@ a.profile-pub-title:hover { text-decoration: underline; }
      and it is doing nothing a phone reader needs 20px of. */
   .atlas-lede { margin-bottom: 12px; font-size: var(--fs-sm); }
   /* The rest of #2513: the map started at 730px in a 664px iPhone 13
-     viewport on a first visit. The welcome strip tightens, the two control
-     labels go visually hidden (each control still has its accessible name:
+     viewport on a first visit. The welcome strip tightens (in its own
+     section below), the two control labels go visually hidden (each control still has its accessible name:
      the group's aria-label and the input's <label>), and the toolbar rows
      close up. */
-  .atlas-welcome { padding: 8px 12px; margin-bottom: 12px; gap: 6px 10px; }
-  /* "Take the tour" says it on its own at this width, and the sentence
-     before it cost a line and a half. It stays for screen readers. */
-  .atlas-welcome-lede {
-    position: absolute; width: 1px; height: 1px; overflow: hidden;
-    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
-  }
-  .atlas-welcome .tour-btn { padding-block: 6px; }
-  .atlas-welcome-dismiss { padding-block: 6px; }
   .atlas-toolbar { gap: 0 8px; }
-  .atlas-toolbar .atlas-controls { margin-bottom: 8px; }
+  /* One row each, from the first paint: the rows are empty until the script
+     fills them, and side by side they took one line that grew to three. */
+  .atlas-toolbar .atlas-controls { margin-bottom: 8px; flex: 1 1 100%; }
   .atlas-toolbar .lbl {
     position: absolute; width: 1px; height: 1px; overflow: hidden;
     clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
@@ -11129,6 +11123,18 @@ html.atlas-welcome .atlas-welcome[hidden] { display: flex; }
 }
 /* The tint alone is 1.05:1: keyboard focus gets the site's ring (RGAA 10.7). */
 .atlas-welcome-dismiss:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* A tighter strip on a phone, part of putting the map on the first screen
+   (#2513). "Take the tour" says it on its own at this width, and the
+   sentence before it cost a line and a half. It stays for screen readers. */
+@media (max-width: 640px) {
+  .atlas-welcome { padding: 8px 12px; margin-bottom: 12px; gap: 6px 10px; }
+  .atlas-welcome-lede {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+  .atlas-welcome .tour-btn { padding-block: 6px; }
+  .atlas-welcome-dismiss { padding-block: 6px; }
+}
 
 /* Tour engine chrome — backdrop, spotlight ring, tooltip card, buttons.
    Positioned above every other layer (search modal is z-index 1000). */

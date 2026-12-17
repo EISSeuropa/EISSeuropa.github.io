@@ -156,19 +156,17 @@ One self-describing JSON file, so a reuser needs no interpreter:
 | `editions` | One row per edition: key, label, year, paper count. |
 | `themes` | The 17 themes: stable key, per-locale labels (EN/FR/DE), paper count, speaker count. |
 | `coverageByYear` | Per year: papers, papers eligible for an abstract, papers with one, percentage. |
-| `papers` | 511 rows. Title, authors, affiliations, year, panel, theme keys, abstract, published URL and DOI, prize, URLs. |
+| `papers` | 516 rows. Title, authors, affiliations, year, panel, theme keys, abstract, published URL and DOI, prize, URLs. |
 | `authors` | 494 rows, deduplicated. Name, affiliation, theme keys, paper count, first and last year, profile URL. |
 
 Theme references are the **stable keys**, not display labels, so
 `papers[].themeKeys` joins to `themes[].key` and survives a label being
 retranslated.
 
-**One trap the script deliberately avoids.** It does not use
-`paperIndex.stats.editions`. That field counts distinct `programmeUrl`,
-and the string carries a per-paper `#anchor`, so it reports 509
-"editions" for 511 papers. `corpus.stats.editions` (12) is the real
-count, which is why the site renders that one. Anything else deriving
-edition counts should do the same.
+**Edition counts.** `paperIndex.stats.editions` used to count distinct
+`programmeUrl`, which carries a per-paper `#anchor`, so it reported about
+500 "editions". It counts the editions themselves since #2501, and agrees
+with `corpus.stats.editions` (12). `scripts/test-corpus.mjs` holds it there.
 
 The script is **not** wired into the Eleventy build. Deposits happen by
 hand a couple of times a year, so a build step firing on every commit
@@ -454,7 +452,7 @@ Paste as-is.
 > English, French and German for every concept.
 >
 > The vocabulary is the classification the European Security Studies
-> Anthology indexes by, where it tags 482 of 511 conference papers.
+> Anthology indexes by, where it tags 482 of 516 conference papers.
 > Nine of the concepts are the permanent sections of the European
 > Security Studies Conference, carried over verbatim from the
 > conference's own trilingual section titles. The other eight are

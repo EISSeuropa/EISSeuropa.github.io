@@ -106,6 +106,9 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ### Added
 
+- Zooming into the Anthology Atlas spreads the dots apart instead of enlarging them, and from 2.5 times the papers and authors nearest the middle of the view show their titles. Part of [#2512](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2512).
+- The Anthology Atlas shows its share card in place of the map when JavaScript is off, and hides the controls that need it. Part of [#2513](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2513).
+- `scripts/test-corpus.mjs` tests the Anthology corpus layer (deduplication, the editions count, authors on every paper page, BibTeX names, related-paper ranking, name keys) in the Build sanity workflow. Closes [#2518](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2518).
 - Site search shows results from netsec-cost.eu after the site's own, under "From netsec-cost.eu", in English, French and German. Closes [#2480](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2480).
 - Site search understands synonyms, acronyms and the same term in another language: "UAV" also finds papers on drones, and "Abschreckung" typed on the English site finds the deterrence papers. A query that names an Anthology theme shows a link to that theme in the Atlas. Closes [#2482](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2482).
 - Site search results can be narrowed by type (papers, people, conferences, news and Belvedere, other pages), and paper results show their edition. Closes [#2483](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2483).
@@ -116,6 +119,14 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ### Changed
 
+- Anthology Atlas map: theme labels wrap onto two lines and stay inside the map, clear of the hubs and the zoom buttons, each hub takes a share of the ring by size, the Untagged hub sits at the bottom, a soft margin replaces the hard edge that lined dots up along it, and phones get smaller hubs. The zoom buttons sit bottom right. Closes [#2512](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2512).
+- The 17 Atlas theme colours are a new set that stays distinguishable from one another and clears 3:1 on the light and the dark map. Hub counts pick white or dark ink by contrast. Closes [#2503](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2503).
+- On a phone the Atlas map starts on the first screen (590px down a 664px iPhone 13 screen, from 730px). The map data loads while the page is still parsing. Closes [#2513](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2513).
+- The Anthology lists the first two papers of each person without a click, with the rest behind "2 more", and uses two columns on wide screens, which halves the page height. Co-authors and the Atlas link sit on one line under the papers. Closes [#2514](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2514).
+- The Anthology and the homepage count "authors" and "editions" in English, French and German, as the corpus note does. Titles and abstracts use straight quotes and single spaces, with no Markdown. Part of [#2514](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2514).
+- Anthology paper pages show the edition, the host city and the panel under the authors, use one heading style, keep their actions in one row and align the body with the title. Closes [#2515](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2515).
+- Theme pages of the Atlas put their own theme in the middle of the map. Part of [#2506](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2506).
+- The Atlas tour says that papers are coloured by research theme, works the same on touch and mouse, and shows the corpus figures with the Authors lens. Closes [#2502](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2502).
 - When no page contains every word of a search, site search shows the pages that contain some of them and says which words matched. Closes [#2481](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2481).
 - Site search shows netsec-cost.eu results in a light blue panel under the NetSec logo, each with an arrow to show that it opens the other site. The panel has its own colours and the white logo in dark mode. Closes [#2494](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2494).
 - The privacy notice (English, French and German) says that site search loads the NetSec search index from netsec-cost.eu. The French and German text is a machine translation.
@@ -128,6 +139,15 @@ At v2.13.0r (formerly v2.21.0) we adopted the NetSec-style versioning rules spel
 
 ### Fixed
 
+- Anthology entries that share a title at one event but have no author in common are no longer merged. Five 2024 roundtable contributions are back, the corpus holds 516 papers, and the 2024 paper on foreign volunteers in Ukraine names its author. A person's twin entries of one paper count once. Closes [#2501](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2501).
+- Paper pages name the right event in their structured data, BibTeX writes authors surname first and protects proper nouns in sentence-case titles, and the full-text claim to Google Scholar is gone. Closes [#2504](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2504).
+- Switching the site to French or German keeps the query string and anchor, so `?person=` and filtered Atlas links reach the right view. Closes [#2505](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2505).
+- Atlas theme pages no longer scroll past the map on a phone or rewrite their address, and the filter summary counts 17 themes. Closes [#2506](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2506).
+- Atlas interactions: a swipe that starts on a hub no longer leaves it stuck to the finger, scrolling on a phone no longer resets the layout, keyboard focus survives the theme panel's chips and its close button, Find ranks whole words first and runs once on Enter, the hover card no longer rebuilds on every pointer move, and "Copied" no longer sticks on the share and cite buttons. Closes [#2507](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2507).
+- The Anthology's by-person and by-paper views give a person the same themes, and a filter typed in one view no longer filters the other. Closes [#2508](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2508).
+- "Related in the Anthology" no longer treats poster sessions and panels named only "Session I" as a shared subject. Closes [#2509](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2509).
+- `scripts/sync-abstracts.mjs` keeps the abstracts of a year whose fetch fails and exits with an error, and a broken people index fails the build. Closes [#2510](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2510).
+- French and German Atlas and Anthology pages no longer show English in the hover card, the Published chip, the export hint and the credit line. Closes [#2511](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2511).
 - NetSec researchers' cards in site search show each role as its own chip and leave the country out of the role, since the flag shows it. On a phone, a long role such as "Management Committee · Switzerland · Science Communication Coordinator Co-Leader" wrapped inside one pill with the country in the middle. The photo now sits level with the name, and the flag with the first line of the affiliation.
 - Search excerpts of the Anthology page no longer run a NetSec speaker's name into their role ("EjdusManagement Committee"). The hidden NetSec card in the speakers index is left out of the search index.
 - Theme names on Anthology paper pages, the papers list and the speakers index stay separate words in site search and in copied text. Search excerpts showed them run together, as in "assistanceDeterrence". Closes [#2493](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/2493).

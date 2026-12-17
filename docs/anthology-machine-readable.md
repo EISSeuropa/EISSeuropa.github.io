@@ -45,7 +45,7 @@ part that needs scripting, and it degrades to those files.
 **Do not add a second builder.** The builders lived inside `paperPages.js`
 until #1254 and were therefore reachable only for the 315 papers that have a
 landing page, so a bulk export built on them silently dropped the other 196.
-They cover all 511 now.
+They cover all 516 now.
 
 ### Published version vs presentation
 
@@ -100,7 +100,7 @@ node scripts/check-citations.mjs
 ```
 
 Asserts brace balance, escaping, RIS well-formedness and acronym protection
-across all 511 papers. Runs in `sanity-check.yml`.
+across all 516 papers. Runs in `sanity-check.yml`.
 
 ---
 
@@ -461,7 +461,7 @@ field by field. The vocabulary is published and citable by URI in the meantime.
 
 | Path | Role |
 |---|---|
-| `src/_data/citations.js` | The only BibTeX/RIS builder. All 511 papers. |
+| `src/_data/citations.js` | The only BibTeX/RIS builder. All 516 papers. |
 | `src/_data/citationsBySlug.js` | Data-cascade bridge for the bulk JSON. |
 | `src/paper-bib.njk` / `src/paper-ris.njk` | The per-paper sibling files. |
 | `src/citations-json.njk` | `/data/citations.json`, fetched on first bulk export. |
