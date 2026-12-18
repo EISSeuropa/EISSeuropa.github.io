@@ -85,13 +85,13 @@
     },
     {
       "kind": "fix",
-      "site": "NetSec",
-      "n": 2215,
-      "title": "Require the headline, cap headline and summary, explain each field",
-      "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2215",
-      "at": "2026-11-17",
-      "lines": 186
+      "site": "EISS",
+      "n": 2203,
+      "title": "One network failing does not block the other",
+      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2203",
+      "at": "2026-11-18",
+      "lines": 146
     }
   ],
-  "since": "2026-11-17"
+  "since": "2026-11-18"
 }
