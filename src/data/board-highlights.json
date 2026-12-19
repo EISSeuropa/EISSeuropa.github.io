@@ -3,15 +3,6 @@
     {
       "kind": "feature",
       "site": "EISS",
-      "n": 2220,
-      "title": "Weekly welcome to people who join EISS",
-      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2220",
-      "at": "2026-11-18",
-      "lines": 1401
-    },
-    {
-      "kind": "feature",
-      "site": "EISS",
       "n": 2376,
       "title": "Several campaigns on one pipeline, with ESSC 2027 and a NetSec reshare",
       "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2376",
@@ -29,21 +20,30 @@
     },
     {
       "kind": "feature",
-      "site": "NetSec",
-      "n": 2238,
-      "title": "Weekly welcome to new Directory members, dry run",
-      "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2238",
-      "at": "2026-11-18",
-      "lines": 569
+      "site": "EISS",
+      "n": 2367,
+      "title": "Post the #EISS10 campaign on schedule, approved by a quarterly PR",
+      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2367",
+      "at": "2026-12-03",
+      "lines": 420
     },
     {
       "kind": "feature",
       "site": "EISS",
-      "n": 2195,
-      "title": "A website summary, a LinkedIn post and a Bluesky post per item",
-      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2195",
-      "at": "2026-11-18",
-      "lines": 521
+      "n": 2241,
+      "title": "The rolls move to Platform development, Updates becomes Calendar, Volunteers follows Guides",
+      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2241",
+      "at": "2026-11-20",
+      "lines": 363
+    },
+    {
+      "kind": "feature",
+      "site": "EISS",
+      "n": 2236,
+      "title": "A fuller Volunteers tab, with joining names, cohort dates and Belvedere",
+      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2236",
+      "at": "2026-11-20",
+      "lines": 280
     }
   ],
   "fixes": [
@@ -67,31 +67,31 @@
     },
     {
       "kind": "fix",
+      "site": "EISS",
+      "n": 2291,
+      "title": "Read Volunteer and Staff from the bios form's role answer",
+      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2291",
+      "at": "2026-11-27",
+      "lines": 55
+    },
+    {
+      "kind": "fix",
       "site": "NetSec",
-      "n": 2229,
-      "title": "The credentials check renews an expired LinkedIn access token before calling it a failure",
-      "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2229",
-      "at": "2026-11-18",
-      "lines": 210
+      "n": 2314,
+      "title": "Flag a new member whose name has no surname",
+      "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2314",
+      "at": "2026-12-05",
+      "lines": 43
     },
     {
       "kind": "fix",
-      "site": "EISS",
-      "n": 2208,
-      "title": "The credentials check renews an expired LinkedIn access token before calling it a failure",
-      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2208",
-      "at": "2026-11-18",
-      "lines": 208
-    },
-    {
-      "kind": "fix",
-      "site": "EISS",
-      "n": 2203,
-      "title": "One network failing does not block the other",
-      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2203",
-      "at": "2026-11-18",
-      "lines": 146
+      "site": "NetSec",
+      "n": 2407,
+      "title": "Fix stale facts and section references in Claude configuration",
+      "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2407",
+      "at": "2026-12-17",
+      "lines": 36
     }
   ],
-  "since": "2026-11-18"
+  "since": "2026-11-19"
 }
