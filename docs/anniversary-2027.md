@@ -82,8 +82,11 @@ tracked in [#1883](https://github.com/EISSeuropa/EISSeuropa.github.io/issues/188
   campaign quotes (editions, cities, Anthology papers, authors and themes,
   NetSec, board, prize laureates), computed from the data files the site
   already renders. Posts, captions and the press release read their numbers
-  from here, so none is typed twice. The Anthology counts papers (511 in
-  October 2026), not contributions.
+  from here, so none is typed twice. The Anthology counts papers (516 on
+  22 December 2026), not contributions. An edition's `papers` counts its own
+  programme only: the Joint Policy Workshop (2019), the War in Ukraine
+  conference (2023) and the Sciences Po-EISS conference (2024) are events of
+  their own.
 - `scripts/campaigns/eiss10.py`, rendered by `scripts/make-campaign-posts.py`: the post cards and captions of 2027
   (launch, ten throwbacks, *Meet the board*, nine Anthology themes), with the
   schedule (throwback on the second Tuesday, and on Friday 15 January, the
