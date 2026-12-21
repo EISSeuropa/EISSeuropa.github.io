@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-12T20:45:55+00:00",
-  "count": 156,
+  "generated_at": "2026-12-17T11:42:04+00:00",
+  "count": 160,
   "source": "https://netsec-cost.eu/directory-index.json",
   "members": [
     {
@@ -301,6 +301,17 @@
       "photo": null
     },
     {
+      "name": "Mr CARLO CARVAJAL AGUILAR",
+      "name_key": "carlo aguilar",
+      "aliases": [],
+      "slug": "carlo-carvajal-aguilar",
+      "url": "https://netsec-cost.eu/people/carlo-carvajal-aguilar.html",
+      "orcid": null,
+      "role": null,
+      "affiliation": "Universitat Pompeu Fabra",
+      "photo": "https://netsec-cost.eu/assets/images/people/carlo-carvajal-aguilar.jpg"
+    },
+    {
       "name": "Prof. Carmen Márquez Carrasco",
       "name_key": "carmen carrasco",
       "aliases": [],
@@ -378,6 +389,17 @@
       "photo": "https://netsec-cost.eu/assets/images/people/clara-jammot.jpg"
     },
     {
+      "name": "Prof. Clemens Sauerwein",
+      "name_key": "clemens sauerwein",
+      "aliases": [],
+      "slug": "clemens-sauerwein",
+      "url": "https://netsec-cost.eu/people/clemens-sauerwein.html",
+      "orcid": "0009-0009-9464-5080",
+      "role": null,
+      "affiliation": "University of Innsbruck",
+      "photo": "https://netsec-cost.eu/assets/images/people/clemens-sauerwein.jpg"
+    },
+    {
       "name": "Dr Constantinos Adamides",
       "name_key": "constantinos adamides",
       "aliases": [],
@@ -453,6 +475,17 @@
       "role": null,
       "affiliation": "University of St Andrews",
       "photo": null
+    },
+    {
+      "name": "Dr Dennis J Sullivan",
+      "name_key": "dennis sullivan",
+      "aliases": [],
+      "slug": "dennis-j-sullivan",
+      "url": "https://netsec-cost.eu/people/dennis-j-sullivan.html",
+      "orcid": "0009-0003-6970-3660",
+      "role": null,
+      "affiliation": "The Astraea Initiative",
+      "photo": "https://netsec-cost.eu/assets/images/people/dennis-j-sullivan.jpg"
     },
     {
       "name": "Dr Eda KUŞKU SÖNMEZ",
@@ -772,6 +805,17 @@
       "role": null,
       "affiliation": "European University Institute",
       "photo": null
+    },
+    {
+      "name": "Prof. James P. Welch",
+      "name_key": "james welch",
+      "aliases": [],
+      "slug": "james-p-welch",
+      "url": "https://netsec-cost.eu/people/james-p-welch.html",
+      "orcid": "0000-0002-3563-1254",
+      "role": null,
+      "affiliation": "CEPOL",
+      "photo": "https://netsec-cost.eu/assets/images/people/james-p-welch.jpg"
     },
     {
       "name": "Prof. Joe Burton",
@@ -1324,6 +1368,17 @@
       "photo": "https://netsec-cost.eu/assets/images/people/noemi-nardi.jpg"
     },
     {
+      "name": "Dr Oleg Klymenkov",
+      "name_key": "oleg klymenkov",
+      "aliases": [],
+      "slug": "oleg-klymenkov",
+      "url": "https://netsec-cost.eu/people/oleg-klymenkov.html",
+      "orcid": null,
+      "role": null,
+      "affiliation": "Institute of Telecommunications and Global Information Space, National Academy of Sciences of Ukraine",
+      "photo": null
+    },
+    {
       "name": "Prof. Olivier Schmitt",
       "name_key": "olivier schmitt",
       "aliases": [],
@@ -1586,17 +1641,6 @@
       "role": null,
       "affiliation": "Catholic University of Paris",
       "photo": null
-    },
-    {
-      "name": "Prof. Sprincean Serghei",
-      "name_key": "sprincean serghei",
-      "aliases": [],
-      "slug": "sprincean-serghei",
-      "url": "https://netsec-cost.eu/people/sprincean-serghei.html",
-      "orcid": "0000-0002-7411-9958",
-      "role": null,
-      "affiliation": "Moldova State University. Institute of Legal, Political and Sociological Research",
-      "photo": "https://netsec-cost.eu/assets/images/people/sprincean-serghei.jpg"
     },
     {
       "name": "Dr Tanja Pavleska",
