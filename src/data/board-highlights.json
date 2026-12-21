@@ -30,20 +30,20 @@
     {
       "kind": "feature",
       "site": "EISS",
-      "n": 2241,
-      "title": "The rolls move to Platform development, Updates becomes Calendar, Volunteers follows Guides",
-      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2241",
-      "at": "2026-11-20",
-      "lines": 363
+      "n": 2389,
+      "title": "Anniversary launch on the site, 13 January 2027",
+      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2389",
+      "at": "2026-12-07",
+      "lines": 130
     },
     {
       "kind": "feature",
       "site": "EISS",
-      "n": 2236,
-      "title": "A fuller Volunteers tab, with joining names, cohort dates and Belvedere",
-      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2236",
-      "at": "2026-11-20",
-      "lines": 280
+      "n": 2399,
+      "title": "Anniversary logo in the site header and footer, behind …",
+      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2399",
+      "at": "2026-12-07",
+      "lines": 79
     }
   ],
   "fixes": [
@@ -93,5 +93,5 @@
       "lines": 36
     }
   ],
-  "since": "2026-11-20"
+  "since": "2026-11-21"
 }
