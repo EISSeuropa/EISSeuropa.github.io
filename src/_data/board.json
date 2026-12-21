@@ -433,6 +433,21 @@
       "slug": "mx-astha-dhal"
     },
     {
+      "name": "Vesela Dimitrova",
+      "role": "Support Staff",
+      "alt": "Vesela Dimitrova",
+      "photo": "/assets/images/board/vesela-dimitrova.jpg",
+      "position": "Master's Student",
+      "institution": "Sciences Po Paris",
+      "country": "Bulgaria",
+      "bio": "First-year master's student at Sciences Po Paris in International Security. I am interested in security, technology and conflict resolution, especially as these domains pertain to East Asia and larger Asia-Europe relations.",
+      "roleEndDate": "2027-02-26",
+      "cohort": "winter-2027",
+      "joined": "2026-12-19",
+      "socialConsent": true,
+      "slug": "vesela-dimitrova"
+    },
+    {
       "name": "Francisco Ferreira",
       "role": "Support Staff",
       "alt": "Francisco Ferreira",
