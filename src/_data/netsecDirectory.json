@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-17T11:42:04+00:00",
-  "count": 160,
+  "generated_at": "2026-12-21T12:24:42+00:00",
+  "count": 161,
   "source": "https://netsec-cost.eu/directory-index.json",
   "members": [
     {
@@ -1454,6 +1454,17 @@
       "role": null,
       "affiliation": "Anatolia American University",
       "photo": "https://netsec-cost.eu/assets/images/people/pavlosioannis-koktsidis.jpg"
+    },
+    {
+      "name": "Prof. Pedro Ponte e Sousa",
+      "name_key": "pedro sousa",
+      "aliases": [],
+      "slug": "pedro-ponte-e-sousa",
+      "url": "https://netsec-cost.eu/people/pedro-ponte-e-sousa.html",
+      "orcid": "0000-0002-7953-8721",
+      "role": null,
+      "affiliation": "Universidade Portucalense & Instituto Português de Relações Internacionais",
+      "photo": "https://netsec-cost.eu/assets/images/people/pedro-ponte-e-sousa.jpg"
     },
     {
       "name": "Mr Pieter Zhao",
