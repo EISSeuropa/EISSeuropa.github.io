@@ -229,6 +229,18 @@
     "letter": "G",
     "works": [
       {
+        "title": "Market of Doom: Proliferation and the Logic of Nuclear Trade",
+        "year": 2027,
+        "journal": "Cornell University Press",
+        "doi": "https://doi.org/10.7298/6qf9-hb26"
+      },
+      {
+        "title": "Caught in the crossfire: D ual coercion and Japan’s responses in semiconductors and 5G",
+        "year": 2026,
+        "journal": "Contemporary Security Policy",
+        "doi": "https://doi.org/10.1080/13523260.2026.2775858"
+      },
+      {
         "title": "Strategy Beyond Rearmament: Aligning Deterrence and Diplomacy in a Fragmented Security Order",
         "year": 2026,
         "journal": "Zenodo",
@@ -245,18 +257,6 @@
         "year": 2025,
         "journal": "Middle Eastern Studies",
         "doi": "https://doi.org/10.1080/00263206.2024.2410357"
-      },
-      {
-        "title": "Playing to the Audience: Responses to Violations of International Order",
-        "year": 2024,
-        "journal": "The Journal of Politics",
-        "doi": "https://doi.org/10.1086/726947"
-      },
-      {
-        "title": "Balance of Power Redux: Nuclear Alliances and the Logic of Extended Deterrence",
-        "year": 2022,
-        "journal": "The Chinese Journal of International Politics",
-        "doi": "https://doi.org/10.1093/cjip/poac003"
       }
     ]
   },
@@ -484,6 +484,12 @@
     "letter": "R",
     "works": [
       {
+        "title": "United Nations Peacekeeping and the Politics of Authoritarianism, by Sarah von Billerbeck, Birte Julia Gippert, Kseniya Oksamytna, and Oisín Tansey",
+        "year": 2026,
+        "journal": "Global Governance: A Review of Multilateralism and International Organizations",
+        "doi": "https://doi.org/10.1163/19426720-bja10015"
+      },
+      {
         "title": "A Few Good Women? Gendered Socialization and Norms of Civilian Protection in United States Military Training",
         "year": 2026,
         "journal": "Perspectives on Politics",
@@ -506,12 +512,6 @@
         "year": 2023,
         "journal": "European Journal of International Relations",
         "doi": "https://doi.org/10.1177/13540661221104757"
-      },
-      {
-        "title": "Military Training and Decolonisation in the British Empire",
-        "year": 2023,
-        "journal": "The Journal of Imperial and Commonwealth History",
-        "doi": "https://doi.org/10.1080/03086534.2022.2084937"
       }
     ]
   },
