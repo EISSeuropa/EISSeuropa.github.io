@@ -153,6 +153,10 @@ Before the PR is merged, the automation:
   group whose job it is, never to admin@
 - counts every error it catches as a problem on the status web app, or
   sends an IT alert for it
+- uses the shared email template for any email to EISS people, which adds
+  the "EISS INTERNAL" and "Automated email" labels (`email-kit/` in
+  `workspace-ops`, #2558). An email to someone outside EISS carries
+  neither label
 - has its row in the table for its repository here (or in its own
   repository's equivalent), and in the EISS DevOps handbook section
   "Notifications and failure alerts".
