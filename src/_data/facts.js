@@ -3,7 +3,7 @@
 // twice and none can disagree with the page it describes. Each number is
 // read from the data file the site itself renders, never retyped here.
 // Published as /data/facts.json (src/facts-json.njk) and read directly by
-// scripts/make-anniversary-posts.py.
+// scripts/campaigns/eiss10.py.
 //
 // ponytail: no page renders it yet. The press kit block waits until the
 // anniversary launch (#1862), so this ships with nothing front facing.
@@ -22,8 +22,11 @@ const next = conferences.next;
 
 const unique = (xs) => [...new Set(xs)];
 
-// Per-edition paper counts, as the Anthology page shows them.
-const papersByYear = Object.fromEntries(paperIndex.years.map((y) => [y.year, y.count]));
+// Papers given at each annual conference, keyed by its page. Counted by event,
+// not by year: 2019, 2023 and 2024 each had a second event (the Joint Policy
+// Workshop, the War in Ukraine conference, the Sciences Po-EISS conference)
+// whose papers are not the annual conference's.
+const papersByPage = Object.fromEntries(paperIndex.editions.map((e) => [e.key, e.count]));
 
 module.exports = {
   founded: 2017,
@@ -47,13 +50,13 @@ module.exports = {
       venue: e.venue?.en,
       dates: e.dates?.en,
       startDate: e.startDate,
-      papers: papersByYear[e.year] || 0,
+      papers: papersByPage[`/${e.slug}.html`] || 0,
       ...(e.attendance ? { attendance: e.attendance } : {}),
     })),
   },
   anthology: {
-    // paperIndex, not corpus.stats: corpus counts one entry per contribution
-    // (519), the Anthology and /initiative show papers (511).
+    // paperIndex, not corpus.stats: corpus counts one entry per contribution,
+    // the Anthology and /initiative show papers.
     papers: paperIndex.stats.paperCount,
     authors: corpus.stats.speakerCount,
     editions: corpus.stats.editions,

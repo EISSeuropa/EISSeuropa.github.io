@@ -47,6 +47,16 @@ test("the editions count is the number of distinct events (#2501)", () => {
   assert.equal(paperIndex.stats.editions, events.size);
 });
 
+test("the fact sheet counts an annual conference's own papers only", () => {
+  // The #EISS10 throwbacks quote these as "N of its papers". Counting by year
+  // added the other events of 2019, 2023 and 2024 to the conference.
+  const facts = require("../src/_data/facts.js");
+  for (const e of facts.conferences.editions) {
+    const own = paperIndex.papers.filter((p) => p.conferenceUrl === `/${e.year}.html`).length;
+    assert.equal(e.papers, own, `${e.year}`);
+  }
+});
+
 test("every paper page names at least one author (#2504)", () => {
   const empty = paperPages.filter((p) => !p.authorsLinked || !p.authorsLinked.length).map((p) => p.slug);
   assert.deepEqual(empty, []);
