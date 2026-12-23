@@ -85,13 +85,13 @@
     },
     {
       "kind": "fix",
-      "site": "NetSec",
-      "n": 2407,
-      "title": "Fix stale facts and section references in Claude configuration",
-      "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2407",
-      "at": "2026-12-17",
-      "lines": 36
+      "site": "EISS",
+      "n": 2552,
+      "title": "Anniversary figures after the Anthology corrections",
+      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2552",
+      "at": "2026-12-23",
+      "lines": 41
     }
   ],
-  "since": "2026-11-22"
+  "since": "2026-11-23"
 }

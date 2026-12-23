@@ -8,7 +8,7 @@ public [`/roadmap.html`](https://eiss-europa.com/roadmap.html).
 two days ahead of its milestone. v2.31.0 to v2.33.0 follow in 2027).**
 
 <!-- AUTOSTAMP:BEGIN -->
-> _Auto-tracked: **62 entries** in [`[Unreleased]`](../CHANGELOG.md#unreleased) since **v2.30.0** (17 Added, 18 Changed, 27 Fixed). Last refresh by `scripts/sync-roadmap.py`: 22 Dec 2026. Prose in the timeline below may lag; the maintainer resynthesises on release-time §5 sweep._
+> _Auto-tracked: **63 entries** in [`[Unreleased]`](../CHANGELOG.md#unreleased) since **v2.30.0** (17 Added, 18 Changed, 28 Fixed). Last refresh by `scripts/sync-roadmap.py`: 23 Dec 2026. Prose in the timeline below may lag; the maintainer resynthesises on release-time §5 sweep._
 <!-- AUTOSTAMP:END -->
 
 > **Sync convention.** This file is the authoritative planning source.
