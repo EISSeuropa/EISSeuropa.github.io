@@ -58,24 +58,6 @@
     },
     {
       "kind": "fix",
-      "site": "EISS",
-      "n": 2290,
-      "title": "List doubtful profile links in the sync PR body",
-      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2290",
-      "at": "2026-11-27",
-      "lines": 241
-    },
-    {
-      "kind": "fix",
-      "site": "EISS",
-      "n": 2291,
-      "title": "Read Volunteer and Staff from the bios form's role answer",
-      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2291",
-      "at": "2026-11-27",
-      "lines": 55
-    },
-    {
-      "kind": "fix",
       "site": "NetSec",
       "n": 2314,
       "title": "Flag a new member whose name has no surname",
@@ -91,7 +73,25 @@
       "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2552",
       "at": "2026-12-23",
       "lines": 41
+    },
+    {
+      "kind": "fix",
+      "site": "NetSec",
+      "n": 2407,
+      "title": "Fix stale facts and section references in Claude configuration",
+      "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2407",
+      "at": "2026-12-17",
+      "lines": 36
+    },
+    {
+      "kind": "fix",
+      "site": "EISS",
+      "n": 2473,
+      "title": "Restore the https link now that the site serves HTTPS",
+      "url": "https://github.com/EISSeuropa/EISSeuropa.github.io/pull/2473",
+      "at": "2026-12-15",
+      "lines": 23
     }
   ],
-  "since": "2026-11-27"
+  "since": "2026-11-28"
 }
