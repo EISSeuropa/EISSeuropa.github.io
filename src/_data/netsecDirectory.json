@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-21T12:24:42+00:00",
-  "count": 161,
+  "generated_at": "2026-12-24T12:27:26+00:00",
+  "count": 163,
   "source": "https://netsec-cost.eu/directory-index.json",
   "members": [
     {
@@ -741,6 +741,17 @@
       "photo": "https://netsec-cost.eu/assets/images/people/immanuel-rummel.jpg"
     },
     {
+      "name": "Dr Iryna Fyshchuk",
+      "name_key": "iryna fyshchuk",
+      "aliases": [],
+      "slug": "iryna-fyshchuk",
+      "url": "https://netsec-cost.eu/people/iryna-fyshchuk.html",
+      "orcid": "0000-0002-7645-3490",
+      "role": null,
+      "affiliation": "University of Stavanger",
+      "photo": null
+    },
+    {
       "name": "Ms Isabella Neumann",
       "name_key": "isabella neumann",
       "aliases": [],
@@ -1025,6 +1036,17 @@
       "role": null,
       "affiliation": "Leiden University",
       "photo": "https://netsec-cost.eu/assets/images/people/linde-desmaele.jpg"
+    },
+    {
+      "name": "Prof. Lotfi Sour",
+      "name_key": "lotfi sour",
+      "aliases": [],
+      "slug": "lotfi-sour",
+      "url": "https://netsec-cost.eu/people/lotfi-sour.html",
+      "orcid": "0000-0001-8783-9340",
+      "role": null,
+      "affiliation": "Mustapha Stambouli University of Mascara, Algeria",
+      "photo": null
     },
     {
       "name": "Lucian Bumeder",
