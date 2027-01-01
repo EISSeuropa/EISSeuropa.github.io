@@ -1,6 +1,397 @@
 [
   {
     "version": 2,
+    "start": "2026-12-01",
+    "end": "2027-01-01",
+    "commits": [
+      "0c1ee186",
+      "13d8c56a"
+    ],
+    "directory": {
+      "from": 142,
+      "to": 164,
+      "joined": [
+        {
+          "name": "Mr Ahmed Salem",
+          "affiliation": "Beni Suef University, Faculty of Politics and Economics",
+          "country": "Egypt",
+          "url": "https://netsec-cost.eu/people/ahmed-salem.html"
+        },
+        {
+          "name": "Prof. Alper Kaliber",
+          "affiliation": "Sabanci University (Turkey)",
+          "country": "Türkiye",
+          "url": "https://netsec-cost.eu/people/alper-kaliber.html"
+        },
+        {
+          "name": "Anna Franco",
+          "affiliation": "Vienna School of International Studies",
+          "country": "Austria",
+          "url": "https://netsec-cost.eu/people/anna-franco.html"
+        },
+        {
+          "name": "Prof. Brendan Walker-Munro",
+          "affiliation": "Southern Cross University",
+          "country": "Australia",
+          "url": "https://netsec-cost.eu/people/brendan-walker-munro.html"
+        },
+        {
+          "name": "Mr CARLO CARVAJAL AGUILAR",
+          "affiliation": "Universitat Pompeu Fabra",
+          "country": "Spain",
+          "url": "https://netsec-cost.eu/people/carlo-carvajal-aguilar.html"
+        },
+        {
+          "name": "Dr Chi-Hsuan Cheng",
+          "affiliation": "Independent Researcher, Amsterdam (PhD, University of Southampton)",
+          "country": "Netherlands",
+          "url": "https://netsec-cost.eu/people/chi-hsuan-cheng.html"
+        },
+        {
+          "name": "Prof. Clemens Sauerwein",
+          "affiliation": "University of Innsbruck",
+          "country": "Austria",
+          "url": "https://netsec-cost.eu/people/clemens-sauerwein.html"
+        },
+        {
+          "name": "Dr Daniel Romera Mejías",
+          "affiliation": "Universidad de Sevilla",
+          "country": "Spain",
+          "url": "https://netsec-cost.eu/people/daniel-romera-mejias.html"
+        },
+        {
+          "name": "Dr Dennis J Sullivan",
+          "affiliation": "The Astraea Initiative",
+          "country": "United States",
+          "url": "https://netsec-cost.eu/people/dennis-j-sullivan.html"
+        },
+        {
+          "name": "Dr Imdad Ullah",
+          "affiliation": "ReDI School of Digital Integration, Hamburg",
+          "country": "Germany",
+          "url": "https://netsec-cost.eu/people/imdad-ullah.html"
+        },
+        {
+          "name": "Dr Iryna Fyshchuk",
+          "affiliation": "University of Stavanger",
+          "country": "Norway",
+          "url": "https://netsec-cost.eu/people/iryna-fyshchuk.html"
+        },
+        {
+          "name": "Ms Isabella Neumann",
+          "affiliation": "University of Coimbra",
+          "country": "Portugal",
+          "url": "https://netsec-cost.eu/people/isabella-neumann.html"
+        },
+        {
+          "name": "Prof. James P. Welch",
+          "affiliation": "CEPOL",
+          "country": "Belgium",
+          "url": "https://netsec-cost.eu/people/james-p-welch.html"
+        },
+        {
+          "name": "Mr Lennaert Jonkers",
+          "affiliation": "DevelopMinded",
+          "country": "Netherlands",
+          "url": "https://netsec-cost.eu/people/lennaert-jonkers.html"
+        },
+        {
+          "name": "Prof. Lotfi Sour",
+          "affiliation": "Mustapha Stambouli University of Mascara, Algeria",
+          "country": "Algeria",
+          "url": "https://netsec-cost.eu/people/lotfi-sour.html"
+        },
+        {
+          "name": "Dr María Lozano Vicario",
+          "affiliation": "UNED",
+          "country": "Spain",
+          "url": "https://netsec-cost.eu/people/maria-lozano-vicario.html"
+        },
+        {
+          "name": "Mr Maximilian Reinold",
+          "affiliation": "SciencesPo Paris, Center for International Studies (CERI)",
+          "country": "France",
+          "url": "https://netsec-cost.eu/people/maximilian-reinold.html"
+        },
+        {
+          "name": "Mr Milan Hiber",
+          "affiliation": "University of Belgrade, Faculty of Political Science",
+          "country": "Serbia",
+          "url": "https://netsec-cost.eu/people/milan-hiber.html"
+        },
+        {
+          "name": "Dr Noemi Nardi",
+          "affiliation": "University of Padova",
+          "country": "Italy",
+          "url": "https://netsec-cost.eu/people/noemi-nardi.html"
+        },
+        {
+          "name": "Dr Oleg Klymenkov",
+          "affiliation": "Institute of Telecommunications and Global Information Space, National Academy of Sciences of Ukraine",
+          "country": "Ukraine",
+          "url": "https://netsec-cost.eu/people/oleg-klymenkov.html"
+        },
+        {
+          "name": "Prof. Pedro Ponte e Sousa",
+          "affiliation": "Universidade Portucalense & Instituto Português de Relações Internacionais",
+          "country": "Portugal",
+          "url": "https://netsec-cost.eu/people/pedro-ponte-e-sousa.html"
+        },
+        {
+          "name": "Dr Reza Javadi",
+          "affiliation": "University of Tehran",
+          "country": "Iran",
+          "url": "https://netsec-cost.eu/people/reza-javadi.html"
+        },
+        {
+          "name": "Mr Vladyslav Vilihura",
+          "affiliation": "V. N. Karazin Kharkiv National University",
+          "country": "Ukraine",
+          "url": "https://netsec-cost.eu/people/vladyslav-vilihura.html"
+        }
+      ],
+      "left": [
+        {
+          "name": "Prof. Sprincean Serghei",
+          "affiliation": "Moldova State University. Institute of Legal, Political and Sociological Research",
+          "country": "Moldova",
+          "url": "https://netsec-cost.eu/people/sprincean-serghei.html"
+        }
+      ]
+    },
+    "coreGroup": [],
+    "committee": {
+      "from": 50,
+      "to": 49,
+      "joined": [],
+      "left": [
+        {
+          "name": "Prof Serghei Sprincean",
+          "country": "Moldova"
+        }
+      ]
+    },
+    "groups": [
+      {
+        "number": 1,
+        "name": "Building the Network",
+        "from": 91,
+        "to": 98,
+        "lead": "Prof. Filip Ejdus",
+        "coLead": "Prof. Nikolaos Tzifakis",
+        "joined": [
+          {
+            "name": "Dr Farzaneh Karegar",
+            "country": "Sweden"
+          },
+          {
+            "name": "Dr Ismail Erkam Sula",
+            "country": "Türkiye"
+          },
+          {
+            "name": "Mr Mughees Malik",
+            "country": "Italy"
+          },
+          {
+            "name": "Dr Natalia Albu",
+            "country": "Moldova"
+          },
+          {
+            "name": "Dr Péter Marton",
+            "country": "Hungary"
+          },
+          {
+            "name": "Dr Stevcho Jolakoski",
+            "country": "North Macedonia"
+          },
+          {
+            "name": "Dr Yasin Turna",
+            "country": "Türkiye"
+          }
+        ],
+        "left": []
+      },
+      {
+        "number": 2,
+        "name": "Transfer of Knowledge",
+        "from": 82,
+        "to": 90,
+        "lead": "Dr John N.T. Helferich",
+        "coLead": "Dr Eliza Gheorghe",
+        "joined": [
+          {
+            "name": "Mr Anastasios Tassos",
+            "country": "Greece"
+          },
+          {
+            "name": "Ms Farzaneh Javadi",
+            "country": "Portugal"
+          },
+          {
+            "name": "Dr Farzaneh Karegar",
+            "country": "Sweden"
+          },
+          {
+            "name": "Dr Ismail Erkam Sula",
+            "country": "Türkiye"
+          },
+          {
+            "name": "Mr Leonardo Pesci",
+            "country": "France"
+          },
+          {
+            "name": "Dr Natalia Albu",
+            "country": "Moldova"
+          },
+          {
+            "name": "Ms Omolola Brown-Odigie",
+            "country": "United Kingdom"
+          },
+          {
+            "name": "Dr Péter Marton",
+            "country": "Hungary"
+          },
+          {
+            "name": "Dr Yasin Turna",
+            "country": "Türkiye"
+          }
+        ],
+        "left": [
+          {
+            "name": "Prof Serghei Sprincean",
+            "country": "Moldova"
+          }
+        ]
+      },
+      {
+        "number": 3,
+        "name": "Fostering the Next Generation of Scholars",
+        "from": 91,
+        "to": 99,
+        "lead": "Dr Chiara Ruffa",
+        "coLead": "Dr Silvia D'Amato",
+        "joined": [
+          {
+            "name": "Mr Ahmet Faruk Karadas",
+            "country": "Türkiye"
+          },
+          {
+            "name": "Ms Elisabetta Ginevra Iida",
+            "country": "Germany"
+          },
+          {
+            "name": "Ms Farzaneh Javadi",
+            "country": "Portugal"
+          },
+          {
+            "name": "Mr Leonardo Pesci",
+            "country": "France"
+          },
+          {
+            "name": "Mr Mark Brown",
+            "country": "Netherlands"
+          },
+          {
+            "name": "Mr Mughees Malik",
+            "country": "Italy"
+          },
+          {
+            "name": "Ms Omolola Brown-Odigie",
+            "country": "United Kingdom"
+          },
+          {
+            "name": "Dr Péter Marton",
+            "country": "Hungary"
+          },
+          {
+            "name": "Dr Stevcho Jolakoski",
+            "country": "North Macedonia"
+          }
+        ],
+        "left": [
+          {
+            "name": "Ms Elisabetta Ginevra Iida",
+            "country": "Italy"
+          }
+        ]
+      },
+      {
+        "number": 4,
+        "name": "Inclusion, Representativeness & Ethics",
+        "from": 47,
+        "to": 51,
+        "lead": "Dr Revecca Pedi",
+        "coLead": null,
+        "joined": [
+          {
+            "name": "Dr Andreea-Elena Drăgnoiu",
+            "country": "Romania"
+          },
+          {
+            "name": "Mr Mark Brown",
+            "country": "Netherlands"
+          },
+          {
+            "name": "Mr Mughees Malik",
+            "country": "Italy"
+          },
+          {
+            "name": "Dr Natalia Albu",
+            "country": "Moldova"
+          }
+        ],
+        "left": []
+      }
+    ],
+    "website": {
+      "merged": 124,
+      "features": 0,
+      "fixes": 3,
+      "data": 31,
+      "add": 10084,
+      "del": 2393,
+      "majorFeatures": [],
+      "notableFixes": [
+        {
+          "title": "fix(bios-sync): flag a new member whose name has no surname",
+          "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2314",
+          "pr": 2314,
+          "add": 41,
+          "del": 2
+        },
+        {
+          "title": "Fix stale facts and section references in Claude configuration",
+          "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2407",
+          "pr": 2407,
+          "add": 16,
+          "del": 20
+        },
+        {
+          "title": "fix(news): EU emblem and \"Funded by the European Union\" on the ESSC 2027 call card",
+          "url": "https://github.com/EISSeuropa/netsec.github.io/pull/2329",
+          "pr": 2329,
+          "add": 1,
+          "del": 1
+        }
+      ],
+      "contributors": [
+        {
+          "who": "EISS Tech Coordinator",
+          "commits": 112
+        },
+        {
+          "who": "dependabot[bot]",
+          "commits": 12
+        },
+        {
+          "who": "EISS",
+          "commits": 1
+        }
+      ]
+    }
+  },
+  {
+    "version": 2,
     "start": "2026-11-01",
     "end": "2026-12-01",
     "commits": [
